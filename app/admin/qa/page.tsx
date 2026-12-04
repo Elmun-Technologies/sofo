@@ -7,6 +7,7 @@ import { ArrowUpRightIcon } from "@/components/icons";
 import { PosterImage } from "@/components/ui/poster-image";
 import { adminEdition } from "@/lib/admin/edition";
 import { getNoindexTitles, getReports, REPORT_KIND_LABEL, REPORT_SLA_HOURS } from "@/lib/admin/queries";
+import { filterReportRows, parseReportFilter, REPORT_FILTERS, reportStatusCounts } from "@/lib/admin/report-filter";
 import { paths } from "@/lib/editions";
 import { getRejectStats, REJECT_KINDS } from "@/lib/http/reject-stats";
 import { nf } from "@/components/admin/ui";
@@ -15,9 +16,14 @@ import { offerTypeLabel } from "@/lib/services";
 export const metadata = { title: "Data QA" };
 
 export default async function AdminQA({ searchParams }: PageProps<"/admin/qa">) {
-  const e = adminEdition((await searchParams).edition);
+  const sp = await searchParams;
+  const e = adminEdition(sp.edition);
+  const filter = parseReportFilter(sp.status);
   const [reports, noindex] = await Promise.all([getReports(e), getNoindexTitles(e)]);
   const open = reports.filter((r) => r.unresolved).length;
+  const breached = reports.filter((r) => r.breached).length;
+  const counts = reportStatusCounts(reports);
+  const visible = filterReportRows(reports, filter);
   const rejected = getRejectStats();
   const rejectedLabels: Record<(typeof REJECT_KINDS)[number], string> = {
     origin: "Bad/missing origin (CSRF guard)",
@@ -48,9 +54,34 @@ export default async function AdminQA({ searchParams }: PageProps<"/admin/qa">) 
         </p>
       </Panel>
 
-      <Panel title={`“Something wrong?” reports — SLA ${REPORT_SLA_HOURS} h`} right={<span className="tnum text-xs text-text-3">{open} open · resolved last 7 days below</span>}>
-        {reports.length === 0 ? (
-          <p className="py-2 text-sm text-text-3">No reports. Nice.</p>
+      <Panel
+        title={`“Something wrong?” reports — SLA ${REPORT_SLA_HOURS} h`}
+        right={
+          <span className="tnum text-xs text-text-3">
+            {open} open{breached > 0 ? <> · <span className="font-medium text-red-300">{breached} SLA breached</span></> : null} · resolved last 7 days below
+          </span>
+        }
+      >
+        <nav aria-label="Report status filter" className="mb-3 flex flex-wrap items-center gap-1.5">
+          {REPORT_FILTERS.map((f) => {
+            const params = new URLSearchParams({ edition: e.code });
+            if (f !== "all") params.set("status", f);
+            const active = f === filter;
+            return (
+              <Link
+                key={f}
+                href={`/admin/qa?${params.toString()}`}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex h-8 items-center rounded-full px-3.5 text-[13px] transition-colors ${active ? "bg-text/12 font-medium" : "text-text-2 hover:bg-text/8"}`}
+              >
+                {f === "all" ? "All" : f[0]!.toUpperCase() + f.slice(1)}
+                <span className="tnum ml-1.5 text-xs text-text-3">{nf(counts[f])}</span>
+              </Link>
+            );
+          })}
+        </nav>
+        {visible.length === 0 ? (
+          <p className="py-2 text-sm text-text-3">{filter === "all" ? "No reports. Nice." : `No ${filter} reports. Nice.`}</p>
         ) : (
           <TableScroll className="-mb-2 max-h-[72vh]">
             <table className={`${tableClass} min-w-[960px]`}>
@@ -67,7 +98,7 @@ export default async function AdminQA({ searchParams }: PageProps<"/admin/qa">) 
                 </tr>
               </thead>
               <tbody>
-                {reports.map((r) => {
+                {visible.map((r) => {
                   const href = r.title.slug ? paths.title(e, r.title.type, r.title.slug) : null;
                   return (
                     <tr key={r.id} className={`${trClass} ${r.unresolved ? "" : "opacity-55"}`}>

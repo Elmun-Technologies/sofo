@@ -240,6 +240,31 @@ test.describe("server action protocol", () => {
       expect(await query("SELECT id FROM error_report WHERE note = ?", marker)).toEqual([]);
     }
   });
+  test("admin qa status filter tabs narrow the queue to a single status", async ({ request }) => {
+    const openNote = `filter-open-${Date.now()}`;
+    const fixedNote = `filter-fixed-${Date.now()}`;
+    const openId = await insertReport(openNote);
+    const fixedId = await insertReport(fixedNote);
+    await run("UPDATE error_report SET status = 'fixed', resolved_at = datetime('now') WHERE id = ?", fixedId);
+    try {
+      const authorization = adminAuthorization();
+      const all = await request.get("/admin/qa", { headers: { authorization } });
+      expect(all.status()).toBe(200);
+      const allHtml = await all.text();
+      expect(allHtml).toContain('aria-current="page"'); // the active tab is announced
+      expect(allHtml).toContain("/admin/qa?edition=tr&amp;status=rejected"); // every tab reachable without JS
+      const fixed = await request.get("/admin/qa?status=fixed", { headers: { authorization } });
+      expect(fixed.status()).toBe(200);
+      const fixedHtml = await fixed.text();
+      expect(fixedHtml).toContain(fixedNote);
+      expect(fixedHtml, "open rows must not leak into the fixed view").not.toContain(openNote);
+      const open = await request.get("/admin/qa?status=open", { headers: { authorization } });
+      expect((await open.text())).toContain(openNote);
+    } finally {
+      await run("DELETE FROM error_report WHERE id IN (?, ?)", openId, fixedId);
+    }
+  });
+
   test("admin queue renders report notes as text, never as HTML (stored XSS)", async ({ request, baseURL }) => {
     const note = `<img src=x onerror=alert(1)> <script>alert(1)</script> "onclick=alert(2)`;
     const envelope = await actionEnvelope(request, "/tr/film/vahsi-robot", "titleId");
