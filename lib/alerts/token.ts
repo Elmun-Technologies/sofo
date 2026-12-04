@@ -8,9 +8,13 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 const DEV_SECRET = "sofo-dev-alerts-secret";
 let warned = false;
 
-function secret(): string {
-  const s = process.env.ALERTS_SECRET ?? process.env.CRON_SECRET;
-  if (s) return s;
+export class AlertsConfigurationError extends Error {}
+
+/** A public development key must never be used to sign production user references. */
+export function getAlertsSigningKey(env: Record<string, string | undefined> = process.env): string {
+  const s = env.ALERTS_SECRET?.trim() ? env.ALERTS_SECRET : env.CRON_SECRET;
+  if (s?.trim()) return s;
+  if (env.NODE_ENV === "production") throw new AlertsConfigurationError("ALERTS_SECRET (or CRON_SECRET) is required in production");
   if (!warned) {
     console.warn("[alerts] ALERTS_SECRET is not set — using a development secret");
     warned = true;
@@ -22,12 +26,12 @@ function sig(userId: string, key: string): string {
   return createHmac("sha256", key).update(`user:${userId}`).digest("base64url").slice(0, 22);
 }
 
-export function signUserRef(userId: string, key = secret()): string {
+export function signUserRef(userId: string, key = getAlertsSigningKey()): string {
   return `${userId}_${sig(userId, key)}`;
 }
 
 /** Returns the userId for a valid token, else null. cuid ids contain no "_", so split at the first one. */
-export function verifyUserRef(token: string | null | undefined, key = secret()): string | null {
+export function verifyUserRef(token: string | null | undefined, key = getAlertsSigningKey()): string | null {
   if (!token) return null;
   const i = token.indexOf("_");
   if (i <= 0) return null;

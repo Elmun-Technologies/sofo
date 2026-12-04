@@ -25,10 +25,14 @@ export async function safeEqual(a: string, b: string): Promise<boolean> {
 
 /** Validates an `Authorization: Basic …` header against the configured credentials. */
 export async function checkBasicAuth(header: string | null | undefined, user: string, password: string): Promise<boolean> {
-  if (!header?.startsWith("Basic ")) return false;
+  const match = header?.match(/^Basic[ \t]+(\S+)[ \t]*$/i);
+  if (!match || match[0] !== header) return false;
   let decoded: string;
   try {
-    decoded = atob(header.slice(6).trim());
+    const bytes = Uint8Array.from(atob(match[1]!), (c) => c.charCodeAt(0));
+    // The challenge advertises charset=UTF-8. atob alone produces a binary string,
+    // which makes valid Turkish/Uzbek/emoji credentials fail despite matching bytes.
+    decoded = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
     return false;
   }
@@ -37,6 +41,12 @@ export async function checkBasicAuth(header: string | null | undefined, user: st
   // Evaluate both comparisons regardless of the first result (no early exit).
   const [okUser, okPass] = await Promise.all([safeEqual(decoded.slice(0, sep), user), safeEqual(decoded.slice(sep + 1), password)]);
   return okUser && okPass;
+}
+
+/** Require the Bearer scheme, not just a matching raw Authorization value. */
+export async function checkBearerAuth(header: string | null | undefined, token: string): Promise<boolean> {
+  const match = header?.match(/^Bearer[ \t]+(\S+)[ \t]*$/i);
+  return !!token && !!match && match[0] === header && safeEqual(match[1]!, token);
 }
 
 /** Full decision for a request: allowed in "dev", checked in "basic", never in "disabled". */

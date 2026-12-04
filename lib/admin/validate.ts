@@ -21,11 +21,16 @@ export function posInt(value: unknown): number | null {
 /** Accepts a bare TMDB id or a TMDB URL (themoviedb.org/movie/123-name). */
 export function parseTmdbInput(raw: string): { id: number; type?: "movie" | "tv" } | null {
   const s = raw.trim();
-  const url = s.match(/themoviedb\.org\/(movie|tv)\/(\d+)/);
-  if (url) {
-    const id = posInt(url[2]);
-    return id ? { id, type: url[1] as "movie" | "tv" } : null;
-  }
   const id = posInt(s);
-  return id ? { id } : null;
+  if (id) return { id };
+  try {
+    // Keep bare-domain URLs convenient, but never match a trusted domain inside an arbitrary string.
+    const url = new URL(/^(?:www\.)?themoviedb\.org\//i.test(s) ? `https://${s}` : s);
+    if (!["http:", "https:"].includes(url.protocol) || !["themoviedb.org", "www.themoviedb.org"].includes(url.hostname) || url.port || url.username || url.password) return null;
+    const path = url.pathname.match(/^\/(movie|tv)\/(\d+)(?:-[^/]+)?\/?$/);
+    const tmdbId = path && posInt(path[2]);
+    return tmdbId ? { id: tmdbId, type: path[1] as "movie" | "tv" } : null;
+  } catch {
+    return null;
+  }
 }

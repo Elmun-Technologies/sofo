@@ -5,13 +5,14 @@ import { CheckIcon, PlusIcon, ShareIcon } from "@/components/icons";
 import { buttonClass } from "@/components/ui/button";
 import { track } from "@/lib/client/analytics";
 import { useLocalStore } from "@/lib/client/local-store";
+import { isStringArray } from "@/lib/client/json-storage";
 
 const KEY = "sofo:follows:v1";
 const EMPTY: string[] = [];
 
 /** Follow a person (new releases) — stored locally until accounts exist. */
 export function FollowPersonButton({ slug, name, className = "" }: { slug: string; name: string; className?: string }) {
-  const [follows, setFollows] = useLocalStore<string[]>(KEY, EMPTY);
+  const [follows, setFollows] = useLocalStore<string[]>(KEY, EMPTY, isStringArray);
   const on = follows.includes(slug);
   return (
     <button

@@ -5,7 +5,7 @@ import { itemStatus, type FreshOffer } from "./my-list";
 import { planDigest, planTelegram, type PlanAlert, type PlanUser } from "./plan";
 import { isDigestWindow, istanbulParts, sameLocalDay } from "./time";
 import { signUserRef, verifyUserRef } from "./token";
-import { isSameOrigin, mergeKinds, parseContact, parseSubscribeInput } from "./validate";
+import { mergeKinds, parseContact, parseSubscribeInput } from "./validate";
 
 const lang = (cc: string) => (cc === "TR" ? "tr" : undefined);
 // Thu 5 Nov 2026 12:00 UTC = 15:00 Istanbul
@@ -178,12 +178,6 @@ describe("validate", () => {
     expect(parseSubscribeInput({ contact: "a@b.co", edition: "tr", alerts: [{ titleId: 1, kinds: ["nope"] }] }).ok).toBe(false);
     expect(parseSubscribeInput({ contact: "a@b.co", edition: "tr", website: "spam" }).ok).toBe(false);
     expect(mergeKinds(["leaving"], ["leaving", "price_drop"])).toEqual(["leaving", "price_drop"]);
-  });
-  it("checks same origin", () => {
-    expect(isSameOrigin("https://sofo.tv", "x.vercel.app", "https://sofo.tv")).toBe(true);
-    expect(isSameOrigin("http://localhost:3000", "localhost:3000", undefined)).toBe(true);
-    expect(isSameOrigin("https://evil.com", "sofo.tv", "https://sofo.tv")).toBe(false);
-    expect(isSameOrigin(null, "sofo.tv", "https://sofo.tv")).toBe(false);
   });
   it("signs user refs (Telegram deep-link safe)", () => {
     const t = signUserRef("cmw3k2isc000103pl07594r5u", "k");

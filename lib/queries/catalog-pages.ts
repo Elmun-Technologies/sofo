@@ -7,7 +7,7 @@ import { availableWhere, cardInclude, getCards, getServices, langWhere, toCard, 
 import { db, listHas } from "../db";
 import { getEdition, type Edition } from "../editions";
 import { slugify } from "../slug";
-import { DECADES } from "@/components/catalog/catalog-url";
+import { DECADES } from "../../components/catalog/catalog-url";
 
 const DAY = 86_400_000;
 
@@ -43,14 +43,18 @@ export function parseCatalogParams(e: Edition, sp: RawParams): CatalogFilters {
   const offer = one(sp.offer);
   const sort = one(sp.sort);
   const service = one(sp.service);
-  const decade = Number(one(sp.decade));
-  const page = Math.max(1, Math.floor(Number(one(sp.page)) || 1));
+  const decadeRaw = one(sp.decade)?.trim();
+  const decade = decadeRaw ? Number(decadeRaw) : NaN;
+  const requestedPage = Math.max(1, Math.floor(Number(one(sp.page)) || 1));
+  // Keep pagination offsets within a signed 32-bit range for both database runtimes.
+  // Infinity and huge URL values otherwise reach Prisma and turn a public request into a 500.
+  const page = Number.isSafeInteger(requestedPage) && (requestedPage - 1) * PAGE_SIZE <= 2 ** 31 - 1 ? requestedPage : 1;
   return {
     genre: one(sp.genre)?.toLowerCase() || undefined,
     service: service && e.coreServices.includes(service) ? service : undefined,
     audio: AUDIO.includes(audio as AudioFilter) ? (audio as AudioFilter) : undefined,
     offer: OFFERS.includes(offer as OfferFilter) ? (offer as OfferFilter) : undefined,
-    decade: (DECADES as readonly number[]).includes(decade) && one(sp.decade) !== "" ? decade : undefined,
+    decade: (DECADES as readonly number[]).includes(decade) ? decade : undefined,
     sort: SORTS.includes(sort as SortKey) ? (sort as SortKey) : "popular",
     page,
   };

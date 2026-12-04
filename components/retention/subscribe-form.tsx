@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
 import { track } from "@/lib/client/analytics";
 import { useLocalStore } from "@/lib/client/local-store";
+import { isNullableString } from "@/lib/client/json-storage";
 import { useWatchlist } from "@/lib/client/watchlist";
 import { DEFAULT_ALERT_KINDS, isAlertKind, type AlertKindName } from "@/lib/alerts/kinds";
 import { parseContact } from "@/lib/alerts/validate";
@@ -35,7 +36,7 @@ export function SubscribeForm({ titleId, kinds, alerts, variant = "inline", edit
   const id = useId();
   const pathname = usePathname();
   const list = useWatchlist();
-  const [ref, setRef] = useLocalStore<string | null>(REF_KEY, null);
+  const [ref, setRef] = useLocalStore<string | null>(REF_KEY, null, isNullableString);
   const [contact, setContact] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);

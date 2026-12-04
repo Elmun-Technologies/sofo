@@ -65,6 +65,64 @@ pnpm dev                     # http://localhost:3000/tr
 
 Workers'dagi kabi tekshirish: `sites_prepare_next` (yoki Publish) build'idan keyin `wrangler dev --config freebuff.wrangler.jsonc`.
 
+### Tekshiruvlar
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+# Sayt ishlab turganda, lokal namuna bazasi uchun:
+pnpm smoke -- --base=http://localhost:3000 --demo
+# Haqiqiy ma'lumotli production sayt uchun (--demo bermang):
+pnpm smoke -- --base=https://sofo.tv
+```
+
+`--demo` robots.txt butun saytni indekslashdan yopganini, title sahifalarda `noindex` borligini va
+sitemap bo'shligini tekshiradi. Production tekshiruvlari esa sitemap'da indekslanadigan nomlarni kutadi.
+API kalitlarisiz lint, TypeScript, unit testlar va build bajariladi; **checks** GitHub Actions workflow'i
+PR ochilganda va `main` yangilanganda ularni avtomatik ishga tushiradi.
+Shriftlar `public/fonts/` ichida saqlanadi — build Google Fonts'ga bog'liq emas.
+
+### Brauzer testlari (desktop va mobil)
+
+```bash
+pnpm exec playwright install --with-deps chromium  # birinchi marta
+pnpm build
+pnpm test:e2e
+```
+
+Playwright avtomatik ravishda **3100-portda** production serverni ishga tushiradi va
+`.cache/e2e/sofo.db` ichidagi alohida demo bazasidan foydalanadi — production bazasini ishlatmaydi.
+Testlar onboarding/cookie roziligi, klaviaturali qidiruv, audio filtri va kesh, katalog filtrlari,
+My list saqlanishi va tablar orasidagi sinxronlashni tekshiradi. Buzilgan, bloklangan va to'lgan
+localStorage holatlari ham qamrab olingan. Bloklangan/to'lgan storage'da o'zgarishlar shu sahifa
+sessiyasida xotirada qoladi, reload'dan keyin saqlanishi kafolatlanmaydi.
+
+- Ishlab turgan **test/demo** saytni tekshirish: `PLAYWRIGHT_BASE_URL=http://localhost:3000 pnpm test:e2e`.
+- O'rnatilgan Chromium fayli uchun: `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/to/chromium`.
+- Hisobot: `artifacts/playwright/report/index.html`; xatolarda screenshot va trace saqlanadi.
+- Tashqi rasm/analytics so'rovlari testlarda bloklanadi; ular jonli integratsiya tekshiruvi emas.
+
+**checks** workflow'i brauzer va API testlarini ham bajaradi va xatolardagi diagnostikani 7 kun saqlaydi.
+Faqat API tekshiruvlari: `pnpm test:e2e --project=api` (brauzer binary'si talab qilinmaydi).
+API testlari alohida demo serverdagi ommaga ma'lum **test** credential'laridan foydalanadi;
+`PLAYWRIGHT_BASE_URL` berilsa, mutatsion API testlari xavfsizlik uchun o'tkazib yuboriladi.
+
+### API shartlari va production xavfsizligi
+
+- `/api/setup`, `/api/ingest`, `/api/revalidate` uchun `Authorization: Bearer <token>` majburiy;
+  `Bearer` prefiksisiz yalang'och token qabul qilinmaydi. Token sozlanmagan bo'lsa endpoint 404.
+- `/api/setup`, `/api/ingest`, `/api/subscribe` faqat `Content-Type: application/json` qabul qiladi
+  (`charset=utf-8` mumkin). Noto'g'ri format — 400, boshqa media type — 415, limitdan katta body — 413.
+- Body limitlari **baytlarda**, stream o'qilayotganida tekshiriladi: setup — 4 KiB,
+  subscribe — 20 000 bayt, ingest — 8 MiB. Ingest batch soni limitlari ham saqlanadi.
+- Admin HTTP Basic autentifikatsiyasi UTF-8 belgili login/parollarni qo'llaydi. Production'da
+  `ADMIN_USER` / `ADMIN_PASSWORD` berilmasa admin ochilmaydi.
+- Production Telegram obunalariga maxfiy `ALERTS_SECRET` kerak (`CRON_SECRET` zaxira).
+  Kamida 32 belgili tasodifiy qiymat tavsiya etiladi. Ikkalasi ham yo'q bo'lsa yangi user/alert
+  yaratilmaydi va 503 qaytadi; development kaliti production'da ishlatilmaydi.
+
 Admin: `.env.local` ga `ADMIN_USER` / `ADMIN_PASSWORD` qo'ying (developmentda ularsiz ham ochiladi, productionda ularsiz `/admin` — 404).
 
 ## Buyruqlar
@@ -138,3 +196,7 @@ Loyiha qoidalari va qarorlar jurnali: **[`CLAUDE.md`](CLAUDE.md)** — yagona bi
 ## Handoff paketi
 
 Dastlabki paket `sofo-handoff.zip` da (PRD, dizayn, promptlar) — uning mazmuni `docs/`, `design/`, `prompts/` ga yoyilgan.
+
+## SQLite backup va tiklash (self-host)
+
+`pnpm selfhost:backup` — online, tekshirilgan nusxa; default 7 ta saqlanadi. `pnpm selfhost:backup:verify <fayl>` — nusxani buzmasdan tekshirish. Sozlash, kunlik task, off-server saqlash va yozuvchilarni to'xtatib tiklash tartibi: [runbook](docs/selfhost-backup.md). Ishlayotgan SQLite bazasini oddiy fayl nusxasi bilan backup qilmang.

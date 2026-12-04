@@ -1,13 +1,15 @@
 /**
  * HTTP smoke test (no browser): run against any deployment —
- *   pnpm smoke -- --base=http://localhost:3000        (local)
- *   pnpm smoke -- --base=https://sofo.tv               (production, also from the Coolify terminal)
+ *   pnpm smoke -- --base=http://localhost:3000 --demo (local sample database)
+ *   pnpm smoke -- --base=https://sofo.tv              (production, also from the Coolify terminal)
  * Checks the pages, SEO tags, structured data and outbound links the PRD acceptance criteria rely on.
  * Exit code 1 on any failure.
  */
 const args = process.argv.slice(2);
 const base = (args.find((a) => a.startsWith("--base="))?.slice(7) ?? process.env.SMOKE_BASE ?? "http://localhost:3000").replace(/\/+$/, "");
 const edition = args.find((a) => a.startsWith("--edition="))?.slice(10) ?? "tr";
+// Explicit opt-in: production checks must still catch accidentally deployed demo/noindex settings.
+const demo = args.includes("--demo");
 
 type Check = { name: string; ok: boolean; detail?: string };
 const results: Check[] = [];
@@ -22,19 +24,31 @@ const attr = (tag: string, name: string) => new RegExp(`${name}="([^"]*)"`, "i")
 
 async function main() {
   // 1. Core pages render.
-  const pages = [`/`, `/${edition}`, `/${edition}/filmler`, `/${edition}/diziler`, `/${edition}/turkce-dublaj`, `/${edition}/yeni-ve-ayrilanlar`, `/${edition}/netflix`, `/${edition}/ara?q=dune`, `/robots.txt`, `/sitemap.xml`];
+  const pages = [`/`, `/${edition}`, `/${edition}/filmler`, `/${edition}/diziler`, `/${edition}/turkce-dublaj`, `/${edition}/yeni-ve-ayrilanlar`, `/${edition}/netflix`, `/${edition}/crunchyroll`, `/${edition}/ara?q=dune`, `/robots.txt`, `/sitemap.xml`];
   for (const p of pages) {
     const r = await get(p);
     check(`GET ${p} → 200`, r.status === 200, `status ${r.status}`);
+    if (demo && !/\.(txt|xml)$/.test(p)) check(`${p} demo is noindex`, /<meta name="robots" content="[^"]*noindex/.test(r.body));
   }
 
   // 2. Unknown URL → real 404.
   const missing = await get(`/${edition}/smoke-test-missing-page-${Date.now()}`);
   check("unknown URL → 404", missing.status === 404, `status ${missing.status}`);
 
-  // 3. robots points at the sitemap.
+  // Malformed pagination must never reach Prisma as an infinite or overflowing offset.
+  for (const page of ["Infinity", "1e30"]) {
+    const r = await get(`/${edition}/filmler?page=${page}`);
+    check(`invalid page=${page} safely renders the first page`, r.status === 200, `status ${r.status}`);
+  }
+
+  // 3. Demo data must stay out of the index; live deployments must advertise the sitemap.
   const robots = await get("/robots.txt");
-  check("robots.txt lists the sitemap", /sitemap:\s*\S+\/sitemap\.xml/i.test(robots.body));
+  if (demo) {
+    check("demo robots.txt disallows the whole site", /^Disallow:\s*\/\s*$/im.test(robots.body));
+  } else {
+    check("robots.txt lists the sitemap", /sitemap:\s*\S+\/sitemap\.xml/i.test(robots.body));
+    check("live robots.txt does not disallow the whole site", !/^Disallow:\s*\/\s*$/im.test(robots.body));
+  }
 
   // 4. Pick a movie and a series from the catalogue.
   const titles: string[] = [];
@@ -50,6 +64,7 @@ async function main() {
     const r = await get(path);
     check(`${path} → 200`, r.status === 200, `status ${r.status}`);
     check(`${path} has one <h1>`, (r.body.match(/<h1[\s>]/g) ?? []).length === 1);
+    if (demo) check(`${path} demo is noindex`, /<meta name="robots" content="[^"]*noindex/.test(r.body));
     const canonical = /<link rel="canonical"[^>]*>/.exec(r.body)?.[0];
     check(`${path} canonical is self`, !!canonical && (attr(canonical, "href") ?? "").endsWith(path), canonical ?? "missing");
     const hreflangs = [...r.body.matchAll(/<link rel="alternate" hrefLang="([^"]+)"/gi)].map((m) => m[1]);
@@ -68,7 +83,11 @@ async function main() {
   // 6. Sitemap only lists live pages of this site.
   const sitemap = await get("/sitemap.xml");
   const locs = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1] ?? "");
-  check("sitemap has title URLs", locs.some((l) => /\/(film|dizi)\//.test(l)), `${locs.length} URLs`);
+  if (demo) {
+    check("demo sitemap is empty", locs.length === 0, `${locs.length} URLs`);
+  } else {
+    check("sitemap has title URLs", locs.some((l) => /\/(film|dizi)\//.test(l)), `${locs.length} URLs`);
+  }
   const sample = locs.filter((l) => /\/(film|dizi)\//.test(l)).slice(0, 3);
   for (const loc of sample) {
     const path = new URL(loc).pathname;

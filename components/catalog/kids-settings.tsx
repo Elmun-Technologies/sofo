@@ -6,14 +6,19 @@ import { PosterRow } from "@/components/ui/poster-row";
 import type { TitleCard } from "@/lib/catalog";
 import type { Edition } from "@/lib/editions";
 import { useLocalStore } from "@/lib/client/local-store";
+import { isRecord } from "@/lib/client/json-storage";
 import { usePrefs } from "@/lib/client/prefs";
 
 type KidsSettings = { onlyDub: boolean; myServices: boolean };
 const KEY = "sofo:kids:v1";
 const DEFAULTS: KidsSettings = { onlyDub: false, myServices: false };
 
+function isKidsSettings(value: unknown): value is KidsSettings {
+  return isRecord(value) && typeof value.onlyDub === "boolean" && typeof value.myServices === "boolean";
+}
+
 function useKidsSettings() {
-  return useLocalStore<KidsSettings>(KEY, DEFAULTS);
+  return useLocalStore<KidsSettings>(KEY, DEFAULTS, isKidsSettings);
 }
 
 /** Poster row filtered by the parent settings saved on this device. */

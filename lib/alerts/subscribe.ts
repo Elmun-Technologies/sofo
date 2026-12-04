@@ -13,7 +13,7 @@
 import { db, toList } from "../db";
 import { getEdition } from "../editions";
 import type { AlertKindName } from "./kinds";
-import { signUserRef, verifyUserRef } from "./token";
+import { getAlertsSigningKey, signUserRef, verifyUserRef } from "./token";
 import { maskEmail, mergeKinds, type SubscribeInput } from "./validate";
 
 export type SubscribeResult = {
@@ -34,6 +34,8 @@ export function telegramDeepLink(token: string): string | null {
 export async function subscribe(input: SubscribeInput): Promise<SubscribeResult> {
   const edition = getEdition(input.edition);
   if (!edition) throw new SubscribeError("Invalid edition.");
+  // Fail before creating a user/alerts when Telegram references cannot be signed safely.
+  const signingKey = input.contact.channel === "telegram" ? getAlertsSigningKey() : undefined;
 
   // Only real titles that exist in this edition.
   const ids = input.alerts.map((a) => a.titleId);
@@ -61,11 +63,11 @@ export async function subscribe(input: SubscribeInput): Promise<SubscribeResult>
   }
 
   // Telegram — reuse this browser's earlier anonymous user when the signed ref checks out.
-  const refUserId = verifyUserRef(input.ref);
+  const refUserId = verifyUserRef(input.ref, signingKey);
   const refUser = refUserId ? await db.user.findUnique({ where: { id: refUserId }, select: { id: true, telegramId: true, email: true } }) : null;
   const user = refUser && !refUser.email ? refUser : await db.user.create({ data: { countryCode: edition.country, uiLang: "en" }, select: { id: true, telegramId: true } });
   const n = await upsertAlerts(user.id, alerts, "telegram");
-  const token = signUserRef(user.id);
+  const token = signUserRef(user.id, signingKey);
   const link = telegramDeepLink(token);
   if (!link) console.info(`[alerts] TELEGRAM_BOT_USERNAME not set — telegram subscription for user ${user.id} stays pending`);
   const linked = user.telegramId !== null;

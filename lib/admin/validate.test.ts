@@ -22,3 +22,21 @@ describe("admin validators", () => {
     expect(SLUG_RE.test("-x")).toBe(false);
   });
 });
+
+describe("TMDB URL boundaries", () => {
+  it.each([
+    "https://evilthemoviedb.org/movie/123", "https://themoviedb.org.evil.example/tv/123",
+    "https://evil.example/themoviedb.org/movie/123", "https://themoviedb.org@evil.example/movie/123",
+    "ftp://themoviedb.org/movie/123", "https://themoviedb.org:444/movie/123",
+    "https://user@themoviedb.org/movie/123", "https://themoviedb.org/movie/123abc",
+    "https://themoviedb.org/movie/123/credits", "https://themoviedb.org/movie/2147483648",
+    "https://themoviedb.org/movie/0", "123 garbage",
+  ])("rejects misleading or out-of-range input %s", (input) => {
+    expect(parseTmdbInput(input)).toBeNull();
+  });
+  it("accepts canonical movie/TV links, bare domains, and the int32 boundary", () => {
+    expect(parseTmdbInput("themoviedb.org/movie/123-name")).toEqual({ id: 123, type: "movie" });
+    expect(parseTmdbInput("https://www.themoviedb.org/tv/123/?language=tr-TR")).toEqual({ id: 123, type: "tv" });
+    expect(parseTmdbInput("2147483647")).toEqual({ id: 2147483647 });
+  });
+});

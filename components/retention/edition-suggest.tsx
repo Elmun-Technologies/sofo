@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLocalStore } from "@/lib/client/local-store";
+import { isBoolean } from "@/lib/client/json-storage";
 import { GlobeIcon } from "../icons";
 import { buttonClass } from "../ui/button";
 import { useHydrated } from "./dialog";
@@ -25,7 +26,7 @@ function guessEdition(editions: LiveEdition[]): LiveEdition | undefined {
  */
 export function EditionSuggest({ editions }: { editions: LiveEdition[] }) {
   const hydrated = useHydrated();
-  const [dismissed, setDismissed] = useLocalStore<boolean>("sofo:edition-suggest-dismissed:v1", false);
+  const [dismissed, setDismissed] = useLocalStore<boolean>("sofo:edition-suggest-dismissed:v1", false, isBoolean);
   if (!hydrated || dismissed) return null;
   const e = guessEdition(editions);
   if (!e) return null;

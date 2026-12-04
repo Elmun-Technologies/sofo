@@ -76,6 +76,7 @@ const SERVICES = [
   { slug: "prime-video", name: "Prime Video", logo: "/sample/lg-prime.png", url: "https://www.primevideo.com/", price: 69.9, ads: false },
   { slug: "disney-plus", name: "Disney+", logo: "/sample/lg-disney.png", url: "https://www.disneyplus.com/tr-tr", price: 134.99, ads: false },
   { slug: "hbo-max", name: "HBO Max", logo: null, url: "https://www.hbomax.com/tr/tr", price: 149.9, ads: false },
+  { slug: "crunchyroll", name: "Crunchyroll", logo: null, url: "https://www.crunchyroll.com/", price: null, ads: false },
   { slug: "tod", name: "TOD", logo: null, url: "https://www.tod.tv/", price: 199, ads: false },
   { slug: "tabii", name: "tabii", logo: null, url: "https://www.tabii.com/", price: 0, ads: true },
   { slug: "exxen", name: "Exxen", logo: null, url: "https://www.exxen.com/", price: 99.9, ads: true },

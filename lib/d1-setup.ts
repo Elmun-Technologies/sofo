@@ -45,10 +45,20 @@ export async function hasRealData(db: SqlDb): Promise<boolean> {
   return (row?.n ?? 0) > 0;
 }
 
+/** Reference services can be newer than the bundled demo snapshot. All inserts are idempotent. */
+async function restoreBaseData(db: SqlDb): Promise<number> {
+  const base = MIGRATIONS.find((m) => m.name.startsWith("0002_"));
+  if (base) await execAll(db, base.statements);
+  return base?.statements.length ?? 0;
+}
+
 /** Replaces all rows with the bundled sample data, shifted so the newest check is "now". */
 export async function loadDemoData(db: SqlDb, now = new Date()): Promise<{ rows: number; shiftedSeconds: number }> {
   await execAll(db, DEMO_WIPE);
   await execAll(db, DEMO_SEED);
+  // The snapshot wipe also deletes base services (e.g. Crunchyroll), even though their migration
+  // remains marked applied. Restore them so navigation never points to a missing service page.
+  await restoreBaseData(db);
   const shift = Math.round((now.getTime() - new Date(DEMO_BUILT_AT).getTime()) / 1000);
   await execAll(
     db,
@@ -65,7 +75,6 @@ export async function loadDemoData(db: SqlDb, now = new Date()): Promise<{ rows:
  */
 export async function clearDemoData(db: SqlDb): Promise<{ wiped: number; restored: number }> {
   await execAll(db, DEMO_WIPE);
-  const base = MIGRATIONS.find((m) => m.name.startsWith("0002_"));
-  if (base) await execAll(db, base.statements);
-  return { wiped: DEMO_WIPE.length, restored: base?.statements.length ?? 0 };
+  const restored = await restoreBaseData(db);
+  return { wiped: DEMO_WIPE.length, restored };
 }

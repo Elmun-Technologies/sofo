@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { useLocalStore } from "@/lib/client/local-store";
+import { isStringArray } from "@/lib/client/json-storage";
 
 /** Recent searches — only in this browser (localStorage), never sent to the server. */
 const KEY = "sofo:recent-searches:v1";
@@ -9,7 +10,7 @@ const EMPTY: string[] = [];
 const MAX = 5;
 
 export function useRecentSearches() {
-  const [items, setItems] = useLocalStore<string[]>(KEY, EMPTY);
+  const [items, setItems] = useLocalStore<string[]>(KEY, EMPTY, isStringArray);
   const add = useCallback(
     (q: string) => {
       const v = q.replace(/\s+/g, " ").trim().slice(0, 100);
