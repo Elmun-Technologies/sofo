@@ -1,7 +1,8 @@
-import { safeEqual } from "@/lib/admin/auth";
+import { checkBearerAuth } from "@/lib/admin/auth";
 import { applyMigrations, clearDemoData, hasRealData, loadDemoData, type SqlDb } from "@/lib/d1-setup";
 import { runtimeEnv, SQLITE_PATH } from "@/lib/runtime";
 import { DEMO_DATA } from "@/lib/site";
+import { JsonBodyError, JSON_BODY_LIMITS, readJsonBody } from "@/lib/http/json-body";
 import { openSqliteFile } from "@/lib/sqlite-file";
 
 export const dynamic = "force-dynamic";
@@ -18,14 +19,24 @@ export async function POST(req: Request) {
   const token = vars.SETUP_TOKEN ?? process.env.SETUP_TOKEN;
   if (!token || (!vars.DB && !SQLITE_PATH)) return new Response("Not found", { status: 404 });
 
-  const given = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
-  if (!(await safeEqual(given, token))) return Response.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await checkBearerAuth(req.headers.get("authorization"), token))) return Response.json({ error: "unauthorized" }, { status: 401 });
 
-  const body = (await req.json().catch(() => ({}))) as { action?: string };
+  let body: unknown;
+  try {
+    body = await readJsonBody(req, JSON_BODY_LIMITS.setup);
+  } catch (error) {
+    if (error instanceof JsonBodyError) return Response.json({ error: error.message }, { status: error.status });
+    throw error;
+  }
+  const action = body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>).action : undefined;
+  // Validate before opening the database or applying any migration. JSON null is not an object.
+  if (action !== "migrate" && action !== "demo" && action !== "clear-demo") {
+    return Response.json({ error: 'action must be "migrate", "demo" or "clear-demo"' }, { status: 400 });
+  }
   // Self-hosted (ADR 0003): a short-lived connection to the same SQLite file the app uses.
   const file = SQLITE_PATH ? openSqliteFile(SQLITE_PATH) : null;
   try {
-    return await run(file?.db ?? vars.DB!, body.action);
+    return await run(file?.db ?? vars.DB!, action);
   } finally {
     file?.close();
   }

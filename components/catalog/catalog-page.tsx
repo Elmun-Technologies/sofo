@@ -12,6 +12,7 @@ import { dubTerm, langName, subTerm } from "@/lib/lang";
 import { getMegaMenu } from "@/lib/queries/mega-menu";
 import { getCatalog, parseCatalogParams, type CatalogFilters, type CatalogKind, type CatalogResult } from "@/lib/queries/catalog-pages";
 import { buildAlternates } from "@/lib/seo/hreflang";
+import { robotsForPage } from "@/lib/seo/robots";
 import { cap, catalogHref, decadeLabel, isFiltered, OFFER_LABELS, SORT_LABELS } from "./catalog-url";
 import { FilterSidebar } from "./filter-sidebar";
 import { FilterSheet } from "./filter-sheet";
@@ -59,7 +60,7 @@ export async function catalogMetadata(e: Edition, kind: CatalogKind, base: strin
     title,
     description: `${kind === "movies" ? "Movies" : kind === "series" ? "Series" : "Anime"} on legal services in ${e.countryName}, with ${dubTerm(e.contentLang)} and ${subTerm(e.contentLang)} confirmed by each service. Updated daily.`,
     alternates: buildAlternates(canonical, { [e.hreflang]: canonical }),
-    robots: filtered ? { index: false, follow: true } : undefined,
+    robots: robotsForPage(!filtered),
   };
 }
 

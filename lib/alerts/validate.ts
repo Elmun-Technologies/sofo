@@ -47,7 +47,7 @@ export function parseSubscribeInput(body: unknown): { ok: true; value: Subscribe
   for (const a of rawAlerts) {
     if (!a || typeof a !== "object") return { ok: false, error: "Invalid alert." };
     const { titleId, kinds } = a as Record<string, unknown>;
-    if (typeof titleId !== "number" || !Number.isInteger(titleId) || titleId <= 0) return { ok: false, error: "Invalid title." };
+    if (typeof titleId !== "number" || !Number.isInteger(titleId) || titleId <= 0 || titleId > 2 ** 31 - 1) return { ok: false, error: "Invalid title." };
     if (!Array.isArray(kinds) || kinds.length === 0 || !kinds.every(isAlertKind)) return { ok: false, error: "Pick at least one alert." };
     const set = byTitle.get(titleId) ?? new Set<AlertKindName>();
     kinds.forEach((k) => set.add(k));
@@ -64,28 +64,6 @@ export function parseSubscribeInput(body: unknown): { ok: true; value: Subscribe
 /** Merge alert kinds (subscriptions never silently drop what a user already follows). */
 export function mergeKinds(existing: readonly AlertKindName[], incoming: readonly AlertKindName[]): AlertKindName[] {
   return [...new Set([...existing, ...incoming])];
-}
-
-/**
- * Same-origin check for mutations. The Origin header must be present and match either
- * NEXT_PUBLIC_SITE_URL or the request Host.
- */
-export function isSameOrigin(origin: string | null, host: string | null, siteUrl: string | undefined): boolean {
-  if (!origin) return false;
-  let o: URL;
-  try {
-    o = new URL(origin);
-  } catch {
-    return false;
-  }
-  if (siteUrl) {
-    try {
-      if (new URL(siteUrl).host === o.host) return true;
-    } catch {
-      /* ignore bad env */
-    }
-  }
-  return !!host && o.host === host;
 }
 
 export function maskEmail(email: string): string {

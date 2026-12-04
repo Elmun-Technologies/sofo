@@ -39,6 +39,7 @@ export function SearchCombobox({ action, variant = "header", defaultValue = "", 
   const inputRef = useRef<HTMLInputElement>(null);
   const cache = useRef(new Map<string, SuggestPayload>());
   const lang = action.split("/")[1] ?? "tr";
+  const audio = keepParams?.audio === "dub" || keepParams?.audio === "sub" ? keepParams.audio : undefined;
   const isPage = variant === "page";
 
   const [value, setValue] = useState(defaultValue);
@@ -66,7 +67,8 @@ export function SearchCombobox({ action, variant = "header", defaultValue = "", 
   // Debounced fetch; the empty query loads trending searches once.
   useEffect(() => {
     if (!open || (isPage && !q)) return;
-    const key = q.toLocaleLowerCase("tr");
+    // Suggestions must use the same edition/audio constraint as the results page.
+    const key = JSON.stringify([lang, audio, q.toLocaleLowerCase("tr")]);
     const hit = cache.current.get(key);
     if (hit) {
       setData(hit);
@@ -78,7 +80,8 @@ export function SearchCombobox({ action, variant = "header", defaultValue = "", 
     const timer = setTimeout(
       async () => {
         try {
-          const res = await fetch(`/api/search?lang=${encodeURIComponent(lang)}&limit=6&q=${encodeURIComponent(q)}`, { signal: ctrl.signal });
+          const params = new URLSearchParams({ lang, limit: "6", q, ...(audio ? { audio } : {}) });
+          const res = await fetch(`/api/search?${params}`, { signal: ctrl.signal });
           if (!res.ok) throw new Error(String(res.status));
           const json = (await res.json()) as SuggestPayload;
           cache.current.set(key, json);
@@ -95,7 +98,7 @@ export function SearchCombobox({ action, variant = "header", defaultValue = "", 
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [q, open, lang, isPage]);
+  }, [q, open, lang, audio, isPage]);
 
   const options = useMemo<Option[]>(() => {
     if (!q) {

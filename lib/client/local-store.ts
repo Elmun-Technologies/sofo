@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import { createJsonStorage, type Validator } from "./json-storage";
 
 const listeners = new Set<() => void>();
-const cache = new Map<string, { raw: string | null; value: unknown }>();
+const storage = createJsonStorage(() => window.localStorage);
 
 function subscribe(cb: () => void) {
   listeners.add(cb);
@@ -15,35 +16,19 @@ function subscribe(cb: () => void) {
   };
 }
 
-function read<T>(key: string, fallback: T): T {
-  const raw = window.localStorage.getItem(key);
-  const hit = cache.get(key);
-  if (hit && hit.raw === raw) return hit.value as T;
-  let value: T = fallback;
-  try {
-    if (raw) value = JSON.parse(raw) as T;
-  } catch {
-    value = fallback;
-  }
-  cache.set(key, { raw, value });
-  return value;
-}
-
-/** JSON value in localStorage, shared live across components and tabs. SSR renders `fallback`. */
-export function useLocalStore<T>(key: string, fallback: T): [T, (next: T | ((prev: T) => T)) => void] {
+/** JSON value shared across components and tabs. Invalid/blocked storage falls back safely. */
+export function useLocalStore<T>(key: string, fallback: T, validate?: Validator<T>): [T, (next: T | ((prev: T) => T)) => void] {
   const value = useSyncExternalStore(
     subscribe,
-    () => read(key, fallback),
+    () => storage.read(key, fallback, validate),
     () => fallback,
   );
   const set = useCallback(
     (next: T | ((prev: T) => T)) => {
-      const prev = read(key, fallback);
-      const v = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
-      window.localStorage.setItem(key, JSON.stringify(v));
+      storage.write(key, fallback, next, validate);
       listeners.forEach((l) => l());
     },
-    [key, fallback],
+    [key, fallback, validate],
   );
   return [value, set];
 }

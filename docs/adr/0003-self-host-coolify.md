@@ -29,6 +29,6 @@ Bitta kod — ikki runtime, `SOFO_SQLITE_PATH` tanlaydi:
 
 ## Oqibatlar
 
-- Zaxira nusxa — founder serverida: `/data/sofo.db` volume'ini Coolify backup yoki `sqlite3 .backup` bilan saqlash.
+- Zaxira nusxa — founder serverida: `pnpm selfhost:backup` bilan online tekshirilgan snapshot, default 7 nusxa; off-server saqlash alohida sozlanadi. Ishlayotgan WAL bazaning faqat `.db` faylini nusxalash xavfsiz emas. Tekshirish va maintenance vaqtida tiklash: [runbook](../selfhost-backup.md).
 - Bitta konteyner = bitta yozuvchi; SQLite WAL rejimida. Gorizontal masshtab kerak bo'lsa — Postgres/Turso'ga ko'chish alohida ADR.
 - Freebuff/Workers yo'li saqlanadi, lekin endi asosiy production — Coolify.

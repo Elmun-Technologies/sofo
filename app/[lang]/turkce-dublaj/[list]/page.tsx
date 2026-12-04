@@ -18,6 +18,7 @@ import { formatDate, initials } from "@/lib/format";
 import { dubTerm } from "@/lib/lang";
 import { getCollection } from "@/lib/queries/catalog-pages";
 import { buildAlternates } from "@/lib/seo/hreflang";
+import { robotsForPage } from "@/lib/seo/robots";
 import { siteUrl } from "@/lib/site";
 
 // Reads searchParams → rendered per request (the [lang] segment is otherwise ISR-cached; ADR 0002).
@@ -39,7 +40,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
     title: list.name,
     description: `${list.intro.slice(0, 150)}${list.intro.length > 150 ? "…" : ""} With where to watch each one in ${e.countryName}.`,
     alternates: buildAlternates(path, { [e.hreflang]: path }),
-    robots: filtered ? { index: false, follow: true } : undefined,
+    robots: robotsForPage(!filtered),
   };
 }
 

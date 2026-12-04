@@ -1,9 +1,10 @@
 import { revalidatePath } from "next/cache";
-import { safeEqual } from "@/lib/admin/auth";
+import { checkBearerAuth } from "@/lib/admin/auth";
 import { db } from "@/lib/db";
 import { ingestTitleAvailability, upsertTitleMetadata } from "@/lib/ingest/apply";
 import { parseIngestBatch, PayloadError } from "@/lib/ingest/payload";
 import { runtimeEnv } from "@/lib/runtime";
+import { JsonBodyError, JSON_BODY_LIMITS, readJsonBody } from "@/lib/http/json-body";
 
 export const dynamic = "force-dynamic";
 
@@ -19,13 +20,13 @@ export async function POST(req: Request) {
   const token = (runtimeEnv().INGEST_TOKEN as string | undefined) ?? process.env.INGEST_TOKEN;
   if (!token) return new Response("Not found", { status: 404 });
 
-  const given = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
-  if (!(await safeEqual(given, token))) return Response.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await checkBearerAuth(req.headers.get("authorization"), token))) return Response.json({ error: "unauthorized" }, { status: 401 });
 
   let batch;
   try {
-    batch = parseIngestBatch(await req.json());
+    batch = parseIngestBatch(await readJsonBody(req, JSON_BODY_LIMITS.ingest));
   } catch (err) {
+    if (err instanceof JsonBodyError) return Response.json({ error: err.message }, { status: err.status });
     const message = err instanceof PayloadError ? err.message : "body must be JSON";
     return Response.json({ error: message }, { status: 400 });
   }

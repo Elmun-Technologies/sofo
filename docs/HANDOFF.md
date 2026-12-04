@@ -4,7 +4,7 @@ Kod va UI tayyor holatga keltirildi (DS3, `docs/design-system.md`). Quyidagilar 
 
 ## 0. Production — Coolify (o'z serveringiz, ADR 0003, 2026-11-25)
 
-Kod Docker'da sinovdan o'tgan (build → konteyner → migratsiya → 314 nom yuklandi → restart'dan keyin saqlangan).
+2026-11-25 dagi tarixiy Docker sinovi: build → konteyner → migratsiya → 314 nom yuklandi → restart'dan keyin saqlangan. 2026-12-04 QA lokal Node/SQLite'da o'tkazildi; hozirgi Docker image qayta sinalmagan (natijalar: [QA](qa-2026-12-04.md)).
 
 1. **Coolify → Projects → + New → Resource → Public Repository:** `https://github.com/Elmun-Technologies/sofo`, branch `main`, build pack **Dockerfile**, port **3000**.
 2. **Persistent Storage:** volume, destination path `/data` (baza `sofo.db` shu yerda — o'chirsangiz ma'lumot yo'qoladi).
@@ -19,7 +19,7 @@ Kod Docker'da sinovdan o'tgan (build → konteyner → migratsiya → 314 nom yu
 7. **Tekshiruv:** Terminal → `pnpm smoke -- --base=http://localhost:3000` (konteyner ichidan) — barcha belgilar ✓ bo'lishi kerak.
 8. **Google Search Console:** domen tasdiqlang, `https://<domen>/sitemap.xml` yuboring (faqat haqiqiy domen bilan, sslip.io bilan emas).
 
-Zaxira: Coolify → resource → Backups yoki serverda `/data/sofo.db` nusxasi. Limit: Streaming Availability oyiga 1 000 so'rov; kunlik ishga tushirish ~540/oy.
+Zaxira: `pnpm selfhost:backup` (online, tekshirilgan, default 7 nusxa); kunlik task va off-server nusxa sozlang. Ishlayotgan SQLite faylini oddiy ko'chirmang — WAL yozuvlari tushib qolishi mumkin. Tekshirish va xavfsiz tiklash: [backup runbook](selfhost-backup.md). Limit: Streaming Availability oyiga 1 000 so'rov; kunlik ishga tushirish ~540/oy.
 
 ## 0b. Zaxira yo'l — Freebuff Sites (ADR 0002)
 
@@ -48,7 +48,7 @@ Zaxira: Coolify → resource → Backups yoki serverda `/data/sofo.db` nusxasi. 
 ## 3. Analytics va alertlar
 
 - `NEXT_PUBLIC_GA_ID` (GA4) — faqat cookie roziligidan keyin yuklanadi (KVKK).
-- Telegram bot: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` (BotFather). Email provayderi hali tanlanmagan (hozir dry-run) — tanlab, `lib/alerts/*` ga ulash kerak.
+- Telegram bot: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` (BotFather). **Production'da `ALERTS_SECRET`** ham qo'ying (32+ belgili tasodifiy maxfiy qiymat; `CRON_SECRET` — zaxira). Ikkalasi ham bo'lmasa Telegram obunasi user/alert yaratmaydi va 503 qaytaradi; development kaliti bilan ishlash taqiqlangan. Eski development kalitida imzolangan browser ref'lari yangi maxfiy kalit bilan tasdiqlanmaydi. Email provayderi hali tanlanmagan (hozir dry-run) — tanlab, `lib/alerts/*` ga ulash kerak.
 - `.github/workflows/ingest.yml` uchun GitHub secrets: TMDB, Streaming Availability, `CRON_SECRET`.
 
 ## 4. Huquqiy va brend (hujjatlarni siz tasdiqlaysiz)
@@ -65,7 +65,12 @@ Zaxira: Coolify → resource → Backups yoki serverda `/data/sofo.db` nusxasi. 
 - Brend tasvirlari: edition tanlash sahifasi, About sahifasi uchun stok foto/illyustratsiya kerak bo'lsa — litsenziyali manba (Pexels/Unsplash) va API kaliti sizdan; hozir UI faqat poster/backdrop va tipografiyaga tayanadi, stok rasm shart emas.
 - Favicon / PWA ikonkalar to'plami (hozir logo komponenti; `app/icon` fayllari yo'q) va `og` default rasm — brend fayllaringiz bo'lsa qo'shiladi.
 
-## 6. Tekshirib chiqish
+## 6. Server actionlar va reverse proxy
+
+- Production domainni proksi orqali xizmatlantirsangiz, proxy bitta public hostni `X-Forwarded-Host` sarlavhasiga yozishi kerak (bir nechta qiymat yoki ishonchsiz host rad etiladi). Shuningdek `X-Forwarded-For` ni bitta mijoz IP'siga sanitize qiling (rate-limit kaliti shunga tayanadi). Server actionlar, admin formalar va `/api/subscribe` `lib/http/action-origin.ts` bilan origin yo'q/buzilgan/cross-site so'rovlarni fail-closed rad etadi; `NEXT_PUBLIC_SITE_URL` to'g'ri bo'lsa u ham qabul qilinadi (aniq to'liq-origin tenglik).
+- Admin Basic auth'dan tashqari har bir admin mutatsiyasi origin guardidan o'tadi (`lib/admin/guard.ts`); Next'ning o'z Origin/Host CSRF aborti fetch-POST'lar uchun saqlanadi.
+
+## 7. Tekshirib chiqish
 
 - Haqiqiy ma'lumot kirgach: `pnpm seo:sync-pages`, so'ng sifat darvozasi (`lib/quality-gate.ts`) natijalarini ko'rib chiqish.
 - Lighthouse / Core Web Vitals — production domenda.

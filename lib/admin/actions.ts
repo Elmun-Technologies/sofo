@@ -22,6 +22,7 @@ const NEXT_STATUS: ReportStatus[] = ["rechecking", "fixed", "rejected"];
 
 export async function setReportStatus(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
+  if (!(fd instanceof FormData)) return fail("Invalid request");
   const id = posInt(fd.get("id"));
   const status = str(fd, "status") as ReportStatus;
   if (!id || !NEXT_STATUS.includes(status)) return fail("Invalid request");
@@ -39,6 +40,7 @@ export async function setReportStatus(_prev: ActionState, fd: FormData): Promise
 
 export async function linkTmdbId(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
+  if (!(fd instanceof FormData)) return fail("Invalid request");
   const titleId = posInt(fd.get("titleId"));
   const parsed = parseTmdbInput(str(fd, "tmdbId", 300));
   if (!titleId) return fail("Invalid title");
@@ -89,6 +91,7 @@ async function revalidateList(listId: number) {
 
 export async function createList(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
+  if (!(fd instanceof FormData)) return fail("Invalid request");
   const lang = str(fd, "lang", 8);
   const countryCode = str(fd, "country", 2);
   const name = str(fd, "name", 160);
@@ -102,6 +105,7 @@ export async function createList(_prev: ActionState, fd: FormData): Promise<Acti
 
 export async function saveList(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
+  if (!(fd instanceof FormData)) return fail("Invalid request");
   const id = posInt(fd.get("id"));
   if (!id) return fail("Invalid list");
   const list = await db.list.findUnique({ where: { id }, include: { _count: { select: { items: true } } } });
@@ -142,6 +146,7 @@ async function normalizePositions(listId: number) {
 
 export async function addListItem(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
+  if (!(fd instanceof FormData)) return fail("Invalid request");
   const listId = posInt(fd.get("listId"));
   const titleId = posInt(fd.get("titleId"));
   if (!listId || !titleId) return fail("Invalid request");
@@ -159,10 +164,13 @@ export async function addListItem(_prev: ActionState, fd: FormData): Promise<Act
 
 export async function moveListItem(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
+  if (!(fd instanceof FormData)) return fail("Invalid request");
   const listId = posInt(fd.get("listId"));
   const titleId = posInt(fd.get("titleId"));
   const dir = str(fd, "dir");
   if (!listId || !titleId || (dir !== "up" && dir !== "down")) return fail("Invalid request");
+  const item = await db.listItem.findUnique({ where: { listId_titleId: { listId, titleId } }, select: { titleId: true } });
+  if (!item) return fail("Item not found");
   const order = await normalizePositions(listId);
   const i = order.indexOf(titleId);
   const j = dir === "up" ? i - 1 : i + 1;
@@ -178,10 +186,14 @@ export async function moveListItem(_prev: ActionState, fd: FormData): Promise<Ac
 
 export async function removeListItem(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
+  if (!(fd instanceof FormData)) return fail("Invalid request");
   const listId = posInt(fd.get("listId"));
   const titleId = posInt(fd.get("titleId"));
   if (!listId || !titleId) return fail("Invalid request");
-  await db.listItem.deleteMany({ where: { listId, titleId } });
+  const item = await db.listItem.findUnique({ where: { listId_titleId: { listId, titleId } }, select: { titleId: true } });
+  if (!item) return fail("Item not found");
+  const removed = await db.listItem.deleteMany({ where: { listId, titleId } });
+  if (removed.count === 0) return fail("Item not found");
   await normalizePositions(listId);
   const left = await db.listItem.count({ where: { listId } });
   if (left === 0) await db.list.update({ where: { id: listId }, data: { isPublished: false } });
@@ -191,6 +203,7 @@ export async function removeListItem(_prev: ActionState, fd: FormData): Promise<
 
 export async function saveBlurb(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
+  if (!(fd instanceof FormData)) return fail("Invalid request");
   const listId = posInt(fd.get("listId"));
   const titleId = posInt(fd.get("titleId"));
   const blurb = str(fd, "blurb", 400);

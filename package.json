@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "prisma": "prisma",
     "db:seed": "tsx prisma/seed.ts",
     "postinstall": "prisma generate",
@@ -23,6 +24,7 @@
     "db:migrate": "wrangler d1 migrations apply DB --local --config freebuff.wrangler.jsonc",
     "selfhost:refresh": "pnpm ingest:catalog -- --pages=12 --kids-pages=3 --rotate=8 && pnpm ingest:metadata -- --refresh-days=7 && pnpm ingest:availability -- --from-cache=latest --stale=5 --stale-days=9 && tsx scripts/selfhost/revalidate.ts",
     "selfhost:backup": "tsx scripts/selfhost/backup.ts",
+    "selfhost:backup:verify": "tsx scripts/selfhost/verify-backup.ts",
     "smoke": "tsx scripts/e2e/smoke.ts"
   },
   "dependencies": {
@@ -37,6 +39,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261106.1",
     "@opennextjs/cloudflare": "1.20.12",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.4",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.6",

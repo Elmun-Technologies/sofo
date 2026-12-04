@@ -20,6 +20,7 @@ import { imageUrl } from "@/lib/images";
 import { dubTerm, langName, subTerm } from "@/lib/lang";
 import { getSimilar, getTitlePage, type TitlePageData } from "@/lib/queries/title";
 import { buildAlternates } from "@/lib/seo/hreflang";
+import { robotsForPage } from "@/lib/seo/robots";
 import { siteUrl } from "@/lib/site";
 import { Cast } from "./cast";
 import { buildFaq, Faq } from "./faq";
@@ -59,7 +60,7 @@ export async function titleMetadata(params: Promise<Params>, type: "movie" | "tv
     title: `${local.name}${title.year ? ` (${title.year})` : ""} nerede izlenir? ${dub.length ? "Türkçe dublaj" : "Platformlar"}`,
     description,
     alternates: buildAlternates(path, { [edition.hreflang]: path }),
-    robots: data.gate.index ? undefined : { index: false, follow: true },
+    robots: robotsForPage(data.gate.index),
     openGraph: {
       title: local.name,
       description,

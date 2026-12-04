@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocalStore } from "./local-store";
+import { isRecord, isStringArray } from "./json-storage";
 
 /** My list without login (PRD 7.4) — stored in localStorage. */
 export type SavedTitle = {
@@ -19,8 +20,20 @@ export type SavedTitle = {
 const KEY = "sofo:watchlist:v1";
 const EMPTY: SavedTitle[] = [];
 
+export function isSavedTitles(value: unknown): value is SavedTitle[] {
+  return Array.isArray(value) && value.every((item: unknown) =>
+    isRecord(item) && Number.isSafeInteger(item.id) && Number(item.id) > 0 &&
+    (item.type === "movie" || item.type === "tv") && typeof item.slug === "string" &&
+    typeof item.name === "string" && typeof item.addedAt === "string" &&
+    (item.posterPath === null || typeof item.posterPath === "string") &&
+    (item.year === null || Number.isInteger(item.year)) &&
+    (item.watched === undefined || typeof item.watched === "boolean") &&
+    (item.alerts === undefined || isStringArray(item.alerts)),
+  );
+}
+
 export function useWatchlist() {
-  const [items, setItems] = useLocalStore<SavedTitle[]>(KEY, EMPTY);
+  const [items, setItems] = useLocalStore<SavedTitle[]>(KEY, EMPTY, isSavedTitles);
   return {
     items,
     has: (id: number) => items.some((i) => i.id === id),
