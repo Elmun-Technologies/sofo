@@ -28,9 +28,9 @@
     "smoke": "tsx scripts/e2e/smoke.ts"
   },
   "dependencies": {
-    "@prisma/adapter-better-sqlite3": "6.19.3",
-    "@prisma/adapter-d1": "6.19.3",
-    "@prisma/client": "^6.19.3",
+    "@prisma/adapter-better-sqlite3": "7.10.1",
+    "@prisma/adapter-d1": "7.10.1",
+    "@prisma/client": "7.10.1",
     "better-sqlite3": "^11.9.0",
     "next": "^16.4.5",
     "react": "^19.3.1",
@@ -48,7 +48,7 @@
     "dotenv-cli": "^11.1.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.5",
-    "prisma": "^6.19.3",
+    "prisma": "7.10.1",
     "tailwindcss": "^4.3.4",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
@@ -58,11 +58,11 @@
   "pnpm": {
     "patchedDependencies": {
       "next@16.4.5": "patches/next@16.4.5.patch",
-      "@prisma/adapter-d1@6.19.3": "patches/@prisma__adapter-d1@6.19.3.patch"
+      "@prisma/adapter-d1@7.10.1": "patches/@prisma__adapter-d1@7.10.1.patch"
     },
     "overrides": {
-      "effect@3.21.0": "3.22.1",
-      "deepmerge-ts@7.1.5": "8.0.2"
+      "effect@3.20.0": "3.22.1",
+      "cross-spawn@7.0.6": "7.1.0"
     }
   }
 }
