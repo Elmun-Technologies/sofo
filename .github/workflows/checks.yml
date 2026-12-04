@@ -34,8 +34,13 @@ jobs:
       # Fonts are bundled locally; no Google Fonts access or API secrets required.
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
-      - name: Upload browser failure diagnostics
+      - run: pnpm test:e2e > .cache/e2e-ci.log 2>&1
+      # Logs/artifacts are fetched from blob hosts; the step summary comes from api.github.com.
+      - name: E2E failure details into step summary
+        if: failure()
+        run: |
+          echo "## Playwright output (tail)" >> "$GITHUB_STEP_SUMMARY"
+          tail -c 16000 .cache/e2e-ci.log >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
         if: failure()
         uses: actions/upload-artifact@v7
         with:
