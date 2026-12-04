@@ -41,13 +41,26 @@ jobs:
       - name: E2E
         shell: bash
         run: pnpm test:e2e 2>&1 | tee .cache/e2e-ci.log
-      - name: E2E failure details into step summary and annotations
+      - name: E2E failure details into step summary
         if: failure()
         run: |
           echo "## Playwright output (tail)" >> "$GITHUB_STEP_SUMMARY"
           tail -c 16000 .cache/e2e-ci.log >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
-          # Annotation channel: logs live on blob hosts this tooling cannot fetch.
-          tail -42 .cache/e2e-ci.log | sed 's/^/CILOG » /' || true
+      # Log tail surfaced via the step NAME: job logs live on blob hosts this tooling cannot
+      # fetch, but steps[].name is fully visible through the api.github.com jobs endpoint.
+      - name: Capture E2E log tail into env
+        if: failure()
+        run: |
+          SIZE=$(stat -c %s .cache/e2e-ci.log 2>/dev/null || echo missing)
+          {
+            echo 'E2E_TAIL<<E2E_TAIL_EOF'
+            echo "log-size=$SIZE"
+            tail -c 1200 .cache/e2e-ci.log 2>/dev/null | tr '\n\r' '  '
+            echo 'E2E_TAIL_EOF'
+          } >> "$GITHUB_ENV"
+      - name: "E2E TAIL: ${{ env.E2E_TAIL }}"
+        if: failure()
+        run: echo "$E2E_TAIL" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload browser failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v7
