@@ -5,7 +5,10 @@
 
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["driverAdapters"]
+  // queryCompiler: the WASM query compiler replaces the native Rust engine — required on D1/Workers
+  // and lets self-hosted Node run without downloading engine binaries (driver adapters only).
+  previewFeatures = ["driverAdapters", "queryCompiler"]
+  engineType      = "client"
 }
 
 datasource db {
