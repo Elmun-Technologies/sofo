@@ -96,6 +96,7 @@ Founder qarori (2026-11-25): DS3 "Netflix shabloni"dek ko'rindi. Yangi yo'nalish
 - 2026-12-04 reject-stats: `lib/http/reject-stats.ts` (globalThis singleton — Next bundle'lararo ulashish uchun) origin/rate_limit/input/auth rad etishlarini RAM'da sanaydi; `/admin/qa` panelda ko'rinadi. DB'ga yozilmaydi (flood → DB yo'q), per-instance. Yangi sandbox'da chromium: npm `@sparticuz/chromium` → brotli → `/tmp/chromium` + `/tmp/al2023/lib`.
 - 2026-12-04 QA UX: `/admin/qa` report navbati `?status=` filtr tab'lari (`lib/admin/report-filter.ts` — parse xavfsiz, noma'lum → 'all'). `alerts:dispatch` dry-run tekshirildi: token'siz 0 yuborish, `lastSentAt` tegilmaydi, daily cap 3/kun, no-history-backfill qoidasi.
 - 2026-12-04 ingest drill: `reviveSnapshot` per-offer `countryCode`'ni talab qiladi va `snapshot.countryCode` bilan mosligini tekshiradi (farq → butun batch 400); `apply.ts` create'larda snapshot qiymatini yozadi. Push drill: idempotent (qayta post = 0 event, faqat checkedAt), TMDB muvaffaqiyatsizligi oqimni uzmaydi (title ba'zi qatorlar 'skipped').
+- 2026-12-04 setup drill: `/api/setup` migrate 0-baytli DB'ni HTTP orqali to'liq migratsiya qiladi va idempotent (`{migrated:[]}`); demo reload ruxsat etilgan (manual source), real ingest'dan keyin demo/clear-demo 409. `--refresh-metadata` known-skip + TMDB'siz availability davom etadi (offer kaliti service×type×quality).
 
 ## Key documents
 

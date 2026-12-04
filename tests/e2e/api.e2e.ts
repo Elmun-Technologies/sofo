@@ -87,6 +87,12 @@ test("subscribe accepts the same-origin happy path and stores the user (cleaned 
   }
 });
 
+test("setup migrate is idempotent on an already-migrated database", async ({ request }) => {
+  const response = await request.post("/api/setup", { headers: { authorization: `Bearer ${TEST_SETUP_TOKEN}` }, data: { action: "migrate" } });
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toEqual({ migrated: [] });
+});
+
 test("token-authed API routes never advertise CORS (browser scripts cannot read them cross-site)", async ({ request }) => {
   const response = await request.post("/api/setup", { data: { action: "migrate" }, headers: { authorization: `Bearer ${TEST_SETUP_TOKEN}` } });
   expect(response.status()).toBe(200);
