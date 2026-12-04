@@ -1,6 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import { useEffect, useRef } from "react";
 import type { ActionState } from "@/lib/admin/validate";
 
 type Action = (prev: ActionState, fd: FormData) => Promise<ActionState>;
@@ -54,14 +55,30 @@ export function SubmitButton({
   title?: string;
 }) {
   const { pending } = useFormStatus();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const clicked = useRef(false);
+  // The button is disabled while pending, which drops keyboard focus to <body> (and RSC re-renders
+  // can reorder the row). Restore focus to the same button after the action completes so keyboard
+  // users keep their place; no-op when the node unmounted (row removed) or the user moved on.
+  useEffect(() => {
+    if (!pending && clicked.current) {
+      clicked.current = false;
+      const el = buttonRef.current;
+      if (el?.isConnected && document.activeElement === document.body) el.focus();
+    }
+  }, [pending]);
   return (
     <button
+      ref={buttonRef}
       type="submit"
       name={name}
       value={value}
       title={title}
       aria-label={title}
       disabled={pending}
+      onClick={() => {
+        clicked.current = true;
+      }}
       className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-[13px] font-medium whitespace-nowrap transition duration-200 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 ${VARIANT[variant]} ${className}`}
     >
       {children}

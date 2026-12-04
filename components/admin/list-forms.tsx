@@ -65,9 +65,9 @@ export function ListMetaForm({
       <label className="block">
         <span className="mb-2 flex items-center justify-between text-[13px] font-medium text-text-2">
           Slug
-          <span className="flex items-center gap-2 text-xs font-normal text-text-3">
+          <label className="flex items-center gap-2 text-xs font-normal text-text-3">
             <input type="checkbox" checked={auto} onChange={(ev) => setAuto(ev.target.checked)} className="size-3.5 accent-white" /> auto from title
-          </span>
+          </label>
         </span>
         <div className="flex h-[46px] items-center rounded-input border border-hairline-strong bg-text/[0.03] transition duration-150 focus-within:border-text/60 focus-within:shadow-[0_0_0_4px_rgb(255_255_255/0.08)] hover:border-text/22">
           <span className="max-w-[55%] shrink-0 truncate pl-4 text-[15px] text-text-3">{pathPrefix}/</span>
@@ -105,7 +105,7 @@ export function MoveButtons({ listId, titleId, first, last }: { listId: number; 
           <input type="hidden" name="listId" value={listId} />
           <input type="hidden" name="titleId" value={titleId} />
           <input type="hidden" name="dir" value={dir} />
-          <SubmitButton variant="ghost" className={`!size-7 !px-0 ${(dir === "up" ? first : last) ? "invisible" : ""}`} title={dir === "up" ? "Move up" : "Move down"}>
+          <SubmitButton variant="ghost" className={`!size-7 !px-0 ${(dir === "up" ? first : last) ? "invisible" : ""}`} title={dir === "up" ? `Move up ${titleId}` : `Move down ${titleId}`}>
             <ChevronDownIcon className={`size-3.5 ${dir === "up" ? "rotate-180" : ""}`} />
           </SubmitButton>
         </ActionForm>
@@ -119,7 +119,7 @@ export function RemoveButton({ listId, titleId }: { listId: number; titleId: num
     <ActionForm action={removeListItem}>
       <input type="hidden" name="listId" value={listId} />
       <input type="hidden" name="titleId" value={titleId} />
-      <SubmitButton variant="danger" className="!size-9 !px-0" title="Remove from list">
+      <SubmitButton variant="danger" className="!size-9 !px-0" title={`Remove from list ${titleId}`}>
         <XIcon className="size-4" />
       </SubmitButton>
     </ActionForm>
