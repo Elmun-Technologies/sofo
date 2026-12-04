@@ -100,6 +100,7 @@ Founder qarori (2026-11-25): DS3 "Netflix shabloni"dek ko'rindi. Yangi yo'nalish
 - 2026-12-04 backup drill (Prisma 7/bss 12.6.0'dan keyin): online backup WAL yozuvlarini olibdi; restore → 25/25 jadval bir xil, migrate idempotent, restored server smoke 49/49, standalone writable. Batafsil: docs/selfhost-backup.md.
 - 2026-12-04 a11y: admin `SubmitButton` action tugagach fokusni qaytaradi (disabled pending fokusni olib qo'yadi); icon-buttonlar titleId'li accessible name; auto-slug checkbox label'langan; moveListItem 'Moved' qaytaradi. Add/remove xabarlari transient (revalidate qatorni olib ketadi) — durable signal Items hisoblagichi.
 - 2026-12-04 public a11y: skip-link `#main-content` (İçeriğe geç, layout birinchi tab-stop); report dialog aria-labelledby; mobilda Main nav yo'q (Tabs bor) — landmark testlari viewport-mos. Combobox/report-form ARIA patternlari allaqachon to'g'ri.
+- 2026-12-04 ingress drill: docs/ingress-rate-limit.md namunalari `scripts/ingress-drill/proxy.js` bilan real so'rovlar bilan tekshirildi (XFF spoof samarasiz, 429+Retry-After, admin brute-force 40 urinishda 25×429). Harness faqat qo'lda ishga tushadi.
 
 ## Key documents
 
