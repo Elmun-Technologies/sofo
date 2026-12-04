@@ -55,3 +55,13 @@ Traefik ishlatsangiz: `rateLimit` middleware (burst bilan) + standart forwarded 
 
 - Ingress log’larida `429` va origin guard rad etishlarini kuzating (`Invalid request.` javoblarining ko‘paytishi soxta so‘rovlar/alarm bo‘lishi mumkin).
 - Cheklovlar: RAM limiter restartda ariza holatini yo‘qotadi (bu muammo emas); muhim narsa ingress’ning doimiy limiti. HAProxy/Caddy uchun ham xuddi tamoyillar: bitta `X-Forwarded-Host`, bitta IP’li `X-Forwarded-For`, doimiy rate limit.
+
+## Lokal drill tekshiruvi (2026-12-04, 21-bosqich)
+
+Namunalar real so‘rovlar bilan tekshirildi: `scripts/ingress-drill/proxy.js` (drill harness — Node http, `node scripts/ingress-drill/proxy.js`; Nginx tarmoqda mavjud emas, lekin header konvertatsiyasi va 429 xatti-harakati aynan hujjatdagi `proxy_set_header` qatorlari bilan takrorlangan; app `127.0.0.1:3112`, proxy `127.0.0.1:3200`, 30 r/m + burst 20):
+
+- **Host/XFH konvertatsiyasi:** proxy orqali sahifa 200; action POST `Origin: http://127.0.0.1:3200` (mijoz ko‘radigan public host) → **200 + qator bazada** (origin guard `X-Forwarded-Host` bilan tenglikni tasdiqladi).
+- **XFF spoof samarasiz:** har so‘rovda boshqa `X-Forwarded-For: 10.9.9.*` yuborilsa ham app 10-14 so‘rovda 429 berdi (proxy `x-forwarded-for = $remote_addr` bilan yozadi — kalit soxtalanmadi), keyingi 26 ham 429.
+- **Proxy 429 app’ni himoyalaydi:** 55 rapid GET → 53×429 (2×200); bevosita app’ga parallel so‘rov hamon 200. `Retry-After` sarlavhasi bor. Oyna tugagach (60s+) so‘rovlar yana o‘tadi (400 = app validatsiyasi — tiklanish ✓).
+- **Ilova limiteri ingress ortida toza:** boshqa mijoz (boshqa XFF) proxy’ning 429 ‘lari paytida ham o‘z limitini yuritadi.
+- **Admin brute force sekinlashuvi:** 40 rapid xato-parol `/admin/qa` urinishi → 15×401 (app rad etdi) + 25×429 (ingress qolganlarini uzdi); to‘g‘ri parol oynadan keyin 200.
