@@ -94,6 +94,7 @@ Founder qarori (2026-11-25): DS3 "Netflix shabloni"dek ko'rindi. Yangi yo'nalish
 - 2026-12-04 dependency QA (14-bosqichda yangilangan): Prisma **7.10.1** (`prisma.config.ts` CLI datasource bilan, schema'da `url` yo'q, bare `prisma-client-js` generator, adapter `PrismaBetterSqlite3`). `pnpm.overrides` — faqat `effect@3.20.0→3.22.1` va `cross-spawn@7.0.6→7.1.0`; prod audit 0. Sandbox generate bypass envlari (PRISMA_SCHEMA_ENGINE_BINARY/PRISMA_QUERY_ENGINE_BINARY=/bin/true) hanuz kerak. Ilova `better-sqlite3` **12.6.0** — adapter bilan bir xil versiya bo'lishi shart (aralash versiyalarda eskiroq SQLite yangisining -shm qulflarini ko'rmay, -wal/-shm ni o'chiradi → server yozuvlari yangi o'quvchilarga ko'rinmaydi).
 - 2026-12-04 CI action yangilash: checkout@v7, setup-node@v7, pnpm/action-setup@v6, upload-artifact@v7 (node24; Node 20 deprecation ogohlantirishlari tugaydi). `checks.yml` va `ingest.yml`.
 - 2026-12-04 reject-stats: `lib/http/reject-stats.ts` (globalThis singleton — Next bundle'lararo ulashish uchun) origin/rate_limit/input/auth rad etishlarini RAM'da sanaydi; `/admin/qa` panelda ko'rinadi. DB'ga yozilmaydi (flood → DB yo'q), per-instance. Yangi sandbox'da chromium: npm `@sparticuz/chromium` → brotli → `/tmp/chromium` + `/tmp/al2023/lib`.
+- 2026-12-04 QA UX: `/admin/qa` report navbati `?status=` filtr tab'lari (`lib/admin/report-filter.ts` — parse xavfsiz, noma'lum → 'all'). `alerts:dispatch` dry-run tekshirildi: token'siz 0 yuborish, `lastSentAt` tegilmaydi, daily cap 3/kun, no-history-backfill qoidasi.
 
 ## Key documents
 
