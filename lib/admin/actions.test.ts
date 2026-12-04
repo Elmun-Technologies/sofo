@@ -17,6 +17,7 @@ vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("../db", () => ({ db: mocks.db }));
 import * as actions from "./actions";
 import { requireAdmin } from "./guard";
+import { getRejectStats, resetRejectStatsForTests } from "../http/reject-stats";
 
 const allActions = Object.entries(actions);
 function form(fields: Record<string, string> = {}) {
@@ -32,6 +33,7 @@ function expectNoDb() {
 }
 beforeEach(() => {
   vi.resetAllMocks();
+  resetRejectStatsForTests();
   vi.stubEnv("NODE_ENV", "production");
   vi.stubEnv("ADMIN_USER", "admin");
   vi.stubEnv("ADMIN_PASSWORD", "secret");
@@ -44,6 +46,7 @@ describe("every admin mutation authorizes before reading or writing data", () =>
     mocks.headers.delete("authorization");
     await expect(action(null, form())).rejects.toThrow("Unauthorized");
     expectNoDb();
+    expect(getRejectStats().counts.auth).toBeGreaterThan(0);
   });
   it.each(allActions)("%s rejects non-FormData input", async (_name, action) => {
     expect((await action(null, null as unknown as FormData))?.ok).toBe(false);
@@ -53,6 +56,7 @@ describe("every admin mutation authorizes before reading or writing data", () =>
     mocks.headers.delete("origin");
     await expect(action(null, form())).rejects.toThrow("Invalid request");
     expectNoDb();
+    expect(getRejectStats().counts.origin).toBeGreaterThan(0);
   });
   it.each(["null", "bad-origin", "https://evil.example", "ftp://sofo.example"])("guard rejects origin %s", async (origin) => {
     mocks.headers.set("origin", origin);
