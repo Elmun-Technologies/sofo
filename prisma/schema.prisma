@@ -3,18 +3,16 @@
 // Database: Cloudflare D1 (SQLite) — ADR 0002. SQLite has no scalar lists: list fields are JSON text
 // (e.g. '["Animation","Drama"]'); lib/db.ts parses them back to string[] on read.
 
+// Prisma 7: driver adapters are GA, the WASM query compiler is the only engine — no preview flags
+// and no native engine downloads anywhere (Workers and self-hosted Node alike).
 generator client {
-  provider        = "prisma-client-js"
-  // queryCompiler: the WASM query compiler replaces the native Rust engine — required on D1/Workers
-  // and lets self-hosted Node run without downloading engine binaries (driver adapters only).
-  previewFeatures = ["driverAdapters", "queryCompiler"]
-  engineType      = "client"
+  provider = "prisma-client-js"
 }
 
+// Prisma 7: no `url` here — CLI connections (migrate diff) come from prisma.config.ts, runtime
+// connects through driver adapters only (lib/db.ts: PrismaD1 on Workers, PrismaBetterSQLite3 self-hosted).
 datasource db {
   provider = "sqlite"
-  // Only used by Prisma CLI tooling (migrate diff); runtime connects through the D1 adapter.
-  url      = "file:./dev.db"
 }
 
 // ───────────────────────── Enums ─────────────────────────

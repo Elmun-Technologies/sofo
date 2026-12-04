@@ -8,7 +8,7 @@ import type { D1Database } from "@cloudflare/workers-types";
 import { PrismaD1 } from "@prisma/adapter-d1";
 import { PrismaClient } from "@prisma/client";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import type { PrismaBetterSQLite3 } from "@prisma/adapter-better-sqlite3";
+import type { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { nodeRequire, SQLITE_PATH } from "./runtime";
 
 export function parseList(raw: unknown): string[] {
@@ -51,7 +51,7 @@ export function createD1Client(binding: D1Database): Db {
 
 /** Self-hosted: one long-lived client over a SQLite file (better-sqlite3 driver adapter). */
 export function createSqliteClient(path: string): Db {
-  const { PrismaBetterSQLite3: Adapter } = nodeRequire<{ PrismaBetterSQLite3: typeof PrismaBetterSQLite3 }>("@prisma/adapter-better-sqlite3");
+  const { PrismaBetterSqlite3: Adapter } = nodeRequire<{ PrismaBetterSqlite3: typeof PrismaBetterSqlite3 }>("@prisma/adapter-better-sqlite3");
   return extendClient(new PrismaClient({ adapter: new Adapter({ url: `file:${path}`, timeout: 5000 }) }));
 }
 

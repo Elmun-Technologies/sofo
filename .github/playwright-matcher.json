@@ -1,0 +1,36 @@
+{
+  "problemMatcher": [
+    {
+      "owner": "playwright-failed-tests",
+      "severity": "error",
+      "pattern": [
+        {
+          "regexp": "^\\s*✘\\s+\\d+\\s+\\[[^\\]]+\\] › ([^:]+):(\\d+):\\d+ › (.+?)\\s*(?:\\(\\d+ms\\))?\\s*$",
+          "file": 1,
+          "line": 2,
+          "message": 3
+        }
+      ]
+    },
+    {
+      "owner": "playwright-summary",
+      "severity": "error",
+      "pattern": [
+        {
+          "regexp": "^\\s*(\\d+ failed, \\d+ passed.*)$",
+          "message": 1
+        }
+      ]
+    },
+    {
+      "owner": "ci-log-tail",
+      "severity": "error",
+      "pattern": [
+        {
+          "regexp": "^CILOG » (.*)$",
+          "message": 1
+        }
+      ]
+    }
+  ]
+}

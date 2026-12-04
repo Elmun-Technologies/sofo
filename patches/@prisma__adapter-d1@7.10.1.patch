@@ -1,0 +1,52 @@
+diff --git a/dist/index-node.js b/dist/index-node.js
+index 6f1df5a5f3d27271008013e2efb3d347b4dec386..8422e14e9dc001f0d5308f8a1ea0fb39797b077b 100644
+--- a/dist/index-node.js
++++ b/dist/index-node.js
+@@ -94,7 +94,7 @@ var bgWhite = init(47, 49);
+ var import_ky = __toESM(require("ky"));
+ 
+ // src/constants.ts
+-var MAX_BIND_VALUES = 98;
++var MAX_BIND_VALUES = 80; // sofo patch: D1 caps bound params at 100 and Prisma adds relation filters on top of each chunk
+ var GENERIC_SQLITE_ERROR = 1;
+ 
+ // src/conversion.ts
+diff --git a/dist/index-node.mjs b/dist/index-node.mjs
+index 78d4d7697c220927d708acb1150b6923e348422b..8c1b1a4d83ebc799e5305746ddc2f4c7d8e3c787 100644
+--- a/dist/index-node.mjs
++++ b/dist/index-node.mjs
+@@ -59,7 +59,7 @@ var bgWhite = init(47, 49);
+ import ky from "ky";
+ 
+ // src/constants.ts
+-var MAX_BIND_VALUES = 98;
++var MAX_BIND_VALUES = 80; // sofo patch: D1 caps bound params at 100 and Prisma adds relation filters on top of each chunk
+ var GENERIC_SQLITE_ERROR = 1;
+ 
+ // src/conversion.ts
+diff --git a/dist/index-workerd.js b/dist/index-workerd.js
+index eddcb3d00abe88956f2415c7f8ad35e45b399277..b189f987bd3c5a98c1ae8d675e92f922c5d0514d 100644
+--- a/dist/index-workerd.js
++++ b/dist/index-workerd.js
+@@ -93,7 +93,7 @@ var bgWhite = init(47, 49);
+ var import_ky = __toESM(require("ky"));
+ 
+ // src/constants.ts
+-var MAX_BIND_VALUES = 98;
++var MAX_BIND_VALUES = 80; // sofo patch: D1 caps bound params at 100 and Prisma adds relation filters on top of each chunk
+ var GENERIC_SQLITE_ERROR = 1;
+ 
+ // src/conversion.ts
+diff --git a/dist/index-workerd.mjs b/dist/index-workerd.mjs
+index 298029427da667943392f8fdf632a6d3918db394..9421890297dd1090d21f8f092970865cfd233f33 100644
+--- a/dist/index-workerd.mjs
++++ b/dist/index-workerd.mjs
+@@ -59,7 +59,7 @@ var bgWhite = init(47, 49);
+ import ky from "ky";
+ 
+ // src/constants.ts
+-var MAX_BIND_VALUES = 98;
++var MAX_BIND_VALUES = 80; // sofo patch: D1 caps bound params at 100 and Prisma adds relation filters on top of each chunk
+ var GENERIC_SQLITE_ERROR = 1;
+ 
+ // src/conversion.ts
