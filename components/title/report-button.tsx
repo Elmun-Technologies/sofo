@@ -31,11 +31,14 @@ export function ReportButton({ titleId, titleName, offers }: { titleId: number; 
       <dialog
         ref={ref}
         onClose={() => setOpen(false)}
+        aria-labelledby="report-dialog-heading"
         className="m-auto w-full max-w-md rounded-panel border border-hairline-strong bg-surface p-0 text-text shadow-pop backdrop:bg-black/70 backdrop:backdrop-blur-sm max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none"
       >
         <form action={action} className="p-5">
           <div className="flex items-start gap-3">
-            <h2 className="text-h3 flex-1">What&apos;s wrong with “{titleName}”?</h2>
+            <h2 id="report-dialog-heading" className="text-h3 flex-1">
+              What&apos;s wrong with “{titleName}”?
+            </h2>
             <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="text-text-2">
               ✕
             </button>

@@ -41,9 +41,15 @@ export default async function EditionLayout({ children, params }: LayoutProps<"/
   return (
     <html lang={edition.hreflang} className={`${manrope.variable} ${nunito.variable}`}>
       <body className="flex min-h-dvh flex-col pb-16 md:pb-0">
+        {/* Keyboard users must not tab through the whole mega menu on every page. */}
+        <a href="#main-content" className="skip-link">
+          İçeriğe geç
+        </a>
         <DemoBanner />
         <SiteHeader edition={edition} menu={menu} services={services} />
-        <main className="grow">{children}</main>
+        <main id="main-content" tabIndex={-1} className="grow">
+          {children}
+        </main>
         <SiteFooter edition={edition} />
         <TabBar routes={edition.routes} />
         <OnboardingModal

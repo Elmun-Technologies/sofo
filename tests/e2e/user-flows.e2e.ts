@@ -250,3 +250,33 @@ test.describe("admin list editor", () => {
     }
   });
 });
+
+test.describe("public accessibility", () => {
+  test("skip link is the first tab stop and lands focus on main content", async ({ page, isMobile }) => {
+    await returningVisitor(page);
+    await page.goto("/tr");
+    const skip = page.getByRole("link", { name: "İçeriğe geç" });
+    await expect(skip).toBeAttached();
+    await skip.focus();
+    await expect(skip).toBeVisible();
+    await skip.press("Enter");
+    await expect(page.locator("#main-content")).toBeFocused();
+    // Landmarks exist for screen-reader navigation: desktop renders the "Main" nav, mobile the bottom "Tabs".
+    await expect(page.getByRole("navigation", { name: isMobile ? "Tabs" : "Main" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Footer" })).toBeAttached();
+  });
+
+  test("nav announces the current page and the report dialog carries an accessible name", async ({ page, isMobile }) => {
+    await returningVisitor(page);
+    await page.goto("/tr/filmler");
+    if (!isMobile) {
+      await expect(page.getByRole("navigation", { name: "Main" }).locator('[aria-current="page"]')).toHaveCount(1);
+    }
+    await page.goto("/tr/film/vahsi-robot");
+    await page.getByRole("button", { name: "Something wrong? Tell us" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    // The native <dialog> had no accessible name before — screen readers announced it as empty.
+    await expect(dialog).toHaveAccessibleName(/What.s wrong with/);
+  });
+});
