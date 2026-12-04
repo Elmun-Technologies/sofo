@@ -40,7 +40,9 @@ jobs:
         run: echo "::add-matcher::.github/playwright-matcher.json"
       - name: E2E
         shell: bash
-        run: pnpm test:e2e 2>&1 | tee .cache/e2e-ci.log
+        run: |
+          mkdir -p .cache
+          pnpm test:e2e 2>&1 | tee .cache/e2e-ci.log
       - name: E2E failure details into step summary
         if: failure()
         run: |
