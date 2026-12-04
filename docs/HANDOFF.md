@@ -69,6 +69,7 @@ Zaxira: `pnpm selfhost:backup` (online, tekshirilgan, default 7 nusxa); kunlik t
 
 - Production domainni proksi orqali xizmatlantirsangiz, proxy bitta public hostni `X-Forwarded-Host` sarlavhasiga yozishi kerak (bir nechta qiymat yoki ishonchsiz host rad etiladi). Shuningdek `X-Forwarded-For` ni bitta mijoz IP'siga sanitize qiling (rate-limit kaliti shunga tayanadi). Server actionlar, admin formalar va `/api/subscribe` `lib/http/action-origin.ts` bilan origin yo'q/buzilgan/cross-site so'rovlarni fail-closed rad etadi; `NEXT_PUBLIC_SITE_URL` to'g'ri bo'lsa u ham qabul qilinadi (aniq to'liq-origin tenglik).
 - Admin Basic auth'dan tashqari har bir admin mutatsiyasi origin guardidan o'tadi (`lib/admin/guard.ts`); Next'ning o'z Origin/Host CSRF aborti fetch-POST'lar uchun saqlanadi.
+- Ko'p replikali deploy'da global rate-limit ingress'da bo'lishi kerak (ilovalik limit per-instance): qo'llanma `docs/ingress-rate-limit.md`.
 
 ## 7. Tekshirib chiqish
 
