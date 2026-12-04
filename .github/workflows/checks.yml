@@ -34,8 +34,13 @@ jobs:
       # Fonts are bundled locally; no Google Fonts access or API secrets required.
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e > .cache/e2e-ci.log 2>&1
-      # Logs/artifacts are fetched from blob hosts; the step summary comes from api.github.com.
+      # CI logs live on blob hosts this repo's tooling cannot fetch; the ✘ lines become
+      # check-run annotations (visible in gh run view) and the tail goes to the step summary.
+      - name: Register Playwright failure matcher
+        run: echo "::add-matcher::.github/playwright-matcher.json"
+      - name: E2E
+        shell: bash
+        run: pnpm test:e2e 2>&1 | tee .cache/e2e-ci.log
       - name: E2E failure details into step summary
         if: failure()
         run: |
