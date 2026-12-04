@@ -240,6 +240,54 @@ test.describe("server action protocol", () => {
       expect(await query("SELECT id FROM error_report WHERE note = ?", marker)).toEqual([]);
     }
   });
+  test("ingest roundtrip: metadata creates, known sees it, availability diffs idempotently", async ({ request }) => {
+    const authorization = { authorization: `Bearer ${TEST_INGEST_TOKEN}` };
+    const meta = {
+      tmdbId: 9999123, type: "movie", originalTitle: "Ingest Roundtrip Drill", originalLang: "en",
+      year: 2026, runtimeMin: 100, tmdbScore: 7.1, popularity: 50.5, posterPath: null, backdropPath: null,
+      genres: ["Drama"], isAnimation: false, isKids: false, collection: null,
+      localizations: [{ lang: "tr", name: "Ingest Roundtrip Drill", altNames: [], overview: null }],
+      seasons: [], videos: [],
+    };
+    const key = { tmdbId: meta.tmdbId, type: meta.type };
+    const snapshot = {
+      tmdbId: meta.tmdbId, type: meta.type, countryCode: "TR",
+      offers: [{
+        countryCode: "TR", serviceSlug: "netflix", type: "subscription", url: "https://example.com/roundtrip", quality: "hd",
+        price: null, currency: null, leavingAt: null, availableSince: new Date().toISOString(),
+        audio: [{ lang: "tr", status: "confirmed_yes" }], subtitle: [],
+      }],
+    };
+    try {
+      const before = await request.post("/api/ingest", { headers: authorization, data: { kind: "known", items: [key] } });
+      expect((await before.json() as { known: unknown[] }).known).toEqual([]);
+
+      const created = await request.post("/api/ingest", { headers: authorization, data: { kind: "metadata", items: [meta] } });
+      expect(created.status(), await created.text()).toBe(200);
+      expect(await created.json()).toMatchObject({ created: 1, updated: 0, errors: [] });
+
+      const after = await request.post("/api/ingest", { headers: authorization, data: { kind: "known", items: [key] } });
+      expect((await after.json() as { known: unknown[] }).known).toEqual([key]);
+
+      const updated = await request.post("/api/ingest", { headers: authorization, data: { kind: "metadata", items: [meta] } });
+      expect(await updated.json()).toMatchObject({ created: 0, updated: 1, errors: [] });
+
+      const av = await request.post("/api/ingest", { headers: authorization, data: { kind: "availability", items: [snapshot] } });
+      expect(av.status(), await av.text()).toBe(200);
+      expect(await av.json()).toMatchObject({ created: 1, updated: 0, deactivated: 0, events: 1, skipped: 0, errors: [] });
+
+      const avAgain = await request.post("/api/ingest", { headers: authorization, data: { kind: "availability", items: [snapshot] } });
+      expect(await avAgain.json()).toMatchObject({ created: 0, updated: 0, deactivated: 0, events: 0, unchanged: 1, errors: [] });
+
+      const events = await query<{ n: number }>("SELECT count(*) AS n FROM availability_event WHERE title_id = (SELECT id FROM title WHERE tmdb_id = ? AND type = 'movie')", meta.tmdbId);
+      expect(events, "one added event, no duplicates").toEqual([{ n: 1 }]);
+    } finally {
+      await run("DELETE FROM availability_event WHERE title_id = (SELECT id FROM title WHERE tmdb_id = ? AND type = 'movie')", meta.tmdbId);
+      await run("DELETE FROM offer WHERE title_id = (SELECT id FROM title WHERE tmdb_id = ? AND type = 'movie')", meta.tmdbId);
+      await run("DELETE FROM title WHERE tmdb_id = ? AND type = 'movie'", meta.tmdbId);
+    }
+  });
+
   test("admin qa status filter tabs narrow the queue to a single status", async ({ request }) => {
     const openNote = `filter-open-${Date.now()}`;
     const fixedNote = `filter-fixed-${Date.now()}`;

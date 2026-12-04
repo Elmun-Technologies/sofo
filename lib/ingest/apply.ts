@@ -32,8 +32,9 @@ export type MetadataIngestResult = {
   franchise: string | null;
 };
 
+// countryCode comes from the SNAPSHOT (single source of truth for writes): reviveSnapshot enforces
+// per-offer countryCode === snapshot.countryCode, so both are equal — the snapshot value cannot drift.
 const offerFields = (offer: SnapshotOffer, serviceId: number, now: Date) => ({
-  countryCode: offer.countryCode,
   serviceId,
   type: offer.type,
   quality: offer.quality,
@@ -122,7 +123,7 @@ async function ingestSeasonOffers(titleId: number, snapshot: SnapshotTitle, now:
     for (const offer of plan.creates) {
       const serviceId = services.idBySlug.get(offer.serviceSlug);
       if (!serviceId) continue;
-      await db.offer.create({ data: { titleId, seasonId, ...offerFields(offer, serviceId, now), languages: { create: languageRows(offer) } } });
+      await db.offer.create({ data: { titleId, seasonId, countryCode: snapshot.countryCode, ...offerFields(offer, serviceId, now), languages: { create: languageRows(offer) } } });
       totals.created++;
     }
     for (const { current: cur, next: offer } of plan.updates) {
@@ -180,7 +181,7 @@ async function ingestTitleLevel(snapshot: SnapshotTitle, opts: { now: Date; dryR
         const serviceId = services.idBySlug.get(next.serviceSlug);
         if (!serviceId) throw new Error(`Service "${next.serviceSlug}" is not seeded — run pnpm db:seed`);
         await tx.offer.create({
-          data: { titleId: title.id, ...offerFields(next, serviceId, now), languages: { create: languageRows(next) } },
+          data: { titleId: title.id, countryCode: snapshot.countryCode, ...offerFields(next, serviceId, now), languages: { create: languageRows(next) } },
         });
       }
       for (const { current: cur, next } of plan.updates) {

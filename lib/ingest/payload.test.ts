@@ -55,6 +55,11 @@ describe("parseIngestBatch", () => {
     expect(() => parseIngestBatch({ kind: "known", items: [{ tmdbId: -1, type: "movie" }] })).toThrow(/invalid tmdbId/);
     expect(() => parseIngestBatch({ kind: "availability", items: [{ tmdbId: 1, type: "movie", countryCode: "TR", offers: [{ ...offer, leavingAt: "soon" }] }] })).toThrow(/invalid date/);
     expect(() => parseIngestBatch({ kind: "availability", items: [{ tmdbId: 1, type: "movie", countryCode: "tr", offers: [] }] })).toThrow(/countryCode/);
+    expect(() => parseIngestBatch({ kind: "availability", items: [{ tmdbId: 1, type: "movie", countryCode: "TR", offers: [{ ...offer, countryCode: undefined }] }] })).toThrow(/missing countryCode/);
+    expect(() => parseIngestBatch({ kind: "availability", items: [{ tmdbId: 1, type: "movie", countryCode: "TR", offers: [{ ...offer, countryCode: "DE" }] }] })).toThrow(/does not match snapshot/);
+    expect(() => parseIngestBatch({ kind: "availability", items: [{ tmdbId: 1, type: "movie", countryCode: "TR", offers: [], seasons: [{ number: 1, offers: [{ ...offer, countryCode: "DE" }] }] }] })).toThrow(/does not match snapshot/);
+    const ok = parseIngestBatch({ kind: "availability", items: [{ tmdbId: 1, type: "movie", countryCode: "TR", offers: [offer] }] });
+    expect(ok.kind).toBe("availability");
     const many = Array.from({ length: MAX_BATCH.metadata + 1 }, () => meta);
     expect(() => parseIngestBatch({ kind: "metadata", items: many })).toThrow(/too many items/);
   });

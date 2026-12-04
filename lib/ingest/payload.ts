@@ -80,6 +80,7 @@ function reviveSnapshot(v: unknown, i: number): SnapshotTitle {
     list.map((o: SnapshotOffer, j: number): SnapshotOffer => {
       const w = `${at}[${j}]`;
       if (!isRecord(o) || typeof o.serviceSlug !== "string" || typeof o.type !== "string" || typeof o.url !== "string") fail(`${w}: missing serviceSlug, type or url`);
+      if (typeof o.countryCode !== "string") fail(`${w}: missing countryCode`);
       if (!Array.isArray(o.audio) || !Array.isArray(o.subtitle)) fail(`${w}: audio and subtitle must be arrays`);
       return { ...o, leavingAt: dateOrNull(o.leavingAt, `${w}.leavingAt`), availableSince: dateOrNull(o.availableSince, `${w}.availableSince`) };
     });
@@ -89,6 +90,11 @@ function reviveSnapshot(v: unknown, i: number): SnapshotTitle {
     if (!isRecord(se) || !Number.isInteger(se.number) || !Array.isArray(se.offers)) fail(`${where}.seasons[${j}]: number and offers required`);
     return { number: se.number, offers: reviveOffers(se.offers, `${where}.seasons[${j}].offers`) };
   });
+  // Every offer must agree with the snapshot's country — a mismatch would file offers under the wrong
+  // country (creates used offer.countryCode while the diff used snapshot.countryCode).
+  for (const o of [...offers, ...(seasons ?? []).flatMap((se) => se.offers)]) {
+    if (o.countryCode !== s.countryCode) fail(`${where}: offer countryCode ${o.countryCode} does not match snapshot ${s.countryCode}`);
+  }
   return { ...key, countryCode: s.countryCode, offers, ...(seasons ? { seasons } : {}) };
 }
 
