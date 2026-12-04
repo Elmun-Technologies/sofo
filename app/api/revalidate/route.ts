@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { checkBearerAuth } from "@/lib/admin/auth";
+import { recordRejection } from "@/lib/http/reject-stats";
 import { runtimeEnv } from "@/lib/runtime";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +14,10 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   const token = (runtimeEnv().INGEST_TOKEN as string | undefined) ?? process.env.INGEST_TOKEN;
   if (!token) return new Response("Not found", { status: 404 });
-  if (!(await checkBearerAuth(req.headers.get("authorization"), token))) return Response.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await checkBearerAuth(req.headers.get("authorization"), token))) {
+    recordRejection("auth");
+    return Response.json({ error: "unauthorized" }, { status: 401 });
+  }
   revalidatePath("/", "layout");
   return Response.json({ revalidated: true });
 }

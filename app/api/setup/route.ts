@@ -1,4 +1,5 @@
 import { checkBearerAuth } from "@/lib/admin/auth";
+import { recordRejection } from "@/lib/http/reject-stats";
 import { applyMigrations, clearDemoData, hasRealData, loadDemoData, type SqlDb } from "@/lib/d1-setup";
 import { runtimeEnv, SQLITE_PATH } from "@/lib/runtime";
 import { DEMO_DATA } from "@/lib/site";
@@ -19,7 +20,10 @@ export async function POST(req: Request) {
   const token = vars.SETUP_TOKEN ?? process.env.SETUP_TOKEN;
   if (!token || (!vars.DB && !SQLITE_PATH)) return new Response("Not found", { status: 404 });
 
-  if (!(await checkBearerAuth(req.headers.get("authorization"), token))) return Response.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await checkBearerAuth(req.headers.get("authorization"), token))) {
+    recordRejection("auth");
+    return Response.json({ error: "unauthorized" }, { status: 401 });
+  }
 
   let body: unknown;
   try {

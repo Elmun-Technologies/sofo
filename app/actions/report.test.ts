@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resetRateLimitsForTests } from "../../lib/http/rate-limit";
+import { getRejectStats, resetRejectStatsForTests } from "../../lib/http/reject-stats";
 
 const mocks = vi.hoisted(() => ({
   headers: new Headers(),
@@ -19,6 +20,7 @@ function form(fields: Record<string, string> = {}) {
 beforeEach(() => {
   vi.clearAllMocks();
   resetRateLimitsForTests();
+  resetRejectStatsForTests();
   mocks.headers = new Headers({ origin: "https://sofo.example", host: "sofo.example" });
   mocks.title.mockResolvedValue({ id: 1 });
   mocks.offer.mockResolvedValue({ id: 2 });
@@ -31,6 +33,7 @@ describe("public report mutation", () => {
     expect((await submitReport(null, form()))?.ok).toBe(false);
     expect(mocks.title).not.toHaveBeenCalled();
     expect(mocks.create).not.toHaveBeenCalled();
+    expect(getRejectStats().counts.origin).toBeGreaterThan(0);
   });
   it.each(["0", "-1", "1.5", "1e30", "2147483648", "0x1", "", "NaN"])("rejects invalid title id %j before DB", async (titleId) => {
     expect((await submitReport(null, form({ titleId })))?.ok).toBe(false);
@@ -50,6 +53,7 @@ describe("public report mutation", () => {
     fd.set("note", new File(["payload"], "note.txt"));
     expect((await submitReport(null, fd))?.ok).toBe(false);
     expect(mocks.create).not.toHaveBeenCalled();
+    expect(getRejectStats().counts.input).toBe(1);
   });
   it("rejects unknown kinds and unknown titles", async () => {
     expect((await submitReport(null, form({ kind: "invented" })))?.ok).toBe(false);
@@ -73,6 +77,7 @@ describe("public report mutation", () => {
     expect((await submitReport(null, form({ note: "overflow" })))?.message).toContain("Too many");
     expect(mocks.title).toHaveBeenCalledTimes(10);
     expect(mocks.create).toHaveBeenCalledTimes(10);
+    expect(getRejectStats().counts.rate_limit).toBe(1);
   });
   it("supports the public host supplied by a reverse proxy", async () => {
     mocks.headers.set("host", "internal:3000");

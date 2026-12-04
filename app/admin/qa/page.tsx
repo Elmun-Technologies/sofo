@@ -8,6 +8,8 @@ import { PosterImage } from "@/components/ui/poster-image";
 import { adminEdition } from "@/lib/admin/edition";
 import { getNoindexTitles, getReports, REPORT_KIND_LABEL, REPORT_SLA_HOURS } from "@/lib/admin/queries";
 import { paths } from "@/lib/editions";
+import { getRejectStats, REJECT_KINDS } from "@/lib/http/reject-stats";
+import { nf } from "@/components/admin/ui";
 import { offerTypeLabel } from "@/lib/services";
 
 export const metadata = { title: "Data QA" };
@@ -16,10 +18,35 @@ export default async function AdminQA({ searchParams }: PageProps<"/admin/qa">) 
   const e = adminEdition((await searchParams).edition);
   const [reports, noindex] = await Promise.all([getReports(e), getNoindexTitles(e)]);
   const open = reports.filter((r) => r.unresolved).length;
+  const rejected = getRejectStats();
+  const rejectedLabels: Record<(typeof REJECT_KINDS)[number], string> = {
+    origin: "Bad/missing origin (CSRF guard)",
+    rate_limit: "Throttled (10/min per client)",
+    input: "Invalid input/IDs",
+    auth: "Failed auth",
+  };
 
   return (
     <>
       <AdminHeader title="Data QA" right={<EditionLabel edition={e} />} />
+
+      <Panel
+        title="Rejected requests — this instance"
+        right={<span className="tnum text-xs text-text-3">{nf(rejected.total)} total · one replica&apos;s share</span>}
+      >
+        <dl className="grid gap-x-8 gap-y-2 py-1 sm:grid-cols-2 xl:grid-cols-4">
+          {REJECT_KINDS.map((kind) => (
+            <div key={kind} className="flex items-baseline justify-between gap-3 border-b border-hairline pb-2 sm:block sm:border-0">
+              <dt className="text-xs text-text-3">{rejectedLabels[kind]}</dt>
+              <dd className="tnum text-lg font-semibold">{nf(rejected.counts[kind])}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-1 text-xs leading-relaxed text-text-3">
+          Counted in memory since {rejected.since.toISOString().slice(0, 16).replace("T", " ")} UTC — per instance, never persisted (hostile floods must not
+          become database writes). Multi-replica deployments see one replica&apos;s share; durable limits belong at the ingress (docs/ingress-rate-limit.md).
+        </p>
+      </Panel>
 
       <Panel title={`“Something wrong?” reports — SLA ${REPORT_SLA_HOURS} h`} right={<span className="tnum text-xs text-text-3">{open} open · resolved last 7 days below</span>}>
         {reports.length === 0 ? (

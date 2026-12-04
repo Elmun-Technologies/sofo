@@ -4,6 +4,7 @@ import { AlertsConfigurationError } from "@/lib/alerts/token";
 import { parseSubscribeInput } from "@/lib/alerts/validate";
 import { isActionOrigin } from "@/lib/http/action-origin";
 import { clientKey, createRateLimiter } from "@/lib/http/rate-limit";
+import { recordRejection } from "@/lib/http/reject-stats";
 import { JsonBodyError, JSON_BODY_LIMITS, readJsonBody } from "@/lib/http/json-body";
 
 // Small in-memory limiter (per instance) — enough to stop accidental floods; edge rate limits come later.
@@ -14,10 +15,14 @@ const json = (body: unknown, status = 200) => Response.json(body, { status, head
 /** POST { contact, edition, alerts: [{ titleId, kinds }], ref?, website? } → subscribe to alerts. */
 export async function POST(req: NextRequest) {
   if (!isActionOrigin(req.headers, process.env.NEXT_PUBLIC_SITE_URL)) {
+    recordRejection("origin");
     return json({ ok: false, error: "Invalid request." }, 403);
   }
 
-  if (limited(clientKey(req.headers))) return json({ ok: false, error: "Too many attempts. Try again in a minute." }, 429);
+  if (limited(clientKey(req.headers))) {
+    recordRejection("rate_limit");
+    return json({ ok: false, error: "Too many attempts. Try again in a minute." }, 429);
+  }
 
   let body: unknown;
   try {
@@ -28,7 +33,10 @@ export async function POST(req: NextRequest) {
   }
 
   const parsed = parseSubscribeInput(body);
-  if (!parsed.ok) return json({ ok: false, error: parsed.error }, 400);
+  if (!parsed.ok) {
+    recordRejection("input");
+    return json({ ok: false, error: parsed.error }, 400);
+  }
 
   try {
     const r = await subscribe(parsed.value);

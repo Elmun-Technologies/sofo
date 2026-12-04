@@ -268,6 +268,26 @@ test.describe("server action protocol", () => {
     expect(response.status(), await response.text()).toBe(200);
     expect(await query<{ status: string; resolved_at: string | null }>("SELECT status, resolved_at FROM error_report WHERE id = ?", rowId)).toEqual([{ status: "fixed", resolved_at: expect.any(String) }]);
   });
+  test("admin qa reflects this instance's rejection counters", async ({ request }) => {
+    // Cross-origin POSTs are aborted by Next before our guard runs, so drive the no-origin vector:
+    // it reaches the action and must grow the panel's origin counter by exactly two.
+    const envelope = await actionEnvelope(request, "/tr/film/vahsi-robot", "titleId");
+    const originCount = (html: string) => Number(/Bad\/missing origin \(CSRF guard\)<\/dt><dd[^>]*>(\d+)<\/dd>/.exec(html)?.[1] ?? -1);
+    const before = originCount(await (await request.get("/admin/qa", { headers: { authorization: adminAuthorization() } })).text());
+    expect(before).toBeGreaterThanOrEqual(0);
+    for (const note of [`stat-marker-${Date.now()}-a`, `stat-marker-${Date.now()}-b`]) {
+      const response = await request.post("/tr/film/vahsi-robot", {
+        multipart: { ...envelope, titleId: "29", kind: "other", note },
+      });
+      expect(response.status()).toBe(200);
+      expect(await query("SELECT id FROM error_report WHERE note = ?", note)).toEqual([]);
+    }
+    const html = await (await request.get("/admin/qa", { headers: { authorization: adminAuthorization() } })).text();
+    expect(html).toContain("Rejected requests — this instance");
+    expect(originCount(html), "origin rejection counter on the panel").toBe(before + 2);
+    for (const label of ["Throttled (10/min per client)", "Invalid input/IDs", "Failed auth"]) expect(html, label).toContain(label);
+    expect(html).toContain("never persisted");
+  });
   test("setReportStatus rejects wrong credentials, missing origins and overflow ids", async ({ request, baseURL }) => {
     const envelope = await actionEnvelope(request, "/admin/qa", "id", adminAuthorization());
     for (const [label, headers] of [

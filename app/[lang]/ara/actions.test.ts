@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resetRateLimitsForTests } from "../../../lib/http/rate-limit";
+import { getRejectStats, resetRejectStatsForTests } from "../../../lib/http/reject-stats";
 
 const mocks = vi.hoisted(() => ({
   headers: new Headers(),
@@ -17,6 +18,7 @@ function form(fields: Record<string, string> = {}) {
 beforeEach(() => {
   vi.clearAllMocks();
   resetRateLimitsForTests();
+  resetRejectStatsForTests();
   mocks.headers = new Headers({ origin: "https://sofo.example", host: "sofo.example" });
 });
 
@@ -25,6 +27,7 @@ describe("request title mutation", () => {
     if (origin === undefined) mocks.headers.delete("origin"); else mocks.headers.set("origin", origin);
     expect((await requestTitle({ status: "idle" }, form())).status).toBe("error");
     expect(mocks.upsert).not.toHaveBeenCalled();
+    expect(getRejectStats().counts.origin).toBeGreaterThan(0);
   });
   it("rejects non-FormData input", async () => {
     expect((await requestTitle({ status: "idle" }, null as unknown as FormData)).status).toBe("error");
@@ -45,6 +48,7 @@ describe("request title mutation", () => {
   it.each(["a", "x".repeat(101)])("rejects titles outside 2..100 (%j)", async (title) => {
     expect((await requestTitle({ status: "idle" }, form({ title }))).status).toBe("error");
     expect(mocks.upsert).not.toHaveBeenCalled();
+    expect(getRejectStats().counts.input).toBeGreaterThan(0);
   });
   it("records the normalized, zero-result aggregate once per accepted request", async () => {
     expect((await requestTitle({ status: "idle" }, form())).status).toBe("done");
