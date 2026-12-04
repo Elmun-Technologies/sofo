@@ -21,6 +21,16 @@
           "message": 1
         }
       ]
+    },
+    {
+      "owner": "ci-log-tail",
+      "severity": "error",
+      "pattern": [
+        {
+          "regexp": "^CILOG » (.*)$",
+          "message": 1
+        }
+      ]
     }
   ]
 }

@@ -41,11 +41,13 @@ jobs:
       - name: E2E
         shell: bash
         run: pnpm test:e2e 2>&1 | tee .cache/e2e-ci.log
-      - name: E2E failure details into step summary
+      - name: E2E failure details into step summary and annotations
         if: failure()
         run: |
           echo "## Playwright output (tail)" >> "$GITHUB_STEP_SUMMARY"
           tail -c 16000 .cache/e2e-ci.log >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          # Annotation channel: logs live on blob hosts this tooling cannot fetch.
+          tail -42 .cache/e2e-ci.log | sed 's/^/CILOG » /' || true
       - name: Upload browser failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v7
