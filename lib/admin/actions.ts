@@ -181,7 +181,7 @@ export async function moveListItem(_prev: ActionState, fd: FormData): Promise<Ac
     db.listItem.update({ where: { listId_titleId: { listId, titleId: other } }, data: { position: i + 1 } }),
   ]);
   await revalidateList(listId);
-  return null;
+  return done("Moved");
 }
 
 export async function removeListItem(_prev: ActionState, fd: FormData): Promise<ActionState> {

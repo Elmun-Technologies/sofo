@@ -177,14 +177,51 @@ test.describe("admin list editor", () => {
       await page.getByRole("button", { name: "Add" }).first().click();
     }
     await expect(page.getByText("Items · 2")).toBeVisible();
-    await page.locator("ol > li").nth(1).getByRole("button", { name: "Move up" }).click();
+    await page.locator("ol > li").nth(1).getByRole("button", { name: /Move up/ }).click();
     await expect(page.locator("ol > li").first()).toContainText("Vahşi Robot");
-    await page.locator("ol > li").first().getByRole("button", { name: "Remove from list" }).click();
+    await page.locator("ol > li").first().getByRole("button", { name: /Remove from list/ }).click();
     await expect(page.getByText("Items · 1")).toBeVisible();
     const file = openSqliteFile(resolve(".cache/e2e/sofo.db"));
     try {
       expect((await file.db.prepare("SELECT li.title_id FROM list l JOIN list_item li ON li.list_id = l.id WHERE l.name = ?").bind(name).all<{ title_id: number }>()).results).toEqual([{ title_id: 2 }]);
       expect((await file.db.prepare("SELECT is_published FROM list WHERE name = ?").bind(name).all<{ is_published: number }>()).results).toEqual([{ is_published: 0 }]);
+    } finally {
+      file.close();
+    }
+  });
+
+
+  test("list editor keyboard: Enter creates, focus stays on moved row, status is announced", async ({ page }) => {
+    const name = `Klaviatura siyahısı ${Date.now()}`;
+    await page.goto("/admin/lists");
+    // Keyboard-only flow: Enter submits the create form without touching the pointer.
+    await page.locator("#new-list").fill(name);
+    await page.locator("#new-list").press("Enter");
+    await expect(page).toHaveURL(/\/admin\/lists\/\d+$/);
+    // The auto-slug toggle is a real labeled checkbox now (was an unnamed input inside a label for a different control).
+    await expect(page.getByRole("checkbox", { name: "auto from title" })).toBeVisible();
+    // Three items: the focus assertion needs a middle row (edge rows keep one direction invisible).
+    for (const [query, count] of [["arcane", 1], ["vahşi robot", 2], ["inside out", 3]] as const) { // third add = Inside Out (id 31)
+      await page.locator("#q").fill(query);
+      await page.locator("#q").press("Enter"); // GET form submits on Enter like a keyboard user would
+      await page.getByRole("button", { name: "Add" }).first().click();
+      // The row leaves the results as soon as the list revalidates — the Items counter is the durable signal.
+      await expect(page.getByText(`Items · ${count}`)).toBeVisible();
+    }
+    // Accessible names carry the titleId, so screen readers can tell identical icon buttons apart.
+    const arcaneRow = () => page.locator("ol > li", { hasText: "Arcane" });
+    await arcaneRow().getByRole("button", { name: /Move down/ }).click();
+    await expect(arcaneRow().getByRole("status")).toContainText("Moved"); // moveListItem now announces (was silent null)
+    await expect(page.locator("ol > li").first()).toContainText("Vahşi Robot");
+    // React keeps the pressed DOM node when it reorders keyed rows, so focus stays put (middle row: button stays visible).
+    await expect(arcaneRow().getByRole("button", { name: /Move down/ })).toBeFocused();
+    const remove = page.locator("ol > li").last().getByRole("button", { name: /Remove from list/ });
+    await remove.click();
+    // The removed row (and its form's status) unmounts on revalidation — the counter is the durable signal.
+    await expect(page.getByText("Items · 2")).toBeVisible();
+    const file = openSqliteFile(resolve(".cache/e2e/sofo.db"));
+    try {
+      expect((await file.db.prepare("SELECT li.title_id FROM list l JOIN list_item li ON li.list_id = l.id WHERE l.name = ? ORDER BY li.position").bind(name).all<{ title_id: number }>()).results).toEqual([{ title_id: 1 }, { title_id: 2 }]); // "vahşi robot" first result = The Wild Robot (tr name "Vahşi Robot", id 1); last row (Inside Out) removed
     } finally {
       file.close();
     }
