@@ -91,6 +91,7 @@ Founder qarori (2026-11-25): DS3 "Netflix shabloni"dek ko'rindi. Yangi yo'nalish
 - 2026-12-04 action QA (3-qadam): origin tekshiruvi bitta `isActionOrigin` util'ida birlashtirildi (`lib/http/action-origin.ts`, ixtiyoriy `trustedOrigin` = `NEXT_PUBLIC_SITE_URL` aniq to'liq-origin tengligi); `isSameOrigin` olib tashlandi. Token-authed API route'larga CSRF origin kerak emas (brauzer cross-site Authorization o'rnatolmaydi) va CORS e'lon qilmaydi (E2E tasdiq). `pnpm smoke -- --base=... --demo` — 49 HTTP tekshiruv.
 - 2026-12-04 action QA (yakun): stored-XSS render xavfsizligi E2E bilan tasdiqlandi (admin navbati report note'larni faqat matn sifatida ko'rsatadi). Barcha QA bosqichlari va `docs/qa-2026-12-04.md` hisoti branch'ga commit qilindi: 342 unit, 73 E2E, smoke 49.
 - 2026-12-04 deploy QA: `docs/ingress-rate-limit.md` — ko'p replikali deploy uchun ingress rate-limit qo'llanmasi (Cloudflare rate rules, Nginx/Traefik `limit_req`, bitta ishonchli `X-Forwarded-Host` va bitta IP'li `X-Forwarded-For` talablari, admin/token route'lar, 429 monitoring). PR #8 `arena/6f5e8711-sofo` branch'ida.
+- 2026-12-04 dependency QA: `pnpm.overrides` effect@3.22.1 + deepmerge-ts@8.0.2 (prisma CLI zanjiri high zaifliklari) — prod audit 0; qolgan dev-zaifliklar qabul qilingan. Prisma schema `engineType = "client"` + `queryCompiler` — WASM compiler, native engine yo'q (sandbox generate: `PRISMA_SCHEMA_ENGINE_BINARY=/bin/true PRISMA_QUERY_ENGINE_BINARY=/bin/true` bypass). `prisma generate --no-engine` adapter rejimida ishlamaydi (6.19).
 
 ## Key documents
 

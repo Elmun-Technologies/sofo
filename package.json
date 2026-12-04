@@ -59,6 +59,10 @@
     "patchedDependencies": {
       "next@16.4.5": "patches/next@16.4.5.patch",
       "@prisma/adapter-d1@6.19.3": "patches/@prisma__adapter-d1@6.19.3.patch"
+    },
+    "overrides": {
+      "effect@3.21.0": "3.22.1",
+      "deepmerge-ts@7.1.5": "8.0.2"
     }
   }
 }
