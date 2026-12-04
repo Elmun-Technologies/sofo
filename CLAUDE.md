@@ -99,6 +99,7 @@ Founder qarori (2026-11-25): DS3 "Netflix shabloni"dek ko'rindi. Yangi yo'nalish
 - 2026-12-04 setup drill: `/api/setup` migrate 0-baytli DB'ni HTTP orqali to'liq migratsiya qiladi va idempotent (`{migrated:[]}`); demo reload ruxsat etilgan (manual source), real ingest'dan keyin demo/clear-demo 409. `--refresh-metadata` known-skip + TMDB'siz availability davom etadi (offer kaliti service×type×quality).
 - 2026-12-04 backup drill (Prisma 7/bss 12.6.0'dan keyin): online backup WAL yozuvlarini olibdi; restore → 25/25 jadval bir xil, migrate idempotent, restored server smoke 49/49, standalone writable. Batafsil: docs/selfhost-backup.md.
 - 2026-12-04 a11y: admin `SubmitButton` action tugagach fokusni qaytaradi (disabled pending fokusni olib qo'yadi); icon-buttonlar titleId'li accessible name; auto-slug checkbox label'langan; moveListItem 'Moved' qaytaradi. Add/remove xabarlari transient (revalidate qatorni olib ketadi) — durable signal Items hisoblagichi.
+- 2026-12-04 public a11y: skip-link `#main-content` (İçeriğe geç, layout birinchi tab-stop); report dialog aria-labelledby; mobilda Main nav yo'q (Tabs bor) — landmark testlari viewport-mos. Combobox/report-form ARIA patternlari allaqachon to'g'ri.
 
 ## Key documents
 
