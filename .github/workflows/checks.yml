@@ -41,6 +41,7 @@ jobs:
         run: |
           echo "## Playwright output (tail)" >> "$GITHUB_STEP_SUMMARY"
           tail -c 16000 .cache/e2e-ci.log >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - name: Upload browser failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v7
         with:
