@@ -50,6 +50,17 @@ async function main() {
     check("live robots.txt does not disallow the whole site", !/^Disallow:\s*\/\s*$/im.test(robots.body));
   }
 
+  // 3b. Default social-card coverage (23-bosqich: layout default OG). Every page — title or not —
+  // must carry og:* / twitter tags; the og:image target must actually resolve on this deployment.
+  check("/og-default.png → 200", (await get("/og-default.png")).status === 200);
+  for (const p of [`/${edition}`, `/${edition}/filmler`]) {
+    const r = await get(p);
+    const ogImage = /<meta property="og:image" content="([^"]*)"/.exec(r.body)?.[1];
+    check(`${p} has og:image (layout default)`, !!ogImage, "missing");
+    check(`${p} og:image → 200`, ogImage ? (await get(new URL(ogImage).pathname)).status === 200 : false, ogImage ?? "missing");
+    check(`${p} has twitter:card`, /<meta name="twitter:card" content="[^"]+"/.test(r.body));
+  }
+
   // 4. Pick a movie and a series from the catalogue.
   const titles: string[] = [];
   for (const [list, kind] of [[`/${edition}/filmler`, "film"], [`/${edition}/diziler`, "dizi"]] as const) {
@@ -69,6 +80,10 @@ async function main() {
     check(`${path} canonical is self`, !!canonical && (attr(canonical, "href") ?? "").endsWith(path), canonical ?? "missing");
     const hreflangs = [...r.body.matchAll(/<link rel="alternate" hrefLang="([^"]+)"/gi)].map((m) => m[1]);
     check(`${path} hreflang includes ${edition} + x-default`, hreflangs.includes(edition) && hreflangs.includes("x-default"), hreflangs.join(","));
+    const ogImage = /<meta property="og:image" content="([^"]*)"/.exec(r.body)?.[1];
+    check(`${path} has per-title og:image`, !!ogImage, "missing");
+    check(`${path} og:image → 200`, ogImage ? (await get(new URL(ogImage).pathname)).status === 200 : false, ogImage ?? "missing");
+    check(`${path} twitter:card is summary_large_image`, /<meta name="twitter:card" content="summary_large_image"/.test(r.body));
     const ld = [...r.body.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1] ?? "").join("\n");
     check(`${path} JSON-LD Movie/TVSeries`, /"@type":"(Movie|TVSeries)"/.test(ld));
     check(`${path} JSON-LD WatchAction`, /"@type":"WatchAction"/.test(ld));
