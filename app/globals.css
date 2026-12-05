@@ -7,7 +7,9 @@
 @theme {
   --color-orange: #ff5a1f;
   --color-orange-hover: #ff7a47;
-  --color-orange-press: #e04a12;
+  --color-orange-press: #c43d0b;
+  /* Orange used as text on light surfaces (≥ 4.5:1 on white and surface). Dark theme: orange-hover. */
+  --color-accent-text: #b93a0c;
   --color-orange-tint: #ffd5c7;
   --color-orange-deep: #fff1eb;
 
@@ -24,12 +26,13 @@
   --color-hairline-strong: rgb(21 23 28 / 0.16);
 
   --color-text: #15171c;
-  --color-text-2: #586070;
-  --color-text-3: #667085;
+  --color-text-2: #4b5263;
+  /* ≥ 4.5:1 on white, surface, surface-2 and surface-3 (WCAG AA). */
+  --color-text-3: #5c6476;
 
   --color-dub: #2563eb;
-  --color-available: #16a34a;
-  --color-leaving: #d97706;
+  --color-available: #15803d;
+  --color-leaving: #b45309;
   --color-free: #7c3aed;
 
   /* DS3 radii: soft bento surfaces, pill controls. */
@@ -235,6 +238,7 @@
   --color-available: #34d399;
   --color-leaving: #fbbf24;
   --color-free: #a78bfa;
+  --color-accent-text: #ff7a47;
   color: var(--color-text);
   color-scheme: dark;
 }

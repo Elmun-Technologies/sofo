@@ -15,7 +15,7 @@ export function MyServices({ services }: { services: Service[] }) {
     <section className="wrap section-y">
       <div className="panel glow-orange grid gap-6 p-5 md:grid-cols-[minmax(0,320px)_1fr] md:items-center md:gap-10 md:p-8">
         <div>
-          <p lang="en" className="overline text-orange">
+          <p lang="en" className="overline text-accent-text">
             Personalise
           </p>
           <h2 className="text-h2 mt-2">Which services do you have?</h2>

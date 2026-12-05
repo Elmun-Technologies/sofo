@@ -3,14 +3,14 @@ export type ServiceStyle = { bg: string; fg: string; short: string };
 
 const STYLES: Record<string, ServiceStyle> = {
   netflix: { bg: "#000000", fg: "#E50914", short: "N" },
-  "prime-video": { bg: "#FFFFFF", fg: "#1A98FF", short: "prime" },
+  "prime-video": { bg: "#FFFFFF", fg: "#0B6FC4", short: "prime" },
   "disney-plus": { bg: "#0B2A5B", fg: "#FFFFFF", short: "D+" },
   "hbo-max": { bg: "#5B2BD6", fg: "#FFFFFF", short: "max" },
   tod: { bg: "#3A0CA3", fg: "#FFFFFF", short: "TOD" },
-  crunchyroll: { bg: "#F47521", fg: "#FFFFFF", short: "CR" },
+  crunchyroll: { bg: "#F47521", fg: "#111111", short: "CR" },
   tabii: { bg: "#0F7B5F", fg: "#FFFFFF", short: "tabii" },
   exxen: { bg: "#FFC400", fg: "#111111", short: "exx" },
-  gain: { bg: "#FF2D55", fg: "#FFFFFF", short: "gain" },
+  gain: { bg: "#E0193F", fg: "#FFFFFF", short: "gain" },
 };
 
 export function serviceStyle(slug: string): ServiceStyle {

@@ -3,14 +3,19 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    // Sandboxed dev only: the optimizer's fetch ignores HTTPS_PROXY, so let the browser load TMDB images directly.
-    unoptimized: process.env.SOFO_IMAGES_UNOPTIMIZED === "1",
+    // Production: TMDB's CDN serves every size (lib/image-loader.ts) — no server-side resizing.
+    loader: "custom",
+    loaderFile: "./lib/image-loader.ts",
+    // Fewer srcset candidates → smaller HTML (139 images on the home page).
+    deviceSizes: [640, 828, 1080, 1280, 1920],
+    imageSizes: [48, 96, 128, 256, 384],
     remotePatterns: [{ protocol: "https", hostname: "image.tmdb.org", pathname: "/t/p/**" }],
   },
   // Prisma ships workerd-specific builds; OpenNext patches them when they stay external.
   serverExternalPackages: ["@prisma/client", ".prisma/client"],
   // Dev only: allow opening the dev server via 127.0.0.1 and an optional preview host (comma-separated).
   allowedDevOrigins: ["127.0.0.1", ...(process.env.DEV_ALLOWED_ORIGINS?.split(",").filter(Boolean) ?? [])],
+  poweredByHeader: false,
   experimental: {
     // Multiple root layouts ((editions), [lang], admin) → one 404 for unmatched URLs.
     globalNotFound: true,
