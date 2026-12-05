@@ -28,6 +28,15 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
+  // Default social-card fields for pages without their own openGraph (catalog/hubs/static pages).
+  // Title pages override this whole object with their per-title OG; Next auto-fills og:title,
+  // og:description and og:url from the page's resolved title/description/canonical.
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    images: [{ url: "/og-default.png", width: 1200, height: 630, alt: "sofo — nerede izlenir?" }],
+  },
+  twitter: { card: "summary" },
   ...(DEMO_DATA ? { robots: { index: false, follow: false } } : {}),
 };
 
