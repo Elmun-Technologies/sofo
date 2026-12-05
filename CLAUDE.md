@@ -71,6 +71,15 @@ Qaror va sabablar: `docs/adr/0001-tech-stack.md`, `docs/adr/0002-cloudflare-d1.m
 - Har bir title sahifasida `hreflang` (tr, en, x-default).
 - Slug: lotin, kichik harf, defis; TR harflari transliteratsiya (ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u).
 
+## Design v3 "Cinema bento" (2026-12-05 — DS4 ko'rinishi o'rniga)
+
+Founder qarori (2026-12-05): QClay deck uslubidagi v3 maket tasdiqlandi (https://claude.ai/artifact/33GnGBsafVNxtQBbEfqiui). To'liq qoidalar: `docs/design-system.md` (v3 bo'limi). DS4 tuzilmasi (Catalogue mega-menyu, filtr paneli, title tablar) qoladi, ko'rinish o'zgaradi.
+- Kulrang sahifa `bento-page` (#EEF0F3) + oq `bento` panellar (radius 24/28) + qora kino orollari (#0D0E11, `theme-dark`). `text-split` sarlavhalar (300 + bitta `<b>` 800), `numeral-outline` Top 10 raqamlari, to'q sariq dumaloq `SeeAll` strelka.
+- Bosh sahifa (`components/home/bento.tsx`, `hero-carousel.tsx`, `segment-tabs.tsx`, `lib/queries/home.ts`): hammasi haqiqiy ma'lumot — Trending (dublaj tasdiqlangan nomlar, TMDB popularity), Live changes (`availability_event`), Last chance (`leavingAt`), Coming to digital (release tracker). Ma'lumoti yo'q blok chiqmaydi; "Ask Sofo" — qidiruv tayyor bo'lmaguncha yo'q. Hero CTA = `computeShortAnswer` eng arzon streaming taklifi (`OutboundLink`).
+- Header utility qatori va footer qora; mobil header o'zgarmadi (Main nav landmark mobilda yo'q — E2E).
+- Navbat: title sahifa, katalog, qidiruv maketlari tasdiqlangach v3 ga o'tadi; qolgan sahifalar keyin.
+- QA (2026-12-05): onboarding faqat edition bosh sahifasida va cookie tanlovidan keyin chiqadi (E2E storage testlari shunga moslangan); `text-3` #5C6476 (AA); rasmlar `lib/image-loader.ts` orqali to'g'ridan-to'g'ri TMDB CDN'dan (server optimizer yo'q). E2E: `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` (sandbox), 85/85; api "server action protocol" describe serial (per-instance counter poygasi). Lighthouse (demo, lokal): desktop perf 100, mobil 69–83 (demo `/sample` rasmlari o'lchamsiz; productionda TMDB o'lchamlari).
+
 ## Design (DS4 "Sofo Market", 2026-11-25 — DS3 o'rniga)
 
 Founder qarori (2026-11-25): DS3 "Netflix shabloni"dek ko'rindi. Yangi yo'nalish — **santehnika-online.ru tuzilishi** (katta katalog-do'kon: "kino = mahsulot") + **ivi.ru aksentlari** (til belgilari, kino-qora bloklar). To'liq qoidalar: **`docs/design-system.md`** (DS4).

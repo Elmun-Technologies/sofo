@@ -13,6 +13,12 @@
   --color-orange-tint: #ffd5c7;
   --color-orange-deep: #fff1eb;
 
+  /* v3 "cinema bento" (2026-12-05): grey page behind white/black rounded panels. */
+  --color-page: #eef0f3;
+  --color-cinema: #0d0e11;
+  --color-cinema-2: #17181c;
+  --color-cinema-3: #25262c;
+
   /* DS3 neutrals: near-black, no tint — the artwork supplies the colour. */
   --color-ink: #ffffff;
   --color-ink-2: #f8f9fc;
@@ -39,10 +45,11 @@
   --radius-chip: 999px;
   --radius-button: 12px;
   --radius-input: 12px;
-  --radius-poster: 10px;
+  --radius-poster: 12px;
   --radius-card: 16px;
   --radius-panel: 20px;
   --radius-hero: 20px;
+  --radius-bento: 28px;
 
   /* DS3 weights: light, large type. Names are remapped one-to-two steps down (800 = logo only). */
   --font-weight-medium: 500;
@@ -271,6 +278,40 @@
   }
 }
 
+/* ── v3 bento panels ──────────────────────────────────────────────────── */
+
+/** White rounded panel on the grey page (24 px radius on phones, 28 from md). */
+@utility bento {
+  border-radius: 24px;
+  background: #ffffff;
+  @media (width >= 768px) {
+    border-radius: var(--radius-bento);
+  }
+}
+/** Page backdrop for bento pages: grey field, panels stacked with an even gap. */
+@utility bento-page {
+  background: var(--color-page);
+}
+/** QClay-style heading: light display type with one bold word (<b>). */
+@utility text-split {
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  & b,
+  & strong {
+    font-weight: 800;
+  }
+}
+/** Outlined oversized numeral (Top 10 ranks). */
+@utility numeral-outline {
+  font-weight: 800;
+  letter-spacing: -0.08em;
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #9aa0ab;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ── Type scale ───────────────────────────────────────────────────────── */
 
 @utility text-display {
@@ -465,5 +506,15 @@
     text-decoration: underline;
     text-decoration-color: var(--color-hairline-strong);
     text-underline-offset: 3px;
+  }
+}
+
+/* Hero thumbnail progress line (inline animation; kept outside @theme so it is always emitted). */
+@keyframes hero-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
   }
 }

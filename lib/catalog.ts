@@ -148,7 +148,7 @@ export async function getPublishedLists(e: Edition, take?: number) {
   return db.list.findMany({
     where: { lang: e.contentLang, countryCode: e.country, isPublished: true },
     include: {
-      items: { orderBy: { position: "asc" }, take: 4, include: { title: { select: { posterPath: true } } } },
+      items: { orderBy: { position: "asc" }, take: 4, include: { title: { select: { posterPath: true, backdropPath: true } } } },
       _count: { select: { items: true } },
     },
     orderBy: { id: "asc" },

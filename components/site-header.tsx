@@ -9,8 +9,8 @@ import { MainNav } from "./main-nav";
 import { HeaderSearch } from "./search/header-search";
 
 /**
- * DS4 "Sofo Market" header (santehnika-online structure): utility strip → main bar (logo, Catalogue,
- * search, icon actions) → category row. Only the main bar and category row stick.
+ * v3 header: dark utility strip → white main bar (logo, Catalogue, search, icon actions) → category row.
+ * Only the main bar and category row stick.
  */
 const EMPTY_MENU: MegaMenuData = { movie: [], tv: [], total: { movie: 0, tv: 0 } };
 
@@ -31,10 +31,10 @@ export function SiteHeader({ edition, menu = EMPTY_MENU, services = [] }: { edit
 
   return (
     <>
-      <div className="hidden bg-ink-2 text-[13px] text-text-2 md:block">
+      <div className="theme-dark hidden bg-[#0d0e11] text-[13px] text-[#c7cad1] md:block [&_a:hover]:text-[#ff7a47]">
         <div className="wrap flex h-9 items-center gap-5">
-          <Link href="/" className="inline-flex items-center gap-1.5 font-semibold text-text hover:text-orange-press" title="Change edition">
-            <PinIcon className="size-4 text-orange" />
+          <Link href="/" className="inline-flex items-center gap-1.5 font-semibold text-white" title="Change edition">
+            <PinIcon className="size-4 text-[#ff7a47]" />
             {edition.countryName}
           </Link>
           <span className="inline-flex items-center gap-1.5">
@@ -42,13 +42,9 @@ export function SiteHeader({ edition, menu = EMPTY_MENU, services = [] }: { edit
             Legal services only · checked daily
           </span>
           <span className="ml-auto flex items-center gap-5">
-            <Link href={r.about} className="hover:text-text">
-              How it works
-            </Link>
-            <Link href={`${r.about}#partners`} className="hover:text-text">
-              For streaming services
-            </Link>
-            <Link href={`${r.myList}#alerts`} className="inline-flex items-center gap-1.5 hover:text-text">
+            <Link href={r.about}>How it works</Link>
+            <Link href={`${r.about}#partners`}>For streaming services</Link>
+            <Link href={`${r.myList}#alerts`} className="inline-flex items-center gap-1.5">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-available" />
               Telegram alerts
             </Link>
@@ -56,7 +52,7 @@ export function SiteHeader({ edition, menu = EMPTY_MENU, services = [] }: { edit
         </div>
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-hairline bg-ink/95 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-hairline bg-white/95 backdrop-blur-xl">
         {/* CatalogMenu panel is positioned against this header (absolute, top-full). */}
         <div className="wrap flex h-16 items-center gap-3 md:h-[76px] md:gap-4">
           <Link href={r.home} className="shrink-0 text-[24px] hover:text-text md:text-[28px]">

@@ -1,32 +1,38 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CategoryTiles, type CategoryTile } from "@/components/home/category-tiles";
-import { DarkShelf } from "@/components/home/dark-shelf";
-import { Advantages, FeatureBento, type Feature } from "@/components/home/feature-bento";
-import { LeavingCard } from "@/components/home/leaving-card";
+import {
+  BentoTiles,
+  CollectionsPanel,
+  ComingPanel,
+  FeatureCards,
+  LastChance,
+  LiveFeed,
+  PairPanel,
+  PlatformCards,
+  PosterPanel,
+  RankList,
+  SeeAll,
+  TopTenGrid,
+  TrailerPanel,
+  WhyPills,
+  type BentoTile,
+} from "@/components/home/bento";
+import { HeroCarousel, type HeroSlide } from "@/components/home/hero-carousel";
 import { MyServices } from "@/components/home/my-services";
-import { SubscribeSection } from "@/components/home/subscribe-section";
-import { ArrowRightIcon, CalendarIcon, CaptionsIcon, ClockIcon, HeartIcon, LayersIcon, ShieldCheckIcon, TelegramIcon, VolumeIcon } from "@/components/icons";
-import { CollectionCard } from "@/components/catalog/collection-card";
-import { PromoSlider, type PromoSlide } from "@/components/home/promo-slider";
-import { DubBadge } from "@/components/ui/badges";
-import { ServiceLogo } from "@/components/ui/service-logo";
+import { SegmentTabs } from "@/components/home/segment-tabs";
+import { SubscribeForm } from "@/components/retention/subscribe-form";
 import { JsonLd } from "@/components/ui/json-ld";
-import { PosterRow } from "@/components/ui/poster-row";
-import { SectionHeader } from "@/components/ui/section-header";
 import { getServices } from "@/lib/catalog";
 import { getEdition, paths } from "@/lib/editions";
 import { formatPrice, formatRuntime } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
 import { dubTerm, langName, subTerm } from "@/lib/lang";
-import { getHomeData } from "@/lib/queries/home";
+import { getHomeData, getServiceShelves } from "@/lib/queries/home";
 import { buildAlternates } from "@/lib/seo/hreflang";
 import { siteUrl } from "@/lib/site";
 
 export const revalidate = 3600;
-
-const ACCENT: Record<string, string> = { dub: "bg-dub", sub: "bg-text-2", anime: "bg-free", kids: "bg-available" };
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -45,19 +51,18 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
   const edition = getEdition(lang);
   if (!edition) notFound();
   const [data, services] = await Promise.all([getHomeData(edition), getServices(edition)]);
+  const shelves = await getServiceShelves(
+    edition,
+    services.map((s) => s.slug),
+  );
   const r = edition.routes;
+  const now = new Date();
+  const cap = (t: string) => t.replace(/^./, (c) => c.toLocaleUpperCase(edition.hreflang));
+  const dub = dubTerm(edition.contentLang);
+  const sub = subTerm(edition.contentLang);
+  const L = edition.hreflang;
 
-  const langCards = data.langCards.map((c) => ({
-    ...c,
-    ...{
-      dub: { name: dubTerm(edition.contentLang), sub: "Dubbed on legal services", href: r.dubHub, local: true },
-      sub: { name: subTerm(edition.contentLang), sub: "Original audio + subtitles", href: r.subHub, local: true },
-      anime: { name: "Anime — sub or dub", sub: "Japanese & Korean animation", href: r.anime, local: false },
-      kids: { name: "Kids, dubbed", sub: "Safe picks for children", href: r.kids, local: false },
-    }[c.key as "dub" | "sub" | "anime" | "kids"],
-  }));
-
-  const slides: PromoSlide[] = data.spotlight.map(({ card: c, overview, runtimeMin }) => ({
+  const slides: HeroSlide[] = data.spotlight.map(({ card: c, runtimeMin, best }) => ({
     id: c.id,
     type: c.type,
     slug: c.slug,
@@ -66,176 +71,265 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
     year: c.year,
     posterPath: c.posterPath,
     backdrop: imageUrl(c.backdropPath, "w1280")!,
-    overview,
-    meta: [c.type === "movie" ? "Movie" : "Series", c.year ? String(c.year) : null, c.type === "movie" ? formatRuntime(runtimeMin) : null, c.genres.slice(0, 2).join(", ") || null].filter(
-      (m): m is string => !!m,
-    ),
+    thumb: imageUrl(c.backdropPath, "w300")!,
+    meta: [c.year ? String(c.year) : null, c.genres[0] ?? null, c.type === "movie" ? formatRuntime(runtimeMin) : "Series"].filter((m): m is string => !!m),
     score: c.score,
-    services: c.services,
-    langLabel: c.dub ? dubTerm(edition.contentLang) : c.sub ? subTerm(edition.contentLang) : null,
-    langKind: c.dub ? "dub" : c.sub ? "sub" : null,
+    dub: c.dub,
+    sub: c.sub,
     free: c.hasFree,
+    best,
   }));
-  const cap = (t: string) => t.replace(/^./, (c) => c.toLocaleUpperCase(edition.hreflang));
 
-  const tiles: CategoryTile[] = [
-    { href: r.movies, label: "Movies", count: data.typeCards[0]?.count, cards: data.typeCards[0]?.cards ?? [] },
-    { href: r.series, label: "Series", count: data.typeCards[1]?.count, cards: data.typeCards[1]?.cards ?? [] },
-    ...langCards.map((c) => ({ href: c.href, label: c.local ? cap(c.name) : c.name.replace(/ —.*$/, ""), count: c.count, cards: c.cards, lang: c.local ? edition.hreflang : undefined, dot: ACCENT[c.key] })),
-    { href: r.newLeaving, label: "New & leaving", cards: data.newThisWeek.slice(0, 3), dot: "bg-red-500" },
-    { href: r.releases, label: "Coming to digital", cards: data.justDubbed.slice(3, 6).length ? data.justDubbed.slice(3, 6) : data.top.slice(6, 9) },
-    { href: r.trailers, label: "Trailers", cards: data.top.slice(3, 6) },
+  const tiles: BentoTile[] = [
+    { href: r.movies, label: "Movies", cards: data.art.movies, tone: "bg-[#111317] text-white hover:text-white" },
+    { href: r.series, label: "Series", cards: data.art.series, tone: "bg-white hover:text-text" },
+    { href: r.dubHub, label: cap(dub), cards: data.art.dub, tone: "bg-[#2563eb] text-white hover:text-white", lang: L },
+    { href: r.subHub, label: cap(sub), cards: data.trending.series.slice(3, 5), tone: "bg-white hover:text-text", lang: L, dot: "bg-[#4b5263]" },
+    { href: r.anime, label: "Anime", cards: data.art.anime, tone: "bg-[#ede9fe] hover:text-text", dot: "bg-[#7c3aed]" },
+    { href: r.kids, label: "Kids", cards: data.art.kids, tone: "bg-[#dcfce7] hover:text-text", dot: "bg-[#15803d]" },
+    { href: r.newLeaving, label: "New & leaving", cards: data.newThisWeek.slice(0, 2), tone: "bg-orange text-[#111317] hover:text-[#111317]" },
+    { href: r.releases, label: "Coming to digital", cards: data.coming.slice(0, 2).map((c) => c.card), tone: "bg-white hover:text-text" },
+    { href: r.trailers, label: "Trailers", cards: data.topSeries.slice(5, 7), tone: "bg-[#fef3c7] hover:text-text", dot: "bg-[#b45309]" },
+    { href: r.collections, label: "Collections", cards: data.topMovies.slice(6, 8), tone: "bg-white hover:text-text" },
   ];
 
-  const features: Feature[] = [
-    {
-      href: r.dubHub,
-      title: `${cap(dubTerm(edition.contentLang))} guide`,
-      text: "Movies and series with a Turkish dub confirmed by the service",
-      icon: <VolumeIcon className="size-12 text-dub" />,
-      tone: "bg-dub/12",
-      lang: edition.hreflang,
-    },
-    { href: `${r.myList}#alerts`, title: "Telegram alerts", text: "We message you when a title gets a dub or is about to leave", icon: <TelegramIcon className="size-12 text-[#229ED9]" />, tone: "bg-[#229ED9]/12" },
-    { href: r.releases, title: "Coming to digital", text: "Cinema releases and when they reach a service", icon: <CalendarIcon className="size-12 text-free" />, tone: "bg-free/12" },
-    { href: r.about, title: "How we check", text: "Only legal services, re-checked every day — never guessed", icon: <ShieldCheckIcon className="size-12 text-available" />, tone: "bg-available/12" },
-  ];
+  const trending = (
+    <SegmentTabs
+      label="Trending filter"
+      tone="dark"
+      className="flex min-w-0 flex-col rounded-[18px] bg-[#17181c] p-3.5 md:rounded-[20px] md:p-4"
+      headClassName="mb-1.5"
+      head={
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h2 className="text-[15px] font-extrabold md:text-[17px]">
+            Trending with <span lang={L}>{dub}</span>
+          </h2>
+          <Link href={r.dubHub} className="text-xs text-[#9aa0ab] hover:text-white">
+            All
+          </Link>
+        </div>
+      }
+      labels={["All", "Movies", "Series"]}
+      panels={[data.trending.all, data.trending.movies, data.trending.series].map((cards, i) => (
+        <RankList key={i} cards={cards.slice(0, 6)} edition={edition} />
+      ))}
+    />
+  );
+
+  const priceOf = (s: (typeof services)[number]) => (s.priceFrom ? `${formatPrice(s.priceFrom, s.currency)}/mo` : null);
+  const platforms = services.map((s) => ({
+    slug: s.slug,
+    name: s.name,
+    logoPath: s.logoPath,
+    price: priceOf(s),
+    offer: s.hasAdsTier ? "Ads tier" : "Subscription",
+    cards: shelves[s.slug] ?? [],
+  }));
+
+  const hasLeft = data.leavingList.length > 0 || data.live.length > 0;
 
   return (
-    <>
+    <div className="bento-page pb-6 md:pb-10">
       <h1 className="sr-only">
-        Where to watch movies and series in {edition.countryName} — with <span lang={edition.hreflang}>{dubTerm(edition.contentLang)}</span>
+        Where to watch movies and series in {edition.countryName} — with <span lang={L}>{dub}</span>
       </h1>
 
-      {/* Hero: campaign slider + "Last chance" countdown (santehnika "Товары дня") */}
-      <section className="wrap pt-4 md:pt-6">
-        <div className={`grid gap-3 md:gap-4 ${data.leaving ? "lg:grid-cols-[minmax(0,1fr)_360px]" : ""}`}>
-          <div className="min-w-0">{slides.length > 1 ? <PromoSlider slides={slides} localLang={edition.hreflang} contained /> : null}</div>
-          {data.leaving ? (
-            <div className="hidden lg:block">
-              <LeavingCard
-                items={data.leavingList.map((l) => ({
-                  href: paths.title(edition, l.type, l.slug),
-                  name: l.name,
-                  service: l.service,
-                  posterPath: l.posterPath,
-                  leavingAt: l.leavingAt.toISOString(),
-                  year: l.year,
-                }))}
-                listHref={r.newLeaving}
-              />
+      <div className="mx-auto flex max-w-[1376px] flex-col gap-2.5 px-2.5 pt-2.5 md:gap-4 md:px-8 md:pt-4">
+        {/* Above the fold: cinema bento — carousel · trending · last chance + live changes */}
+        {slides.length ? (
+          <section aria-label="Featured" className="theme-dark grid grid-cols-1 gap-2.5 rounded-[24px] bg-[#0d0e11] p-2.5 md:grid-cols-2 md:gap-3.5 md:rounded-bento md:p-3.5 xl:grid-cols-12">
+            <div className="min-w-0 md:col-span-2 xl:col-span-6">
+              <HeroCarousel slides={slides} country={edition.country} dubLabel={dub} subLabel={sub} localLang={L} />
             </div>
-          ) : null}
-        </div>
-      </section>
+            <div className={`min-w-0 ${hasLeft ? "xl:col-span-3" : "md:col-span-2 xl:col-span-6"}`}>{trending}</div>
+            {hasLeft ? (
+              <div className="flex min-w-0 flex-col gap-2.5 md:gap-3.5 xl:col-span-3">
+                <LastChance items={data.leavingList} edition={edition} now={now} />
+                <LiveFeed items={data.live} edition={edition} now={now} />
+              </div>
+            ) : null}
+          </section>
+        ) : null}
 
-      <section className="wrap pt-6 md:pt-8" aria-label="Categories">
-        <CategoryTiles tiles={tiles} allHref={r.movies} />
-      </section>
+        <BentoTiles tiles={tiles} />
 
-      <DarkShelf
-        title={`Top 10 in ${edition.countryName}`}
-        sub="The most watched on legal services, with language info on every title."
-        cta="Open the catalogue"
-        href={r.movies}
-        cards={data.top}
-        edition={edition}
-        ranked
-      />
+        {/* Top 10 */}
+        {data.topMovies.length ? (
+          <section aria-labelledby="top10" className="bento py-4 md:px-[26px] md:pt-[26px] md:pb-7">
+            <SegmentTabs
+              label="Top 10 type"
+              headClassName="flex flex-col gap-3 border-[#eceef1] px-4 md:flex-row md:items-end md:justify-between md:border-b md:px-0 md:pb-[18px]"
+              head={
+                <div>
+                  <h2 id="top10" className="text-split text-[26px] md:text-[40px]">
+                    Top 10 in <b>{edition.countryName}</b>
+                  </h2>
+                  <p className="mt-1.5 text-xs text-text-3 md:text-sm">Most popular titles on legal services here this week</p>
+                </div>
+              }
+              labels={data.topSeries.length ? ["Movies", "Series"] : ["Movies"]}
+              panels={[data.topMovies, data.topSeries].filter((l) => l.length).map((cards, i) => (
+                <TopTenGrid key={i} cards={cards} edition={edition} />
+              ))}
+            />
+          </section>
+        ) : null}
 
-      {/* Platforms — santehnika "original brands" strip */}
-      <section className="wrap pb-2" aria-labelledby="by-service">
-        <SectionHeader id="by-service" title={`Platforms in ${edition.countryName}`} href={r.movies} linkLabel="All titles" />
-        <ul className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-5 md:gap-3 md:px-0">
-          {services.map((s) => (
-            <li key={s.slug} className="shrink-0">
-              <Link href={paths.service(edition, s.slug)} className="flex h-[68px] w-[210px] items-center gap-3 rounded-card bg-surface px-4 transition-colors hover:bg-surface-2 hover:text-text md:w-auto">
-                <ServiceLogo {...s} size={38} />
-                <span className="min-w-0">
-                  <span className="block truncate text-[15px] font-extrabold">{s.name}</span>
-                  <span className="tnum block text-xs text-text-3">{s.priceFrom ? `from ${formatPrice(s.priceFrom, s.currency)}/mo` : s.hasAdsTier ? "Free with ads" : "Subscription"}</span>
-                </span>
-                <ArrowRightIcon className="ml-auto size-4 shrink-0 text-text-3" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+        {/* Platforms */}
+        {platforms.length ? (
+          <section aria-labelledby="platforms" className="grid grid-cols-1 gap-2.5 rounded-[24px] bg-[#111317] py-4 text-white md:gap-4 md:rounded-none md:bg-transparent md:py-0 md:text-text lg:grid-cols-12">
+            <div className="flex items-center justify-between gap-3 px-4 md:rounded-bento md:bg-[#111317] md:p-[26px] md:text-white lg:col-span-3 lg:flex-col lg:items-start lg:justify-between">
+              <span aria-hidden="true" className="tnum hidden text-[64px] leading-[0.8] font-light tracking-[-0.06em] text-[#6b7180] lg:block">
+                02
+              </span>
+              <div>
+                <h2 id="platforms" className="text-split text-[22px] md:text-[30px]">
+                  Platforms in <b>{edition.countryName}</b>
+                </h2>
+                <p className="mt-2 hidden text-sm leading-relaxed text-[#b9bdc7] md:block">Prices, offers and what each service carries — checked every day.</p>
+                <Link href={paths.service(edition, platforms[0]!.slug)} className="mt-3.5 hidden h-[42px] items-center gap-2 rounded-[12px] bg-white px-4 text-sm font-extrabold text-[#111317] hover:text-[#111317] lg:inline-flex">
+                  Compare platforms
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </div>
+            <div className="min-w-0 lg:col-span-9">
+              <PlatformCards items={platforms} edition={edition} />
+            </div>
+          </section>
+        ) : null}
 
-      <PosterRow
-        title={`Just dubbed into ${langName(edition.contentLang)}`}
-        sub="Dub tracks confirmed in the last two weeks"
-        cards={data.justDubbed}
-        edition={edition}
-        href={r.newLeaving}
-        badge={() => "new-dub"}
-      />
+        <PosterPanel
+          id="just-dubbed"
+          badge="New dub"
+          badgeTone="bg-[#2563eb]"
+          title={`Just dubbed into ${langName(edition.contentLang)}`}
+          sub="Dub tracks confirmed by the service in the last two weeks"
+          href={r.newLeaving}
+          cards={data.justDubbed}
+          edition={edition}
+          badgeFor={() => "new-dub"}
+        />
+        <PosterPanel
+          id="new-week"
+          badge="New"
+          badgeTone="bg-[#15803d]"
+          title="New this week"
+          sub={`Just added to services in ${edition.countryName}`}
+          href={r.newLeaving}
+          cards={data.newThisWeek}
+          edition={edition}
+        />
 
-      <section className="wrap section-y">
-        <FeatureBento items={features} />
-      </section>
-
-      <PosterRow title="New this week" sub={`Just added to services in ${edition.countryName}`} cards={data.newThisWeek} edition={edition} href={r.newLeaving} />
-      <PosterRow
-        title="Anime — sub or dub"
-        cards={data.anime}
-        edition={edition}
-        href={r.anime}
-        badge={(c) => (c.dub ? <DubBadge>{edition.contentLang.toUpperCase()} dub</DubBadge> : c.sub ? undefined : "none")}
-      />
-
-      <MyServices services={services} />
-
-      <PosterRow title={`For kids — in ${langName(edition.contentLang)}`} cards={data.kids} edition={edition} href={r.kids} />
-
-      {data.lists.length ? (
-        <section className="wrap section-y scroll-mt-24" id="collections">
-          <SectionHeader title="Collections" sub="Hand-picked by sofo editors" href={r.collections} linkLabel="All collections" />
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
-            {data.lists.map((l) => (
-              <li key={l.id}>
-                <CollectionCard edition={edition} list={l} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <section className="wrap section-y">
-        <SectionHeader title="Why sofo" />
-        <Advantages
+        <FeatureCards
           items={[
-            { title: "Only legal services", text: "No piracy, no mirrors — every link opens the official service.", icon: <ShieldCheckIcon className="size-6" /> },
-            { title: "Checked every day", text: "Each offer shows when we last checked it.", icon: <ClockIcon className="size-6" /> },
-            { title: "Language confirmed", text: "Dub and subtitles only when the service confirms them.", icon: <CaptionsIcon className="size-6" /> },
-            { title: "All platforms, one search", text: `Netflix, Prime Video, Disney+ and more in ${edition.countryName}.`, icon: <LayersIcon className="size-6" /> },
-            { title: "Free, no sign-up", text: "Save titles on this device and get alerts on Telegram.", icon: <HeartIcon className="size-6" /> },
+            { href: r.dubHub, title: `${cap(dub)} guide`, text: "Movies and series with a Turkish dub confirmed by the service", tone: "bg-[#2563eb] text-white hover:text-white", btn: "bg-white text-[#111317]", lang: L },
+            { href: `${r.myList}#alerts`, title: "Telegram alerts", text: "A message when a title gets a dub or is about to leave", tone: "bg-white hover:text-text", btn: "bg-orange text-[#111317]" },
+            { href: r.releases, title: "Coming to digital", text: "Cinema releases and when they reach a service", tone: "bg-[#111317] text-white hover:text-white", btn: "bg-orange text-[#111317]" },
+            { href: r.about, title: "How we check", text: "Only legal services, re-checked every day — never guessed", tone: "bg-orange text-[#111317] hover:text-[#111317]", btn: "bg-[#111317] text-white" },
           ]}
         />
-      </section>
 
-      <SubscribeSection langName={langName(edition.contentLang)} />
+        <TrailerPanel
+          href={r.trailers}
+          localLangName={langName(edition.contentLang)}
+          items={data.trailers.map((v) => ({
+            id: v.id,
+            name: v.name,
+            titleName: v.titleName,
+            href: `${paths.title(edition, v.titleType, v.slug)}#trailers`,
+            backdrop: imageUrl(v.backdropPath, "w780"),
+            poster: imageUrl(v.posterPath, "w342"),
+            lang: v.lang,
+            isLocal: v.lang === edition.contentLang,
+          }))}
+        />
 
-      <section className="wrap section-y" lang={edition.hreflang}>
-        <div className="max-w-3xl">
-          <h2 className="text-h3">Türkçe dublaj filmler ve diziler — hangi platformda?</h2>
-          <details className="group mt-2 text-sm leading-relaxed text-text-2">
-            <summary className="list-none">
-              <span>
-                sofo; Netflix, Disney+, Prime Video, HBO Max ve Crunchyroll gibi Türkiye&apos;deki yasal platformları her gün kontrol eder ve
-                hangi film ve dizinin Türkçe dublaj ya da altyazıyla izlenebildiğini gösterir…
-              </span>
-              <span lang="en" className="mt-2 block font-bold text-orange-press group-open:hidden">
-                Read more
-              </span>
-            </summary>
-            <p className="mt-2">
-              Dil bilgisi yalnızca platform onayladığında gösterilir; doğrulanmamışsa “Not confirmed by the service” yazarız ve asla tahmin etmeyiz. Her
-              sonuçta son kontrol zamanı yer alır. Video barındırmayız; izleme her zaman resmi platformda gerçekleşir. Korsan sitelere bağlantı vermeyiz.
+        {data.anime.length || data.kids.length ? (
+          <div className="grid grid-cols-1 gap-2.5 md:gap-4 lg:grid-cols-2">
+            <PairPanel title="Anime — sub or dub" sub="Japanese & Korean animation on legal services" href={r.anime} cards={data.anime} edition={edition} tone="dark" />
+            <PairPanel title={`For kids — in ${langName(edition.contentLang)}`} sub="Family picks with the language shown on every poster" href={r.kids} cards={data.kids} edition={edition} tone="warm" />
+          </div>
+        ) : null}
+
+        <MyServices services={services} href={r.movies} />
+
+        {data.coming.length || data.lists.length ? (
+          <div className="grid grid-cols-1 gap-2.5 md:gap-4 lg:grid-cols-12">
+            <ComingPanel
+              href={r.releases}
+              items={data.coming.map((t) => ({
+                id: t.card.id,
+                name: t.card.name,
+                href: paths.title(edition, t.card.type, t.card.slug),
+                posterPath: t.card.posterPath,
+                date: t.next.date!,
+                estimate: t.next.isEstimate,
+                dub: t.next.stage === "dub",
+                note:
+                  t.next.stage === "dub"
+                    ? `${cap(dub)}${t.next.service ? ` on ${t.next.service}` : ""}`
+                    : t.next.stage === "theatrical"
+                      ? "In cinemas"
+                      : t.next.stage === "digital"
+                        ? "Digital rent / buy"
+                        : `Streaming${t.next.service ? ` on ${t.next.service}` : ""}`,
+              }))}
+            />
+            <CollectionsPanel
+              edition={edition}
+              wide={!data.coming.length}
+              items={data.lists.map((l) => ({ id: l.id, slug: l.slug, name: l.name, posterPath: l.items[0]?.title.posterPath ?? null, backdropPath: l.items[0]?.title.backdropPath ?? null }))}
+            />
+          </div>
+        ) : null}
+
+        <WhyPills
+          items={[
+            { k: "Only official services", v: "Legal" },
+            { k: "Every offer re-checked", v: "Daily" },
+            { k: "Dub & subtitles never guessed", v: "Verified" },
+            { k: "Every platform in one search", v: "One place" },
+            { k: "No sign-up needed", v: "Free" },
+          ]}
+        />
+
+        {/* Alerts + SEO copy */}
+        <div className="grid grid-cols-1 gap-2.5 md:gap-4 lg:grid-cols-12">
+          <section aria-labelledby="alerts-h" className="flex flex-col gap-3.5 rounded-[24px] bg-orange p-5 text-[#111317] md:rounded-bento md:p-[30px] lg:col-span-7">
+            <h2 id="alerts-h" className="text-split text-[30px] md:text-[44px]">
+              Never miss <b>a dub.</b>
+            </h2>
+            <p className="max-w-[460px] text-sm md:text-[15px]">
+              A weekly list of new {langName(edition.contentLang)} dubs and what&apos;s leaving your services. Email or Telegram — no password, unsubscribe anytime.
             </p>
-          </details>
+            <div className="max-w-[560px] [&_.field]:border-transparent [&_.field]:bg-white [&_p]:text-[#111317]/75">
+              <SubscribeForm variant="inline" />
+            </div>
+          </section>
+          <section lang={L} className="bento p-5 md:p-[26px] lg:col-span-5">
+            <h2 className="text-[18px] leading-snug font-extrabold tracking-[-0.02em] md:text-[19px]">Türkçe dublaj filmler ve diziler — hangi platformda?</h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-text-2">
+              sofo; Netflix, Disney+, Prime Video, HBO Max ve Crunchyroll gibi Türkiye&apos;deki yasal platformları her gün kontrol eder ve hangi film ve dizinin Türkçe dublaj ya da
+              altyazıyla izlenebildiğini gösterir.
+            </p>
+            <details className="group mt-1 text-sm leading-relaxed text-text-2">
+              <summary className="list-none">
+                <span lang="en" className="inline-block font-extrabold text-accent-text group-open:hidden">
+                  Read more →
+                </span>
+              </summary>
+              <p className="mt-1">
+                Dil bilgisi yalnızca platform onayladığında gösterilir; doğrulanmamışsa “Not confirmed by the service” yazarız ve asla tahmin etmeyiz. Her sonuçta son kontrol zamanı yer
+                alır. Video barındırmayız; izleme her zaman resmi platformda gerçekleşir. Korsan sitelere bağlantı vermeyiz.
+              </p>
+            </details>
+            <div className="mt-4">
+              <SeeAll href={r.about} label="How sofo works" showLabel />
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
 
       <JsonLd
         data={{
@@ -250,6 +344,6 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
           },
         }}
       />
-    </>
+    </div>
   );
 }
