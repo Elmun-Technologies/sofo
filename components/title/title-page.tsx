@@ -68,6 +68,8 @@ export async function titleMetadata(params: Promise<Params>, type: "movie" | "tv
       url: path,
       images: [{ url: `/og/${edition.code}/${type}/${local.slug}` }],
     },
+    // The layout default is "summary"; with a large per-title card, upgrade to the large variant.
+    twitter: { card: "summary_large_image" },
   };
 }
 
