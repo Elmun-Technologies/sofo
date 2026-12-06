@@ -40,7 +40,7 @@ export function MyServices({ services, href }: { services: Service[]; href?: str
                   on ? "bg-[#fff1eb] text-text ring-2 ring-orange ring-inset" : "bg-[#f1f2f4] text-text ring-1 ring-[#e3e5e9] ring-inset hover:bg-[#e9ebef]"
                 }`}
               >
-                <ServiceLogo {...s} size={40} />
+                <ServiceLogo {...s} size={40} decorative />
                 <span className="max-w-full truncate">{s.name}</span>
                 {on ? (
                   <span className="absolute top-2 right-2 flex size-5 items-center justify-center rounded-full bg-[#111317] text-white">

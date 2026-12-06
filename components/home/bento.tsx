@@ -345,7 +345,7 @@ export function FeatureCards({ items }: { items: FeatureCard[] }) {
         <li key={f.href}>
           <Link href={f.href} className={`group flex h-full min-h-[148px] flex-col justify-between gap-6 rounded-[20px] p-3.5 md:min-h-[200px] md:gap-10 md:rounded-bento md:p-6 ${f.tone}`}>
             <span className="flex items-start justify-between">
-              <span aria-hidden="true" className="tnum text-[34px] leading-[0.8] font-light tracking-[-0.06em] opacity-55 md:text-[44px]">
+              <span aria-hidden="true" className="tnum text-[34px] leading-[0.8] font-light tracking-[-0.06em] opacity-80 md:text-[44px]">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <span aria-hidden="true" className={`inline-flex size-9 items-center justify-center rounded-full transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 md:size-11 ${f.btn}`}>
@@ -356,7 +356,7 @@ export function FeatureCards({ items }: { items: FeatureCard[] }) {
               <span lang={f.lang} className="block text-[15px] leading-tight font-extrabold tracking-[-0.025em] md:text-[22px]">
                 {f.title}
               </span>
-              <span className="mt-1.5 block text-xs leading-snug opacity-80 md:text-sm">{f.text}</span>
+              <span className="mt-1.5 block text-xs leading-snug md:text-sm">{f.text}</span>
             </span>
           </Link>
         </li>

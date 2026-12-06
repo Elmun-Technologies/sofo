@@ -137,7 +137,7 @@ export function OnboardingModal({ edition, services }: Props) {
                         on ? "bg-text/8 text-text ring-[1.5px] ring-text" : "text-text-2 ring-1 ring-hairline hover:text-text hover:ring-hairline-strong"
                       }`}
                     >
-                      <ServiceLogo slug={s.slug} name={s.name} logoPath={s.logoPath} size={44} />
+                      <ServiceLogo slug={s.slug} name={s.name} logoPath={s.logoPath} size={44} decorative />
                       <span className="max-w-full truncate">{s.name}</span>
                       {on ? (
                         <span aria-hidden="true" className="absolute top-1.5 right-1.5 flex size-[18px] items-center justify-center rounded-full bg-text text-ink">

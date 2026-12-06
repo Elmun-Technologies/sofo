@@ -19,6 +19,8 @@ Kod va UI tayyor holatga keltirildi (DS3, `docs/design-system.md`). Quyidagilar 
 7. **Tekshiruv:** Terminal → `pnpm smoke -- --base=http://localhost:3000` (konteyner ichidan) — barcha belgilar ✓ bo'lishi kerak.
 8. **Google Search Console:** domen tasdiqlang, `https://<domen>/sitemap.xml` yuboring (faqat haqiqiy domen bilan, sslip.io bilan emas).
 
+**v3 release (2026-12-06):** v3 "Cinema bento" dizayni `main` ga birlashtirildi. Agar Coolify'da auto-deploy (webhook) yoqilmagan bo'lsa: Coolify → sofo-web → **Redeploy**. Deploy'dan keyin: (1) Terminal → `pnpm smoke -- --base=http://localhost:3000` (`--demo`siz — 66 tekshiruv; production headerlari ham tekshiriladi); (2) brauzerda `/tr`, bitta film, `/tr/filmler`, `/tr/ara?q=...` ochib ko'ring; (3) PageSpeed Insights'da real domen bilan mobil o'lchang (lokal demo o'lchovlari `/sample` rasmlari sabab past va shovqinli). Agar baza hali bo'sh bo'lsa — 6-qadam (`pnpm selfhost:refresh`).
+
 Zaxira: `pnpm selfhost:backup` (online, tekshirilgan, default 7 nusxa); kunlik task va off-server nusxa sozlang. Ishlayotgan SQLite faylini oddiy ko'chirmang — WAL yozuvlari tushib qolishi mumkin. Tekshirish va xavfsiz tiklash: [backup runbook](selfhost-backup.md). Limit: Streaming Availability oyiga 1 000 so'rov; kunlik ishga tushirish ~540/oy.
 
 ## 0b. Zaxira yo'l — Freebuff Sites (ADR 0002)

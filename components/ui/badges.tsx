@@ -52,7 +52,7 @@ export function Pill({ tone = "muted", children, className = "" }: { tone?: "dub
 export function LangMark({ status }: { status: LangState | undefined }) {
   if (status === "confirmed_yes")
     return (
-      <span className="inline-flex size-6 items-center justify-center rounded-full text-available ring-1 ring-available/40 ring-inset" aria-label="Yes, confirmed by the service">
+      <span className="inline-flex size-6 items-center justify-center rounded-full text-available ring-1 ring-available/40 ring-inset" role="img" aria-label="Yes, confirmed by the service">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -60,7 +60,7 @@ export function LangMark({ status }: { status: LangState | undefined }) {
     );
   if (status === "confirmed_no")
     return (
-      <span className="inline-flex size-6 items-center justify-center text-text-3" aria-label="No">
+      <span className="inline-flex size-6 items-center justify-center text-text-3" role="img" aria-label="No">
         <span aria-hidden="true" className="h-px w-3 bg-current" />
       </span>
     );

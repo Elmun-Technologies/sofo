@@ -303,7 +303,7 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
             <p className="max-w-[460px] text-sm md:text-[15px]">
               A weekly list of new {langName(edition.contentLang)} dubs and what&apos;s leaving your services. Email or Telegram — no password, unsubscribe anytime.
             </p>
-            <div className="max-w-[560px] [&_.field]:border-transparent [&_.field]:bg-white [&_p]:text-[#111317]/75">
+            <div className="max-w-[560px] [&_.field]:border-transparent [&_.field]:bg-white [&_p]:text-[#111317]">
               <SubscribeForm variant="inline" />
             </div>
           </section>
