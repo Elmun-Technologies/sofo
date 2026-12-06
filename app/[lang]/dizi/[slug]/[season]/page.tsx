@@ -276,7 +276,7 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
                       {services.map((s) => (
                         <th key={s.slug} scope="colgroup" colSpan={2} className="pr-3 pb-2 font-medium">
                           <span className="inline-flex items-center gap-2">
-                            <ServiceLogo {...s} size={20} />
+                            <ServiceLogo {...s} size={20} decorative />
                             {s.name}
                           </span>
                         </th>

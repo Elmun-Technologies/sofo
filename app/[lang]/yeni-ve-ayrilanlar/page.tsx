@@ -233,7 +233,7 @@ export default async function NewLeavingPage({ params, searchParams }: PageProps
                         {it.card.name}
                       </Link>
                       <p className="mt-0.5 flex min-w-0 items-center gap-2 text-[13px] leading-5 text-text-2">
-                        <ServiceLogo {...it.service} size={18} />
+                        <ServiceLogo {...it.service} size={18} decorative />
                         <span className="truncate">
                           {it.service.name}
                           <span className="tnum text-text-3"> · last day {formatDate(it.date, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })}</span>

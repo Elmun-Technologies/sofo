@@ -83,7 +83,7 @@ export default async function CatalogIndexPage({ params }: PageProps<"/[lang]/ka
           {services.map((s) => (
             <li key={s.slug}>
               <Link href={paths.service(e, s.slug)} className="flex items-center gap-3 rounded-card bg-surface p-3 text-sm font-semibold hover:bg-surface-2 hover:text-text">
-                <ServiceLogo slug={s.slug} name={s.name} logoPath={s.logoPath} size={32} />
+                <ServiceLogo slug={s.slug} name={s.name} logoPath={s.logoPath} size={32} decorative />
                 <span className="truncate">{s.name}</span>
               </Link>
             </li>

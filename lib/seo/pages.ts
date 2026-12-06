@@ -68,6 +68,7 @@ export const REASON = {
   utility: "utility page (always noindex)",
   season: "season pages are noindex in MVP",
   person: "person pages are noindex in MVP",
+  legalDraft: "draft legal text, noindex until legal review (KVKK)",
   noOffers: "no active offers in edition country",
   noItems: "no items available in edition country",
 } as const;
@@ -96,7 +97,7 @@ export function buildPageInventory(e: Edition, data: InventoryData, now = new Da
     [r.trailers, "trailers", "trailers", fresh, []],
     [r.releases, "releases", "releases", fresh, []],
     [r.about, "static", "about", null, []],
-    [r.privacy, "static", "privacy", null, []],
+    [r.privacy, "static", "privacy", null, [REASON.legalDraft]],
     [r.search, "static", "search", null, [REASON.utility]],
     [r.myList, "static", "my_list", null, [REASON.utility]],
   ];

@@ -322,8 +322,13 @@
       padding-inline: 28px;
     }
   }
+  /* White panels get one vertical rhythm, whatever spacing the page had as a full-width section. */
   & > .wrap:not(.theme-dark, [class*="bg-"]) {
     background: #ffffff;
+    padding-block: 20px;
+    @media (width >= 768px) {
+      padding-block: 28px;
+    }
   }
   /* A hairline that used to separate full-width sections is redundant on top of a panel. */
   & > .wrap > .rule:first-child,

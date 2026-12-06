@@ -37,6 +37,9 @@ describe("buildPageInventory", () => {
     expect(byPath.get("/tr/turkce-dublaj")?.type).toBe("lang_hub");
     expect(byPath.get("/tr/ara")).toMatchObject({ index: false, reasons: [REASON.utility] });
     expect(byPath.get("/tr/listem")?.index).toBe(false);
+    // The privacy page is noindex in its metadata (draft legal text), so the sitemap must not list it.
+    expect(byPath.get("/tr/gizlilik")).toMatchObject({ index: false, reasons: [REASON.legalDraft] });
+    expect(byPath.get("/tr/hakkinda")?.index).toBe(true);
     expect(pages.every((p) => p.lang === "tr" && p.countryCode === "TR")).toBe(true);
   });
 
