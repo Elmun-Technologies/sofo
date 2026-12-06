@@ -10,7 +10,7 @@ import { PosterCard } from "@/components/ui/poster-card";
 import { SeeAll } from "@/components/ui/see-all";
 import { ServiceLogo } from "@/components/ui/service-logo";
 import type { TitleCard } from "@/lib/catalog";
-import { paths, type Edition } from "@/lib/editions";
+import { dubLangOf, paths, type Edition } from "@/lib/editions";
 import { daysUntil, formatDate } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
 import { dubTerm, subTerm } from "@/lib/lang";
@@ -101,8 +101,8 @@ function liveTime(d: Date, now: Date) {
 /** Latest availability events — the change log, live. */
 export function LiveFeed({ items, edition, now, compact = false }: { items: LiveChange[]; edition: Edition; now: Date; compact?: boolean }) {
   if (!items.length) return null;
-  const dub = dubTerm(edition.contentLang);
-  const sub = subTerm(edition.contentLang);
+  const dub = dubTerm(dubLangOf(edition));
+  const sub = subTerm(dubLangOf(edition));
   const what = (e: LiveChange) => {
     switch (e.type) {
       case "audio_added":
@@ -208,7 +208,7 @@ export function TopTenGrid({ cards, edition }: { cards: TitleCard[]; edition: Ed
               <span className="tnum truncate text-xs text-text-3">{[c.services[0]?.name, c.year].filter(Boolean).join(" · ")}</span>
               {c.dub || c.sub ? (
                 <span lang={edition.hreflang} className={`self-start rounded-full px-2 py-[3px] text-[10px] leading-none font-bold text-white ${c.dub ? "bg-[#2563eb]" : "bg-[#4b5263]"}`}>
-                  {c.dub ? dubTerm(edition.contentLang) : subTerm(edition.contentLang)}
+                  {c.dub ? dubTerm(dubLangOf(edition)) : subTerm(dubLangOf(edition))}
                 </span>
               ) : null}
             </span>

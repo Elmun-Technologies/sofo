@@ -2,7 +2,7 @@ import { ArrowUpRightIcon, StarIcon } from "@/components/icons";
 import { OutboundLink } from "@/components/outbound-link";
 import { buttonClass } from "@/components/ui/button";
 import { ServiceLogo } from "@/components/ui/service-logo";
-import type { Edition } from "@/lib/editions";
+import { dubLangOf, type Edition } from "@/lib/editions";
 import { formatPrice, initials } from "@/lib/format";
 import { dubTerm, subTerm } from "@/lib/lang";
 import type { WatchOption } from "@/lib/queries/value-pages";
@@ -28,10 +28,10 @@ export function LangBadges({
   prefix?: string;
   className?: string;
 }) {
-  const code = edition.code.toUpperCase();
+  const code = dubLangOf(edition).toUpperCase();
   const long = size === "long";
-  const dub = long ? dubTerm(edition.contentLang) : `${code} dub`;
-  const sub = long ? subTerm(edition.contentLang) : `${code} sub`;
+  const dub = long ? dubTerm(dubLangOf(edition)) : `${code} dub`;
+  const sub = long ? subTerm(dubLangOf(edition)) : `${code} sub`;
   return (
     <span className={`flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs leading-5 font-medium ${className}`}>
       {audio === "confirmed_yes" ? (
@@ -112,7 +112,7 @@ export function WatchButton({
       service={option.serviceSlug}
       title={title}
       country={edition.country}
-      lang={edition.contentLang}
+      lang={dubLangOf(edition)}
       offerType={option.type}
       className={`${buttonClass(variant, size)} ${className}`}
     >
@@ -136,7 +136,7 @@ export function WatchIconLink({ option, title, edition, className = "" }: { opti
       service={option.serviceSlug}
       title={title}
       country={edition.country}
-      lang={edition.contentLang}
+      lang={dubLangOf(edition)}
       offerType={option.type}
       className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full text-text ring-1 ring-hairline-strong transition duration-200 ease-out ring-inset hover:bg-text/6 hover:ring-text/30 active:scale-95 ${className}`}
     >
@@ -156,7 +156,7 @@ export function WatchTextLink({ option, title, edition, label = "Watch", classNa
       service={option.serviceSlug}
       title={title}
       country={edition.country}
-      lang={edition.contentLang}
+      lang={dubLangOf(edition)}
       offerType={option.type}
       className={`inline-flex items-center gap-1 text-[13px] font-medium whitespace-nowrap text-text-2 underline decoration-hairline-strong underline-offset-4 hover:text-text hover:decoration-current ${className}`}
     >

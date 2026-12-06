@@ -1,15 +1,24 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRightIcon, CheckIcon } from "@/components/icons";
+import { ArrowUpRightIcon, CaptionsIcon, CheckIcon, PlayIcon, SparkleIcon, StarIcon, VolumeIcon } from "@/components/icons";
 import { OutboundLink } from "@/components/outbound-link";
+import { Cast } from "@/components/title/cast";
+import { buildFaq, Faq, type FaqItem } from "@/components/title/faq";
+import { History } from "@/components/title/history";
+import { LangMatrix } from "@/components/title/lang-matrix";
 import { OfferRow } from "@/components/title/offer-row";
 import { ReportButton } from "@/components/title/report-button";
-import { DubBadge, FreeBadge, SubBadge } from "@/components/ui/badges";
+import { ShortAnswerFacts } from "@/components/title/short-answer";
+import { StickyCta } from "@/components/title/sticky-cta";
+import { TitleTabs } from "@/components/title/title-tabs";
+import { WhereToWatchTabs } from "@/components/title/where-to-watch";
+import { Pill } from "@/components/ui/badges";
 import { BentoHead } from "@/components/ui/bento-head";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { buttonClass } from "@/components/ui/button";
 import { JsonLd } from "@/components/ui/json-ld";
-import { PersonAvatar } from "@/components/ui/person-avatar";
 import { PosterImage } from "@/components/ui/poster-image";
 import { PosterRow } from "@/components/ui/poster-row";
 import { TrailerPlayer } from "@/components/value/trailer-player";
@@ -17,6 +26,7 @@ import { formatPrice, formatRuntime } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
 import { langName } from "@/lib/lang";
 import { getSimilar, type OfferView } from "@/lib/queries/title";
+import { askPath } from "@/lib/queries/us-ask";
 import { getUsTitlePage, TURKISH_ORIGINAL, type UsTitlePageData } from "@/lib/queries/us";
 import { buildAlternates } from "@/lib/seo/hreflang";
 import { robotsForPage } from "@/lib/seo/robots";
@@ -26,7 +36,6 @@ import { US_DUB_LANG, US_EDITION, usChecked, usPaths } from "@/lib/us/edition";
 
 const SPANISH = langName(US_DUB_LANG);
 const IN_US = "in the United States";
-
 
 async function load(type: "movie" | "tv", slug: string) {
   const data = await getUsTitlePage(type, slug);
@@ -65,29 +74,312 @@ export async function usTitleMetadata(type: "movie" | "tv", slug: string): Promi
   };
 }
 
+/**
+ * US title page on the TR v3 layout (components/title/title-page.tsx): black hero island with the backdrop,
+ * poster, the short answer (cheapest way + the Spanish line) and "Where to watch" tabs, facts strip, sticky
+ * tabs, then bento rows. US differences: no My list / alerts / share / person pages; "In other countries"
+ * links the other editions' pages; answers name "the United States".
+ */
 export async function UsTitlePage({ type, slug }: { type: "movie" | "tv"; slug: string }) {
   const data = await load(type, slug);
-  const { title, local, offers } = data;
+  const { title, local, en, offers } = data;
   const [similar, links] = await Promise.all([
     getSimilar(US_EDITION, { id: title.id, genres: title.genres, type: title.type, isKids: title.isKids }),
     titleEditionLinks(title.id),
   ]);
   const elsewhere = links.filter((l) => l.edition.code !== US_EDITION.code);
+  const r = US_EDITION.routes;
 
   const a = data.shortAnswer;
   const primary = a.kind !== "none" ? a.offer : null;
   const isPrimary = (o: OfferView) => !!primary && o.service.slug === primary.serviceSlug && o.type === primary.type;
-  const es = data.spanishAnswer;
-  // A second CTA when the Spanish-audio way differs from the cheapest way.
-  const spanishCta = es.kind === "yes_audio" && (!primary || es.offer.serviceSlug !== primary.serviceSlug || es.offer.type !== primary.type) ? es.offer : null;
   const spanish = spanishAudioOn(offers);
   const spanishSubs = spanishSubsOn(offers);
+  const hasSub = offers.some((o) => o.subtitle[US_DUB_LANG] === "confirmed_yes");
   const hasFree = offers.some((o) => o.type === "free" || o.type === "ads");
-  const seasons = title.seasons.length;
+  const uhd = offers.some((o) => o.quality === "uhd");
+  const audioLangs = new Set(offers.flatMap((o) => Object.entries(o.audio).filter(([, s]) => s === "confirmed_yes").map(([l]) => l)));
+  const backdrop = imageUrl(title.backdropPath, "w1280");
+  const seasonsCount = title.seasons.length;
+  const lastYear = Math.max(0, ...title.seasons.map((s) => (s.airDate ? s.airDate.getUTCFullYear() : 0)));
+  const yearSpan = title.year ? (type === "tv" && lastYear > title.year ? `${title.year}–${lastYear}` : String(title.year)) : null;
+  const meta = [
+    yearSpan,
+    type === "movie" ? formatRuntime(title.runtimeMin) : seasonsCount ? `${seasonsCount} season${seasonsCount > 1 ? "s" : ""}` : null,
+    title.genres.join(", ") || null,
+  ].filter(Boolean);
   const directors = title.credits.filter((c) => c.job === "Director" || c.job === "Creator");
-  const trailer = title.videos.find((v) => v.lang === "en") ?? title.videos[0];
-  const name = <span className="text-white">{local.name}</span>;
+  const turkish = title.originalLang === TURKISH_ORIGINAL;
+  const listRoute = type === "movie" ? r.movies : r.series;
+  const crumb = turkish
+    ? { name: `Turkish ${type === "tv" ? "series" : "movies"}`, href: type === "tv" ? usPaths.turkish : `${usPaths.turkish}?type=movies` }
+    : spanish.length
+      ? { name: `${SPANISH} audio`, href: usPaths.spanish }
+      : { name: type === "movie" ? "Movies" : "Series", href: listRoute };
 
+  const stream = offers.filter((o) => o.type === "subscription" || o.type === "free" || o.type === "ads");
+  const rent = offers.filter((o) => o.type === "rent");
+  const buy = offers.filter((o) => o.type === "buy");
+  const list = (xs: OfferView[]) =>
+    xs.length ? (
+      <ul className="flex flex-col gap-2">
+        {xs.map((o) => (
+          <OfferRow key={o.id} offer={o} lang={US_DUB_LANG} titleName={local.name} country={US_EDITION.country} primary={isPrimary(o)} />
+        ))}
+      </ul>
+    ) : null;
+
+  const faq = buildFaq(data, US_EDITION);
+  const now = new Date();
+  const hasHistory = data.events.length > 0 || title.releases.some((rel) => rel.stage === "theatrical" && rel.date && rel.date <= now);
+  const hasCast = title.credits.length > 0;
+  const trailers = [...title.videos].sort((x, y) => Number(y.lang === "en") - Number(x.lang === "en")).slice(0, 3);
+
+  const facts: [string, string][] = [
+    ["Original title", title.originalTitle],
+    ...(en && en.name !== local.name && en.name !== title.originalTitle ? ([["International title", en.name]] as [string, string][]) : []),
+    ...(directors.length ? ([[type === "movie" ? "Director" : "Created by", directors.map((c) => c.person.name).join(", ")]] as [string, string][]) : []),
+    ["Type", type === "movie" ? "Movie" : "Series"],
+    ...(title.year ? ([["Year", String(title.year)]] as [string, string][]) : []),
+    ...(type === "movie" && title.runtimeMin ? ([["Runtime", formatRuntime(title.runtimeMin)!]] as [string, string][]) : []),
+    ...(title.ageRating ? ([["Age rating", title.ageRating]] as [string, string][]) : []),
+    ...(type === "tv" && seasonsCount ? ([["Seasons", String(seasonsCount)]] as [string, string][]) : []),
+    ...(title.genres.length ? ([["Genres", title.genres.join(", ")]] as [string, string][]) : []),
+    ["Original language", langName(title.originalLang)],
+  ];
+
+  const outbound = (className: string, size = "size-[18px]") =>
+    primary ? (
+      <OutboundLink href={primary.url} service={primary.serviceSlug} title={local.name} country={US_EDITION.country} offerType={primary.type} className={className}>
+        {primary.type === "rent" ? "Rent" : primary.type === "buy" ? "Buy" : "Watch"} on {primary.serviceName}
+        <ArrowUpRightIcon className={size} />
+      </OutboundLink>
+    ) : null;
+
+  return (
+    <article className="bento-page pb-6 max-md:pb-24 md:pb-10">
+      <div className="mx-auto flex max-w-[1376px] flex-col gap-2.5 px-2.5 md:gap-4 md:px-8">
+        <Breadcrumbs className="px-1.5 pt-3 md:px-0 md:pt-4" items={[{ name: "Home", href: usPaths.home }, crumb, { name: local.name }]} />
+
+        {/* Hero: black cinema island — poster · title + short answer · where to watch */}
+        <section aria-labelledby="title-h1" className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-[#0d0e11] md:rounded-bento">
+          {backdrop ? (
+            <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[360px] overflow-hidden md:h-[540px]">
+              <Image src={backdrop} alt="" fill priority sizes="(max-width: 1376px) 100vw, 1376px" className="object-cover object-[60%_25%] opacity-55" />
+              <div className="absolute inset-0 bg-[linear-gradient(90deg,#0d0e11_18%,rgb(13_14_17/0.7)_55%,rgb(13_14_17/0.2))] max-lg:bg-[linear-gradient(180deg,rgb(13_14_17/0.3),#0d0e11_92%)]" />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,#0d0e11)]" />
+            </div>
+          ) : (
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_20%_0%,rgb(255_90_31/0.14),transparent_70%)]" />
+          )}
+
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 p-3.5 sm:p-5 md:p-7 lg:grid-cols-12 lg:gap-7">
+            <div className="flex min-w-0 gap-4 md:gap-7 lg:col-span-8">
+              <div className="w-[108px] shrink-0 sm:w-[170px] xl:w-[236px]">
+                <PosterImage path={title.posterPath} alt={`${local.name} poster`} priority sizes="(max-width: 640px) 108px, 236px" className="!rounded-[14px] shadow-[0_20px_50px_rgb(0_0_0/0.5)] md:!rounded-[20px]" />
+                {trailers[0] ? (
+                  <div className="mt-3 hidden sm:grid">
+                    <a href="#trailers" className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[12px] bg-white/10 text-[13px] font-extrabold text-white ring-1 ring-white/20 ring-inset hover:bg-white/15 hover:text-white">
+                      <PlayIcon className="size-3.5" />
+                      Trailer
+                    </a>
+                  </div>
+                ) : null}
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-3 md:gap-3.5 md:pt-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {spanish.length ? (
+                    <Pill tone="dub">
+                      <VolumeIcon className="size-3.5" />
+                      {SPANISH} audio
+                    </Pill>
+                  ) : null}
+                  {hasSub ? (
+                    <Pill>
+                      <CaptionsIcon className="size-3.5" />
+                      <span className="text-text">{SPANISH} subtitles</span>
+                    </Pill>
+                  ) : null}
+                  {hasFree ? <Pill tone="free">Free</Pill> : null}
+                  {uhd ? <Pill>4K</Pill> : null}
+                  {audioLangs.size > 1 ? <Pill>+{audioLangs.size - (spanish.length ? 1 : 0)} audio languages</Pill> : null}
+                  {!spanish.length && offers.length ? <Pill tone="leaving">{SPANISH} audio not confirmed</Pill> : null}
+                </div>
+                <div>
+                  <h1 id="title-h1" className="text-[28px] leading-[0.98] font-extrabold tracking-[-0.045em] sm:text-[40px] xl:text-[58px]">
+                    {local.name}
+                  </h1>
+                  <p className="mt-1.5 text-sm text-[#9aa0ab] md:mt-2 md:text-[15px]">
+                    {title.originalTitle !== local.name ? `${title.originalTitle} · ` : ""}
+                    {type === "movie" ? "Movie" : "Series"}
+                  </p>
+                </div>
+                <p className="tnum flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[13px] text-[#c7cad1] md:text-sm">
+                  {title.tmdbScore ? (
+                    <span className="inline-flex items-center gap-1 font-extrabold text-white" title="TMDB score">
+                      <StarIcon className="size-3.5 text-[#fbbf24]" />
+                      {Number(title.tmdbScore).toFixed(1)}
+                      <span className="font-semibold text-[#9aa0ab]">TMDB</span>
+                    </span>
+                  ) : null}
+                  {meta.map((m, i) => (
+                    <span key={i}>{m}</span>
+                  ))}
+                  {title.ageRating ? (
+                    <span title="Age rating" className="inline-flex h-[22px] items-center rounded-[6px] px-1.5 text-[12px] font-bold text-white ring-1 ring-white/40 ring-inset">
+                      {title.ageRating}
+                    </span>
+                  ) : null}
+                </p>
+                <div className="mt-1 hidden rounded-[18px] bg-white/[0.07] p-4 ring-1 ring-white/10 ring-inset sm:block md:p-5">
+                  <UsAnswer data={data} spanish={spanish} spanishSubs={spanishSubs} />
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-[18px] bg-white/[0.07] p-4 ring-1 ring-white/10 ring-inset sm:hidden">
+              <UsAnswer data={data} spanish={spanish} spanishSubs={spanishSubs} idPrefix="answer" />
+            </div>
+
+            <div className="min-w-0 lg:col-span-4 lg:pt-2">
+              <WhereToWatchTabs
+                heading="Where to watch"
+                where="in the US"
+                tabs={[
+                  { key: "stream", label: "Stream", count: stream.length, content: list(stream) ?? <NoOption /> },
+                  { key: "rent", label: "Rent", count: rent.length, content: list(rent) },
+                  { key: "buy", label: "Buy", count: buy.length, content: list(buy) },
+                ]}
+                footer={
+                  <p className="text-xs leading-relaxed text-[#9aa0ab]">
+                    {data.checkedAt ? <>{usChecked(data.checkedAt)} · prices are set by the service. </> : <>No legal option {IN_US} at the last check. </>}
+                    Languages are listed only when the service confirms them. Links open the official service — we never host video.
+                  </p>
+                }
+              />
+            </div>
+          </div>
+
+          <div className="px-3.5 pb-3.5 sm:px-5 sm:pb-5 md:px-7 md:pb-7">
+            <ShortAnswerFacts data={data} edition={US_EDITION} audioWord="audio" />
+          </div>
+        </section>
+
+        <TitleTabs
+          action={outbound("inline-flex h-10 items-center gap-1.5 rounded-[12px] bg-orange px-4 text-[13px] font-extrabold text-[#111317] hover:bg-[#ff7a47] hover:text-[#111317]", "size-4")}
+          tabs={[
+            ...(offers.length ? [{ id: "langs", label: "Audio & subtitles" }] : []),
+            ...(hasHistory ? [{ id: "history", label: "History" }] : []),
+            { id: "story", label: type === "movie" ? "About the film" : "About the series" },
+            ...(trailers.length ? [{ id: "trailers", label: "Trailers" }] : []),
+            ...(hasCast ? [{ id: "cast", label: "Cast & crew" }] : []),
+            { id: "faq", label: "Questions" },
+          ]}
+        />
+
+        <div className="grid grid-cols-1 gap-2.5 md:gap-4 lg:grid-cols-12">
+          {offers.length ? (
+            <section aria-labelledby="langs" className="bento min-w-0 px-4 py-5 md:p-7 lg:col-span-7">
+              <BentoHead id="langs" title="Audio &" bold="subtitles" sub="As each service lists them for the United States — we never guess." className="mb-4 md:mb-5" />
+              <LangMatrix offers={offers} editionLang={US_DUB_LANG} originalLang={title.originalLang} />
+            </section>
+          ) : null}
+          <section aria-labelledby="ask-about" className={`bento flex min-w-0 flex-col gap-4 px-4 py-5 md:p-7 ${offers.length ? "lg:col-span-5" : "lg:col-span-12"}`}>
+            <BentoHead id="ask-about" title="Ask" bold="sofo" sub="A question about this title, a service or a language — answered from the offers above." />
+            <div className="flex flex-wrap gap-2">
+              {[`Is ${local.name} on Netflix in Spanish?`, `Is ${local.name} free?`].map((q) => (
+                <Link key={q} href={askPath(q)} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-surface px-4 py-1.5 text-[13px] font-semibold hover:bg-surface-2 hover:text-text">
+                  <SparkleIcon className="size-3.5 text-orange-press" />
+                  {q}
+                </Link>
+              ))}
+            </div>
+            <div className="mt-auto rounded-[18px] bg-[#f6f7f9] p-4 text-sm text-text-2">
+              <p className="font-bold text-text">In other countries</p>
+              {elsewhere.length ? (
+                <ul className="mt-2.5 flex flex-wrap gap-2">
+                  {elsewhere.map((l) => (
+                    <li key={l.edition.code}>
+                      <Link href={l.path} hrefLang={l.edition.hreflang} className={buttonClass("secondary", "md")}>
+                        Where to watch in {l.edition.countryName}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1">sofo checks the US catalogue here. Availability depends on the country you watch from.</p>
+              )}
+            </div>
+          </section>
+        </div>
+
+        {hasHistory ? <History data={data} editionLang={US_DUB_LANG} countryName={US_EDITION.countryName} /> : null}
+
+        <div className="grid grid-cols-1 gap-2.5 md:gap-4 lg:grid-cols-12">
+          <section aria-labelledby="story" className={`bento min-w-0 px-4 py-5 md:p-7 ${hasCast ? "lg:col-span-7" : "lg:col-span-12"}`}>
+            <BentoHead id="story" title="About" bold={type === "movie" ? "the film" : "the series"} />
+            {local.overview ? <p className="mt-3.5 max-w-3xl text-[15px] leading-relaxed text-[#2b2f37] md:text-base">{local.overview}</p> : null}
+            <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+              {facts.map(([k, v]) => (
+                <div key={k} className="min-w-0">
+                  <dt className="text-xs font-bold text-text-3">{k}</dt>
+                  <dd className="mt-0.5 text-[15px] font-bold break-words">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+          {hasCast ? (
+            <section aria-labelledby="cast" className="bento min-w-0 px-4 py-5 md:p-7 lg:col-span-5">
+              <BentoHead id="cast" title="Cast &" bold="crew" className="mb-4" />
+              <Cast data={data} edition={US_EDITION} linked={false} />
+            </section>
+          ) : null}
+        </div>
+
+        {trailers.length ? (
+          <section id="trailers" aria-labelledby="trailers-h" className="theme-dark scroll-mt-44 rounded-[24px] bg-[#0d0e11] px-4 py-5 md:rounded-bento md:p-7">
+            <BentoHead id="trailers-h" title="Official" bold="trailers" dark sub="YouTube embed — loads only when you press play." className="mb-4 md:mb-5" />
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {trailers.map((v) => (
+                <figure key={v.id}>
+                  <TrailerPlayer videoKey={v.key} title={`${local.name} — ${v.name}`} lang={v.lang} highlightLang={US_DUB_LANG} />
+                  <figcaption className="mt-2.5 text-sm font-bold">
+                    {v.name} <span className="font-medium text-[#9aa0ab]">· {v.lang ? langName(v.lang) : "Original"}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <section aria-labelledby="faq" className="bento px-4 py-5 md:p-7">
+          <BentoHead id="faq" title="Questions" bold="people ask" className="mb-2" />
+          <Faq items={faq} />
+        </section>
+
+        {similar.length ? (
+          <PosterRow bento title="More like" bold="this" sub={spanish.length ? `Also with ${SPANISH} audio` : undefined} cards={similar} edition={US_EDITION} href={spanish.length ? usPaths.spanish : listRoute} />
+        ) : null}
+      </div>
+
+      {/* Phones: the answer's action stays one thumb away. */}
+      {primary ? <StickyCta targetId="answer-cta">{outbound(`${buttonClass("accent")} w-full`)}</StickyCta> : null}
+
+      <UsTitleJsonLd data={data} type={type} faq={faq} />
+    </article>
+  );
+}
+
+/**
+ * The short answer for the US page: the cheapest legal way (any language), then the Spanish line and,
+ * when the Spanish-audio way is another service, a second CTA. Same look as ShortAnswerBlock (TR).
+ */
+function UsAnswer({ data, spanish, spanishSubs, idPrefix }: { data: UsTitlePageData; spanish: string[]; spanishSubs: string[]; idPrefix?: string }) {
+  const { shortAnswer: a, spanishAnswer: es, local, title, offers } = data;
+  const primary = a.kind !== "none" ? a.offer : null;
+  const spanishCta = es.kind === "yes_audio" && (!primary || es.offer.serviceSlug !== primary.serviceSlug || es.offer.type !== primary.type) ? es.offer : null;
+  const name = <span className="text-text">{local.name}</span>;
+  const yes = a.kind !== "none" && a.kind !== "rent_only";
   const sentence = (() => {
     switch (a.kind) {
       case "yes_audio":
@@ -107,272 +399,101 @@ export async function UsTitlePage({ type, slug }: { type: "movie" | "tv"; slug: 
     : spanishSubs.length
       ? `${SPANISH} subtitles only (${spanishSubs.join(", ")}); ${SPANISH} audio is not confirmed by the services.`
       : `${SPANISH} audio is not confirmed by the services.`;
-
-  const facts = [
-    { k: "Type", v: type === "movie" ? "Movie" : "Series" },
-    title.year ? { k: "Year", v: String(title.year) } : null,
-    type === "movie" && title.runtimeMin ? { k: "Runtime", v: formatRuntime(title.runtimeMin)! } : null,
-    type === "tv" && seasons ? { k: "Seasons", v: String(seasons) } : null,
-    title.ageRating ? { k: "Age rating", v: title.ageRating } : null,
-    title.genres.length ? { k: "Genres", v: title.genres.slice(0, 3).join(", ") } : null,
-    { k: "Original language", v: langName(title.originalLang) },
-    directors.length ? { k: type === "movie" ? "Director" : "Created by", v: directors.map((c) => c.person.name).join(", ") } : null,
-  ].filter((f): f is { k: string; v: string } => f !== null);
-
   const cta = (o: { url: string; serviceSlug: string; serviceName: string; type: string }, label: string, variant: "accent" | "glass", lang?: string) => (
     <OutboundLink href={o.url} service={o.serviceSlug} title={local.name} country={US_EDITION.country} lang={lang} offerType={o.type} className={`${buttonClass(variant, "lg")} max-sm:w-full`}>
       {label}
       <ArrowUpRightIcon className="size-[18px]" />
     </OutboundLink>
   );
+  const headingId = idPrefix ? `${idPrefix}-heading` : "short-answer";
 
   return (
-    <div className="wrap grid grid-cols-1 gap-3 py-3 md:gap-4 md:py-5">
-      <UsTitleJsonLd data={data} type={type} />
-
-      <nav aria-label="Breadcrumb" className="px-1 text-[13px] text-text-3">
-        <Link href={usPaths.home} className="hover:text-text">
-          United States
-        </Link>
-        <span aria-hidden="true"> / </span>
-        {title.originalLang === TURKISH_ORIGINAL ? (
+    <section aria-labelledby={headingId}>
+      <p id={headingId} className="overline flex items-center gap-2 text-text-3">
+        <span aria-hidden="true" className={`inline-flex size-[18px] items-center justify-center rounded-full ring-1 ring-inset ${yes ? "text-available ring-available/60" : "text-text-2 ring-text/25"}`}>
+          {yes ? <CheckIcon className="size-3 stroke-[3]" /> : <span className="h-0.5 w-2 rounded-full bg-current" />}
+        </span>
+        The short answer
+      </p>
+      <p className="mt-2.5 max-w-[34ch] text-[21px] leading-[1.3] font-extrabold tracking-[-0.02em] sm:max-w-none md:text-[26px]">{sentence}</p>
+      <p className="mt-2 flex items-start gap-2 text-[15px] leading-relaxed text-text-2">
+        <VolumeIcon className={`mt-1 size-4 shrink-0 ${spanish.length ? "text-dub" : "text-text-3"}`} />
+        <span>
+          <b className="text-text">In {SPANISH}:</b> {spanishLine}
+        </span>
+      </p>
+      <div className="mt-5 flex flex-wrap items-center gap-2.5" id={idPrefix ? `${idPrefix}-cta` : undefined}>
+        {primary ? cta(primary, `${primary.type === "rent" ? "Rent" : primary.type === "buy" ? "Buy" : "Watch"} on ${primary.serviceName}`, "accent") : null}
+        {spanishCta ? cta(spanishCta, `${SPANISH} audio on ${spanishCta.serviceName}`, "glass", US_DUB_LANG) : null}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-3">
+        {data.checkedAt ? (
           <>
-            <Link href={type === "tv" ? usPaths.turkish : `${usPaths.turkish}?type=movies`} className="hover:text-text">
-              Turkish {type === "tv" ? "series" : "movies"}
-            </Link>
-            <span aria-hidden="true"> / </span>
-          </>
-        ) : spanish.length ? (
-          <>
-            <Link href={usPaths.spanish} className="hover:text-text">
-              {SPANISH} audio
-            </Link>
-            <span aria-hidden="true"> / </span>
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-available" />
+            <time dateTime={data.checkedAt.toISOString()} className="tnum text-text-2">
+              {usChecked(data.checkedAt)} · US catalogue
+            </time>
+            <span aria-hidden="true">·</span>
           </>
         ) : null}
-        <span className="text-text-2">{local.name}</span>
-      </nav>
-
-      <section className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-[#0d0e11] p-5 text-white md:rounded-bento md:p-8">
-        <div className="grid gap-6 md:grid-cols-[200px_1fr] md:gap-8 lg:grid-cols-[240px_1fr]">
-          <PosterImage path={title.posterPath} alt={local.name} priority sizes="(max-width: 768px) 40vw, 240px" className="w-[40%] max-w-[200px] md:w-full md:max-w-none" />
-          <div className="min-w-0">
-            <div className="flex flex-wrap gap-2">
-              {spanish.length ? <DubBadge>{SPANISH} audio</DubBadge> : spanishSubs.length ? <SubBadge>{SPANISH} subtitles</SubBadge> : null}
-              {hasFree ? <FreeBadge>free</FreeBadge> : null}
-            </div>
-            <h1 className="text-split mt-3 text-[32px] md:text-[52px]">
-              {local.name} {title.year ? <b>({title.year})</b> : null}
-            </h1>
-            <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[14px]">
-              {facts.map((f) => (
-                <div key={f.k}>
-                  <dt className="text-[12px] text-[#9aa0ab]">{f.k}</dt>
-                  <dd className="font-semibold">{f.v}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <section aria-labelledby="short-answer" className="mt-6 max-w-[62ch] rounded-2xl bg-white/6 p-4 ring-1 ring-white/10 ring-inset md:p-5">
-              <p id="short-answer" className="overline flex items-center gap-2 text-[#9aa0ab]">
-                <span aria-hidden="true" className={`inline-flex size-[18px] items-center justify-center rounded-full ring-1 ring-inset ${primary ? "text-available ring-available/60" : "ring-white/25"}`}>
-                  {primary ? <CheckIcon className="size-3 stroke-[3]" /> : <span className="h-0.5 w-2 rounded-full bg-current" />}
-                </span>
-                The short answer
-              </p>
-              <p className="mt-2.5 text-[20px] leading-[1.3] font-extrabold tracking-[-0.02em] md:text-[24px]">{sentence}</p>
-              <p className="mt-2 text-[15px] leading-relaxed text-[#c9ccd3]">
-                <b className="text-white">In {SPANISH}:</b> {spanishLine}
-              </p>
-              <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                {primary ? cta(primary, `${primary.type === "rent" ? "Rent" : primary.type === "buy" ? "Buy" : "Watch"} on ${primary.serviceName}`, "accent") : null}
-                {spanishCta ? cta(spanishCta, `${SPANISH} audio on ${spanishCta.serviceName}`, "glass", US_DUB_LANG) : null}
-              </div>
-              <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#9aa0ab]">
-                {data.checkedAt ? (
-                  <>
-                    <span aria-hidden="true" className="size-1.5 rounded-full bg-available" />
-                    <time dateTime={data.checkedAt.toISOString()}>{usChecked(data.checkedAt)}</time>
-                    <span aria-hidden="true">·</span>
-                  </>
-                ) : null}
-                <ReportButton titleId={title.id} titleName={local.name} offers={offers.map((o) => ({ id: o.id, label: `${o.service.name} · ${o.type}` }))} />
-              </div>
-            </section>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="where" className="theme-dark rounded-[24px] bg-[#0d0e11] p-4 text-white md:rounded-bento md:p-7">
-        <h2 id="where" className="text-split text-[24px] md:text-[30px]">
-          Where to watch <b>in the US</b>
-        </h2>
-        {offers.length ? (
-          <ul className="mt-4 flex flex-col gap-2">
-            {offers.map((o) => (
-              <OfferRow key={o.id} offer={o} lang={US_DUB_LANG} titleName={local.name} country={US_EDITION.country} primary={isPrimary(o)} />
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-3 text-[15px] text-[#c9ccd3]">No legal streaming, rental or purchase option at the last check.</p>
-        )}
-        {data.notOn.length && offers.length ? (
-          <p className="mt-4 text-[13px] text-[#9aa0ab]">
-            Not on: {data.notOn.slice(0, 8).map((s) => s.name).join(", ")}
-            {data.notOn.length > 8 ? " and other services we check" : ""}.
-          </p>
-        ) : null}
-        <p className="mt-2 text-[13px] text-[#9aa0ab]">Languages are listed only when the service confirms them; anything not listed is unconfirmed, not missing.</p>
-      </section>
-
-      {offers.length ? <LanguageTable offers={offers} /> : null}
-
-      {local.overview || trailer || directors.length ? (
-        <section aria-labelledby="about" className="bento grid gap-6 p-5 md:grid-cols-[1fr_1fr] md:p-7">
-          <div className="min-w-0">
-            <BentoHead id="about" title="About" bold={local.name} className="mb-3" />
-            {local.overview ? <p className="max-w-[68ch] text-[15px] leading-relaxed text-text-2">{local.overview}</p> : null}
-            <Credits data={data} />
-          </div>
-          {trailer ? <TrailerPlayer videoKey={trailer.key} title={`${local.name} — ${trailer.name}`} lang={trailer.lang} highlightLang={US_DUB_LANG} /> : null}
-        </section>
-      ) : null}
-
-      {elsewhere.length ? (
-        <section aria-labelledby="elsewhere" className="bento p-5 md:p-7">
-          <h2 id="elsewhere" className="text-[17px] font-extrabold">
-            In other countries
-          </h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {elsewhere.map((l) => (
-              <li key={l.edition.code}>
-                <Link href={l.path} hrefLang={l.edition.hreflang} className={buttonClass("secondary", "md")}>
-                  Where to watch in {l.edition.countryName}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {similar.length ? <PosterRow bento title="More like" bold="this" cards={similar} edition={US_EDITION} href={usPaths.spanish} /> : null}
-    </div>
-  );
-}
-
-/** Per service: every confirmed audio and subtitle language (unique per page: the US wedge in detail). */
-function LanguageTable({ offers }: { offers: OfferView[] }) {
-  const byService = new Map<string, { name: string; audio: Set<string>; subtitle: Set<string> }>();
-  for (const o of offers) {
-    const row = byService.get(o.service.slug) ?? { name: o.service.name, audio: new Set<string>(), subtitle: new Set<string>() };
-    for (const [l, s] of Object.entries(o.audio)) if (s === "confirmed_yes") row.audio.add(l);
-    for (const [l, s] of Object.entries(o.subtitle)) if (s === "confirmed_yes") row.subtitle.add(l);
-    byService.set(o.service.slug, row);
-  }
-  const names = (s: Set<string>) =>
-    s.size
-      ? [...s]
-          .sort((x, y) => Number(y === US_DUB_LANG) - Number(x === US_DUB_LANG) || langName(x).localeCompare(langName(y)))
-          .map((l) => langName(l))
-          .join(", ")
-      : "Not confirmed";
-  return (
-    <section aria-labelledby="languages" className="bento p-5 md:p-7">
-      <BentoHead id="languages" title="Audio &" bold="subtitles" sub="As each service lists them for the United States" className="mb-4" />
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[520px] text-left text-[14px]">
-          <thead className="text-[12px] text-text-3">
-            <tr>
-              <th scope="col" className="py-2 pr-4 font-semibold">
-                Service
-              </th>
-              <th scope="col" className="py-2 pr-4 font-semibold">
-                Audio
-              </th>
-              <th scope="col" className="py-2 font-semibold">
-                Subtitles
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-hairline">
-            {[...byService.values()].map((r) => (
-              <tr key={r.name}>
-                <th scope="row" className="py-2.5 pr-4 font-bold">
-                  {r.name}
-                </th>
-                <td className="py-2.5 pr-4 text-text-2">{names(r.audio)}</td>
-                <td className="py-2.5 text-text-2">{names(r.subtitle)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ReportButton titleId={title.id} titleName={local.name} offers={offers.map((o) => ({ id: o.id, label: `${o.service.name} · ${o.type}` }))} />
       </div>
     </section>
   );
 }
 
-/** Cast & crew without links (no US person pages yet). */
-function Credits({ data }: { data: UsTitlePageData }) {
-  const people = new Map<number, { name: string; photoPath: string | null; role: string }>();
-  for (const c of data.title.credits) {
-    if (people.has(c.personId)) continue;
-    people.set(c.personId, { name: c.person.name, photoPath: c.person.photoPath, role: c.character ?? c.job.toLowerCase() });
-  }
-  if (!people.size) return null;
-  return (
-    <ul className="mt-5 grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
-      {[...people.values()].slice(0, 8).map((p) => (
-        <li key={p.name} className="flex min-w-0 items-center gap-3">
-          <PersonAvatar name={p.name} photoPath={p.photoPath} size={40} />
-          <span className="min-w-0">
-            <span className="block truncate text-sm font-bold">{p.name}</span>
-            <span className="block truncate text-xs text-text-3 capitalize">{p.role}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
+function NoOption() {
+  return <p className="rounded-card bg-text/5 p-4 text-sm text-text-2">Not on any subscription or free service in the US right now.</p>;
 }
 
-function UsTitleJsonLd({ data, type }: { data: UsTitlePageData; type: "movie" | "tv" }) {
+function UsTitleJsonLd({ data, type, faq }: { data: UsTitlePageData; type: "movie" | "tv"; faq: FaqItem[] }) {
   const { title, local, offers } = data;
   const url = new URL(usPaths.title(type, local.slug), siteUrl()).toString();
   const poster = imageUrl(title.posterPath, "w500");
   const languages = [...new Set(offers.flatMap((o) => Object.entries(o.audio).filter(([, s]) => s === "confirmed_yes").map(([l]) => l)))];
   return (
-    <JsonLd
-      data={{
-        "@context": "https://schema.org",
-        "@type": type === "movie" ? "Movie" : "TVSeries",
-        name: local.name,
-        ...(title.originalTitle !== local.name ? { alternateName: [title.originalTitle] } : {}),
-        url,
-        ...(poster ? { image: new URL(poster, siteUrl()).toString() } : {}),
-        ...(local.overview ? { description: local.overview } : {}),
-        ...(title.year ? { datePublished: String(title.year) } : {}),
-        genre: title.genres,
-        inLanguage: title.originalLang,
-        ...(languages.length ? { availableLanguage: languages } : {}),
-        ...(type === "tv" ? { numberOfSeasons: title.seasons.length } : {}),
-        ...(title.runtimeMin && type === "movie" ? { duration: `PT${title.runtimeMin}M` } : {}),
-        director: title.credits.filter((c) => c.job === "Director").map((c) => ({ "@type": "Person", name: c.person.name })),
-        dateModified: (data.checkedAt ?? title.updatedAt).toISOString(),
-        ...(offers.length
-          ? {
-              potentialAction: offers.map((o) => ({
-                "@type": "WatchAction",
-                target: { "@type": "EntryPoint", urlTemplate: o.url, actionPlatform: ["https://schema.org/DesktopWebPlatform", "https://schema.org/MobileWebPlatform"] },
-                provider: { "@type": "Organization", name: o.service.name },
-                expectsAcceptanceOf: {
-                  "@type": "Offer",
-                  category: o.type === "subscription" ? "subscription" : o.type === "rent" ? "rental" : o.type === "buy" ? "purchase" : "free",
-                  eligibleRegion: { "@type": "Country", name: US_EDITION.country },
-                  ...(o.price != null ? { price: o.price, priceCurrency: o.currency ?? "USD" } : {}),
-                },
-              })),
-            }
-          : {}),
-      }}
-    />
+    <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": type === "movie" ? "Movie" : "TVSeries",
+          name: local.name,
+          ...(title.originalTitle !== local.name ? { alternateName: [title.originalTitle] } : {}),
+          url,
+          ...(poster ? { image: new URL(poster, siteUrl()).toString() } : {}),
+          ...(local.overview ? { description: local.overview } : {}),
+          ...(title.year ? { datePublished: String(title.year) } : {}),
+          genre: title.genres,
+          inLanguage: title.originalLang,
+          ...(languages.length ? { availableLanguage: languages } : {}),
+          ...(type === "tv" ? { numberOfSeasons: title.seasons.length } : {}),
+          ...(title.runtimeMin && type === "movie" ? { duration: `PT${title.runtimeMin}M` } : {}),
+          director: title.credits.filter((c) => c.job === "Director").map((c) => ({ "@type": "Person", name: c.person.name })),
+          dateModified: (data.checkedAt ?? title.updatedAt).toISOString(),
+          ...(offers.length
+            ? {
+                potentialAction: offers.map((o) => ({
+                  "@type": "WatchAction",
+                  target: { "@type": "EntryPoint", urlTemplate: o.url, actionPlatform: ["https://schema.org/DesktopWebPlatform", "https://schema.org/MobileWebPlatform"] },
+                  provider: { "@type": "Organization", name: o.service.name },
+                  expectsAcceptanceOf: {
+                    "@type": "Offer",
+                    category: o.type === "subscription" ? "subscription" : o.type === "rent" ? "rental" : o.type === "buy" ? "purchase" : "free",
+                    eligibleRegion: { "@type": "Country", name: US_EDITION.country },
+                    ...(o.price != null ? { price: o.price, priceCurrency: o.currency ?? "USD" } : {}),
+                  },
+                })),
+              }
+            : {}),
+        }}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+        }}
+      />
+    </>
   );
 }

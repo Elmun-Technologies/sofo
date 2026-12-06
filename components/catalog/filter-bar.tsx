@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ServiceLogo } from "@/components/ui/service-logo";
-import type { Edition } from "@/lib/editions";
+import { dubLangOf, type Edition } from "@/lib/editions";
 import { dubTerm, subTerm } from "@/lib/lang";
 import type { CatalogFilters, CatalogResult } from "@/lib/queries/catalog-pages";
 import { cap, catalogHref, DECADES, decadeLabel, OFFER_LABELS } from "./catalog-url";
@@ -20,8 +20,8 @@ export function FilterBar({ edition: e, base, filters: f, result: r }: Props) {
   const to = (patch: Partial<CatalogFilters>) => catalogHref(base, { ...f, ...patch, page: 1 });
   const service = r.services.find((s) => s.slug === f.service);
   const audio = [
-    { key: "dub" as const, label: cap(dubTerm(e.contentLang)), count: r.audioCounts.dub, dot: "bg-dub" },
-    { key: "sub" as const, label: cap(subTerm(e.contentLang)), count: r.audioCounts.sub, dot: "bg-text-2" },
+    { key: "dub" as const, label: cap(dubTerm(dubLangOf(e))), count: r.audioCounts.dub, dot: "bg-dub" },
+    { key: "sub" as const, label: cap(subTerm(dubLangOf(e))), count: r.audioCounts.sub, dot: "bg-text-2" },
   ];
 
   return (

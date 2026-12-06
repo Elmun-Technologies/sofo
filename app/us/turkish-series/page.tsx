@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Faq } from "@/components/title/faq";
-import { ChipLink } from "@/components/ui/chip";
-import { JsonLd } from "@/components/ui/json-ld";
-import { PosterGrid } from "@/components/ui/poster-grid";
+import { UsHub } from "@/components/us/us-hub";
+import { usPaths } from "@/lib/us/edition";
 import { getTurkishHub, hasIndexableUsTitle, TURKISH_LANGUAGES, turkishSeriesWhere, type TurkishHubFilter, type TurkishLanguage } from "@/lib/queries/us";
 import { robotsForPage } from "@/lib/seo/robots";
-import { US_EDITION, usChecked, usPaths } from "@/lib/us/edition";
 
 // Reads the database at request time (no DB at build — ADR 0002).
 export const dynamic = "force-dynamic";
@@ -75,80 +71,39 @@ export default async function TurkishSeriesHub({ searchParams }: Props) {
   const language = f.language ? TURKISH_LANGUAGES[f.language].label : null;
 
   return (
-    <div className="wrap grid grid-cols-1 gap-3 py-3 md:gap-4 md:py-5">
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: FAQ.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })),
-        }}
-      />
-      <nav aria-label="Breadcrumb" className="px-1 text-[13px] text-text-3">
-        <Link href={usPaths.home} className="hover:text-text">
-          United States
-        </Link>
-        <span aria-hidden="true"> / </span>
-        <span className="text-text-2">Turkish series</span>
-      </nav>
-
-      <section className="theme-dark rounded-[24px] bg-[#0d0e11] p-5 text-white md:rounded-bento md:p-8">
-        <h1 className="text-split text-[34px] md:text-[56px]">
-          Turkish series — <b>in Spanish and English</b>
-        </h1>
-        <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-[#c9ccd3]">
-          Turkish dramas on US streaming services, with the audio and subtitle languages each service confirms — Spanish audio, English subtitles and more. Open a
-          title to see every service, its languages and when we last checked.
-        </p>
-        {hub.lastChecked ? <p className="mt-3 text-xs text-[#9aa0ab]">{usChecked(hub.lastChecked)}</p> : null}
-      </section>
-
-      <section aria-label="Filters" className="bento flex flex-col gap-3 p-4 md:p-5">
-        <div className="flex flex-wrap gap-2">
-          <ChipLink href={hubHref({ language: f.language })} active={f.type === "tv"}>
-            Series
-          </ChipLink>
-          <ChipLink href={hubHref({ type: "movie", language: f.language })} active={f.type === "movie"}>
-            Movies
-          </ChipLink>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <ChipLink href={hubHref({ type: f.type })} active={!f.language}>
-            Any language
-          </ChipLink>
-          {LANGUAGES.map(([key, l]) => (
-            <ChipLink key={key} href={hubHref({ type: f.type, language: key })} active={f.language === key}>
-              {l.label}
-            </ChipLink>
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="titles" className="bento p-4 md:p-7">
-        <h2 id="titles" className="sr-only">
-          Turkish {what === "movie" ? "movies" : "series"}
-          {language ? ` with ${language}` : ""}
-        </h2>
-        {hub.cards.length ? (
-          <PosterGrid cards={hub.cards} edition={US_EDITION} />
-        ) : (
-          <p className="text-[15px] text-text-2">
-            No Turkish {what} {language ? `with confirmed ${language} ` : ""}on US services yet. We add titles as the services confirm them.
-          </p>
-        )}
-        {f.page > 1 || hub.hasMore ? (
-          <nav aria-label="Pages" className="mt-6 flex items-center justify-between gap-3 text-[14px] font-semibold">
-            {f.page > 1 ? <Link href={hubHref({ ...f, page: f.page - 1 })}>← Previous</Link> : <span />}
-            {hub.hasMore ? <Link href={hubHref({ ...f, page: f.page + 1 })}>Next →</Link> : null}
-          </nav>
-        ) : null}
-      </section>
-
-      <section aria-labelledby="faq" className="bento p-5 md:p-7">
-        <h2 id="faq" className="mb-4 text-[20px] font-extrabold">
-          Questions
-        </h2>
-        <Faq items={FAQ} />
-      </section>
-    </div>
+    <UsHub
+      current="turkish"
+      crumb="Turkish series"
+      title={
+        <>
+          Turkish series <b>in Spanish and English</b>
+        </>
+      }
+      intro="Turkish dramas on US streaming services, with the audio and subtitle languages each service confirms — Spanish audio, English subtitles and more. Open a title to see every service, its languages and when we last checked."
+      lastChecked={hub.lastChecked}
+      heroCards={hub.cards}
+      groups={[
+        {
+          label: "Type",
+          chips: [
+            { href: hubHref({ language: f.language }), label: "Series", active: f.type === "tv" },
+            { href: hubHref({ type: "movie", language: f.language }), label: "Movies", active: f.type === "movie" },
+          ],
+        },
+        {
+          label: "Language",
+          chips: [
+            { href: hubHref({ type: f.type }), label: "Any language", active: !f.language },
+            ...LANGUAGES.map(([key, l]) => ({ href: hubHref({ type: f.type, language: key }), label: l.label, active: f.language === key })),
+          ],
+        },
+      ]}
+      gridLabel={`Turkish ${what === "movie" ? "movies" : "series"}${language ? ` with ${language}` : ""}`}
+      cards={hub.cards}
+      empty={<>No Turkish {what} {language ? `with confirmed ${language} ` : ""}on US services yet. We add titles as the services confirm them.</>}
+      prevHref={f.page > 1 ? hubHref({ ...f, page: f.page - 1 }) : undefined}
+      nextHref={hub.hasMore ? hubHref({ ...f, page: f.page + 1 }) : undefined}
+      faq={FAQ}
+    />
   );
 }

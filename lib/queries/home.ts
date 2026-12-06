@@ -1,7 +1,7 @@
 import type { EventType } from "@prisma/client";
 import { availableWhere, cardInclude, getCards, getCardsByIds, getPublishedLists, langWhere, toCard, type TitleCard } from "../catalog";
 import { db } from "../db";
-import type { Edition } from "../editions";
+import { dubLangOf, type Edition } from "../editions";
 import { computeShortAnswer, type AnswerOffer } from "../short-answer";
 import { getReleaseTracker } from "./value-pages";
 
@@ -113,7 +113,7 @@ export async function getHomeData(e: Edition) {
   const uniq = (ids: number[]) => [...new Set(ids)];
   const [justDubbed, newThisWeek, releases] = await Promise.all([
     // Edition-language dubs only (JSON `after.lang`; filtered here — SQLite has no JSON path filter in Prisma).
-    getCardsByIds(e, uniq(dubEvents.filter((d) => (d.after as { lang?: string } | null)?.lang === e.contentLang).map((d) => d.titleId)).slice(0, 16)),
+    getCardsByIds(e, uniq(dubEvents.filter((d) => (d.after as { lang?: string } | null)?.lang === dubLangOf(e)).map((d) => d.titleId)).slice(0, 16)),
     getCardsByIds(e, uniq(newEvents.map((d) => d.titleId)).slice(0, 16)),
     getReleaseTracker(e, { now }),
   ]);
@@ -124,7 +124,7 @@ export async function getHomeData(e: Edition) {
   for (const ev of liveRows) {
     const loc = ev.title.localizations[0];
     if (!loc) continue;
-    if ((ev.type === "audio_added" || ev.type === "subtitle_added") && (ev.after as { lang?: string } | null)?.lang !== e.contentLang) continue;
+    if ((ev.type === "audio_added" || ev.type === "subtitle_added") && (ev.after as { lang?: string } | null)?.lang !== dubLangOf(e)) continue;
     const key = `${ev.titleId}:${ev.type}`;
     if (liveSeen.has(key)) continue;
     liveSeen.add(key);

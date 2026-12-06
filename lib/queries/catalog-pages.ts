@@ -5,7 +5,8 @@ import type { Prisma } from "@prisma/client";
 import { cache } from "react";
 import { availableWhere, cardInclude, getCards, getServices, langWhere, toCard, type TitleCard } from "../catalog";
 import { db, listHas } from "../db";
-import { getEdition, type Edition } from "../editions";
+import { dubLangOf, getEdition, type Edition } from "../editions";
+import { resolveEdition } from "../us/resolve";
 import { slugify } from "../slug";
 import { DECADES } from "../../components/catalog/catalog-url";
 
@@ -75,7 +76,7 @@ function offerWhere(e: Edition, f: Pick<CatalogFilters, "service" | "audio" | "o
     ...(f.service ? { service: { slug: f.service } } : {}),
     ...(f.offer ? { type: f.offer === "free" ? { in: ["free", "ads"] } : f.offer } : {}),
     ...(f.audio
-      ? { languages: { some: { lang: e.contentLang, kind: f.audio === "dub" ? "audio" : "subtitle", status: "confirmed_yes" } } }
+      ? { languages: { some: { lang: dubLangOf(e), kind: f.audio === "dub" ? "audio" : "subtitle", status: "confirmed_yes" } } }
       : {}),
   };
 }
@@ -132,7 +133,7 @@ export function getCatalog(e: Edition, kind: CatalogKind, f: CatalogFilters): Pr
   return cachedCatalog(e.code, kind, JSON.stringify(f));
 }
 
-const cachedCatalog = cache((code: string, kind: CatalogKind, json: string) => loadCatalog(getEdition(code)!, kind, JSON.parse(json) as CatalogFilters));
+const cachedCatalog = cache((code: string, kind: CatalogKind, json: string) => loadCatalog(resolveEdition(code)!, kind, JSON.parse(json) as CatalogFilters));
 
 async function loadCatalog(e: Edition, kind: CatalogKind, f: CatalogFilters): Promise<CatalogResult> {
   const [genres, services] = await Promise.all([kindGenres(e, kind), getServices(e)]);
@@ -156,7 +157,10 @@ async function loadCatalog(e: Edition, kind: CatalogKind, f: CatalogFilters): Pr
     total,
     pages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     genres: genres.map((g) => ({ slug: slugify(g), name: g })),
-    services: services.map((s, i) => ({ slug: s.slug, name: s.name, logoPath: s.logoPath, count: serviceCounts[i] ?? 0 })),
+    // A service with nothing under the current filters is not offered as a filter (US lists 24 services).
+    services: services
+      .map((s, i) => ({ slug: s.slug, name: s.name, logoPath: s.logoPath, count: serviceCounts[i] ?? 0 }))
+      .filter((s) => s.count > 0 || s.slug === f.service),
     audioCounts: { dub: dubCount, sub: subCount },
     serviceCount: serviceCounts.filter((n) => n > 0).length,
     genreName: genre,

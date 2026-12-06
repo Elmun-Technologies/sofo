@@ -6,7 +6,36 @@
 import { paths, type Edition } from "../editions";
 import { dataEdition, US_REGION } from "../ingest/regions";
 
-export const US_EDITION: Edition = { ...dataEdition(US_REGION), dubLang: "es" };
+const data = dataEdition(US_REGION);
+
+/**
+ * Routes the shared v3 components (header, catalogue, home bento, title page) link to. Sections the US pages
+ * do not have yet point at the nearest page that does (kids → family movies, collections → Turkish series).
+ */
+export const US_EDITION: Edition = {
+  ...data,
+  // Sentences read "in the United States" (catalogue H1, short answer facts, FAQ, history).
+  countryName: "the United States",
+  dubLang: "es",
+  routes: {
+    home: "/us",
+    search: "/us/search",
+    movies: "/us/movies",
+    series: "/us/series",
+    anime: "/us/anime",
+    kids: "/us/movies?genre=family",
+    dubHub: "/us/spanish-audio",
+    subHub: "/us/movies?audio=sub",
+    collections: "/us/turkish-series",
+    newLeaving: "/us/new-and-leaving",
+    trailers: "/us",
+    releases: "/us/new-and-leaving",
+    myList: "/us",
+    catalog: "/us/movies",
+    about: "/tr/hakkinda",
+    privacy: "/tr/gizlilik",
+  },
+};
 
 /** The Spanish-audio wedge language of the US pages. */
 export const US_DUB_LANG = "es";
@@ -17,6 +46,10 @@ export const usPaths = {
   turkish: "/us/turkish-series",
   free: "/us/free",
   search: "/us/search",
+  movies: "/us/movies",
+  series: "/us/series",
+  anime: "/us/anime",
+  newLeaving: "/us/new-and-leaving",
   title: (type: "movie" | "tv", slug: string) => paths.title(US_EDITION, type, slug),
 };
 

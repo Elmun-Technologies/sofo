@@ -7,7 +7,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { PosterGrid } from "@/components/ui/poster-grid";
-import type { Edition } from "@/lib/editions";
+import { dubLangOf, type Edition } from "@/lib/editions";
 import { imageUrl } from "@/lib/images";
 import { dubTerm, langName, subTerm } from "@/lib/lang";
 import { getMegaMenu } from "@/lib/queries/mega-menu";
@@ -30,18 +30,18 @@ const NOUN: Record<CatalogKind, { plural: string; one: string }> = {
 
 const ABOUT: Record<CatalogKind, string> = {
   movies:
-    "Every movie you can watch legally in {country}, with the services that carry it and — where the service confirms it — Turkish dub and subtitles. Tick a service or an audio option to see only what you can actually watch tonight.",
+    "Every movie you can watch legally in {country}, with the services that carry it and — where the service confirms it — {lang} dub and subtitles. Tick a service or an audio option to see only what you can actually watch tonight.",
   series:
-    "Series streaming legally in {country}. We show which service carries each show and whether Turkish audio or subtitles are confirmed by the service — never guessed. Season-level language details live on each series page.",
+    "Series streaming legally in {country}. We show which service carries each show and whether {lang} audio or subtitles are confirmed by the service — never guessed. Season-level language details live on each series page.",
   anime:
-    "Japanese animation on legal services in {country}. Many anime come with Turkish subtitles first and a Turkish dub later — filter by audio to see which is confirmed today on each service.",
+    "Japanese animation on legal services in {country}. Many anime come with {lang} subtitles first and a {lang} dub later — filter by audio to see which is confirmed today on each service.",
 };
 
 /** H1 / <title> from the active filters, e.g. "Animation movies with Turkish dub on Netflix". */
 function heading(e: Edition, kind: CatalogKind, f: CatalogFilters, r: Pick<CatalogResult, "genreName" | "services">): string {
   const noun = NOUN[kind].plural;
   let h = r.genreName ? `${r.genreName} ${kind === "anime" ? "anime" : noun.toLowerCase()}` : noun;
-  if (f.audio) h += ` with ${langName(e.contentLang)} ${f.audio === "dub" ? "dub" : "subtitles"}`;
+  if (f.audio) h += ` with ${langName(dubLangOf(e))} ${f.audio === "dub" ? "dub" : "subtitles"}`;
   const service = r.services.find((s) => s.slug === f.service);
   if (service) h += ` on ${service.name}`;
   if (f.decade != null) h += f.decade === 0 ? " before 1990" : ` from the ${f.decade}s`;
@@ -59,7 +59,7 @@ export async function catalogMetadata(e: Edition, kind: CatalogKind, base: strin
   const canonical = filtered ? base : catalogHref(base, { page: f.page });
   return {
     title,
-    description: `${kind === "movies" ? "Movies" : kind === "series" ? "Series" : "Anime"} on legal services in ${e.countryName}, with ${dubTerm(e.contentLang)} and ${subTerm(e.contentLang)} confirmed by each service. Updated daily.`,
+    description: `${kind === "movies" ? "Movies" : kind === "series" ? "Series" : "Anime"} on legal services in ${e.countryName}, with ${dubTerm(dubLangOf(e))} and ${subTerm(dubLangOf(e))} confirmed by each service. Updated daily.`,
     alternates: buildAlternates(canonical, { [e.hreflang]: canonical }),
     robots: robotsForPage(!filtered),
   };
@@ -73,7 +73,7 @@ export async function CatalogPage({ edition: e, kind, base, searchParams }: { ed
   const to = (patch: Partial<CatalogFilters>) => catalogHref(base, { ...f, ...patch, page: 1 });
 
   const active: { label: string; href: string; local?: boolean }[] = [];
-  if (f.audio) active.push({ label: cap(f.audio === "dub" ? dubTerm(e.contentLang) : subTerm(e.contentLang)), href: to({ audio: undefined }), local: true });
+  if (f.audio) active.push({ label: cap(f.audio === "dub" ? dubTerm(dubLangOf(e)) : subTerm(dubLangOf(e))), href: to({ audio: undefined }), local: true });
   if (f.service) active.push({ label: r.services.find((s) => s.slug === f.service)?.name ?? f.service, href: to({ service: undefined }) });
   if (r.genreName) active.push({ label: r.genreName, href: to({ genre: undefined }) });
   if (f.offer) active.push({ label: OFFER_LABELS[f.offer], href: to({ offer: undefined }) });
@@ -153,8 +153,8 @@ export async function CatalogPage({ edition: e, kind, base, searchParams }: { ed
             <FilterSheet
               base={base}
               filters={f}
-              dubLabel={dubTerm(e.contentLang)}
-              subLabel={subTerm(e.contentLang)}
+              dubLabel={dubTerm(dubLangOf(e))}
+              subLabel={subTerm(dubLangOf(e))}
               localLang={e.hreflang}
               services={r.services}
               genres={r.genres}
@@ -236,7 +236,10 @@ export async function CatalogPage({ edition: e, kind, base, searchParams }: { ed
               <h2 id="about-catalog" className="text-split text-[22px] md:col-span-5 md:text-[26px]">
                 About this <b>catalogue</b>
               </h2>
-              <p className="text-[15px] leading-relaxed text-text-2 md:col-span-7">{ABOUT[kind].replace("{country}", e.countryName)}</p>
+              <p className="text-[15px] leading-relaxed text-text-2 md:col-span-7">{ABOUT[kind]
+                  .replace("{country}", e.countryName)
+                  .replaceAll("{lang} dub", dubLangOf(e) === "tr" ? "Turkish dub" : `${langName(dubLangOf(e))} audio`)
+                  .replaceAll("{lang}", langName(dubLangOf(e)))}</p>
             </section>
           </div>
         </div>
@@ -250,11 +253,11 @@ export async function CatalogPage({ edition: e, kind, base, searchParams }: { ed
  * links, so the pages they open stay noindex like any filtered view). Shown only while no filter is set.
  */
 function QuickPicks({ e, r, to, sort }: { e: Edition; r: CatalogResult; to: (patch: Partial<CatalogFilters>) => string; sort: CatalogFilters["sort"] }) {
-  const dub = cap(dubTerm(e.contentLang));
+  const dub = cap(dubTerm(dubLangOf(e)));
   const top = [...r.services].sort((a, b) => b.count - a.count)[0];
   const picks: { href: string; label: string; count?: number; local?: boolean; dot?: string }[] = [
     { href: to({ audio: "dub" }), label: dub, count: r.audioCounts.dub, local: true, dot: "bg-dub" },
-    { href: to({ audio: "sub" }), label: cap(subTerm(e.contentLang)), count: r.audioCounts.sub, local: true },
+    { href: to({ audio: "sub" }), label: cap(subTerm(dubLangOf(e))), count: r.audioCounts.sub, local: true },
     ...(top && top.count > 0 ? [{ href: to({ service: top.slug, audio: "dub" }), label: `${top.name} · ${dub}`, local: true }] : []),
     { href: to({ offer: "free" }), label: "Free to watch", dot: "bg-available" },
     ...(sort !== "top" ? [{ href: to({ sort: "top" }), label: "Top rated" }] : []),

@@ -365,7 +365,8 @@ function OptionRow({
         {t.dub || t.sub ? (
           <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-medium whitespace-nowrap text-text-2 ring-1 ring-hairline-strong ring-inset">
             <span aria-hidden="true" className={`size-1.5 rounded-full ${t.dub ? "bg-dub" : "bg-text/70"}`} />
-            {lang.toUpperCase()} {t.dub ? "dub" : "sub"}
+            {/* US pages report Spanish audio (the US wedge), not "US". */}
+            {lang === "us" ? (t.dub ? "ES audio" : "ES sub") : `${lang.toUpperCase()} ${t.dub ? "dub" : "sub"}`}
           </span>
         ) : null}
       </li>

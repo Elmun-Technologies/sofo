@@ -5,7 +5,7 @@
 import type { LangKind, LangStatus, OfferType, Prisma, ReleaseStage } from "@prisma/client";
 import { cardInclude, getCardsByIds, toCard, type CardRow, type TitleCard } from "@/lib/catalog";
 import { db } from "@/lib/db";
-import type { Edition } from "@/lib/editions";
+import { dubLangOf, type Edition } from "@/lib/editions";
 import { computeShortAnswer, type LangState } from "@/lib/short-answer";
 
 const DAY = 86_400_000;
@@ -251,7 +251,7 @@ export async function getNewLeaving(e: Edition, opts: { service?: string; dubOnl
 
   // Only edition-language dubs count as "new dub".
   const isEditionDub = (after: Prisma.JsonValue) =>
-    !!after && typeof after === "object" && !Array.isArray(after) && (after as Record<string, unknown>).lang === e.contentLang;
+    !!after && typeof after === "object" && !Array.isArray(after) && (after as Record<string, unknown>).lang === dubLangOf(e);
 
   const seen = new Set<string>();
   const added: CalendarItem[] = [];

@@ -26,8 +26,9 @@ export function LangMatrix({ offers, editionLang, originalLang }: { offers: Offe
   type Row = { label: string; get: (c: Col) => LangState | undefined };
   // Key rows first (edition dub/subs, original audio, English); every other language goes in the fold.
   const keyRows: Row[] = [
-    { label: `${localLangName(editionLang)} dublaj`, get: (c) => c.audio[editionLang] },
-    { label: `${localLangName(editionLang)} altyazı`, get: (c) => c.subtitle[editionLang] },
+    // TR keeps the local terms ("Türkçe dublaj"); other editions say "Spanish audio" / "Spanish subtitles".
+    { label: editionLang === "tr" ? `${localLangName(editionLang)} dublaj` : `${langName(editionLang)} audio`, get: (c) => c.audio[editionLang] },
+    { label: editionLang === "tr" ? `${localLangName(editionLang)} altyazı` : `${langName(editionLang)} subtitles`, get: (c) => c.subtitle[editionLang] },
     ...(originalLang !== editionLang ? [{ label: `${langName(originalLang)} (original audio)`, get: (c: Col) => c.audio[originalLang] }] : []),
     ...(originalLang !== "en" && editionLang !== "en" && others.has("en") ? [{ label: "English subtitles", get: (c: Col) => c.subtitle.en }] : []),
     { label: "4K / UHD", get: (c) => (c.uhd ? "confirmed_yes" : "confirmed_no") },

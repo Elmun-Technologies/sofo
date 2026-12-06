@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import { ServiceLogo } from "@/components/ui/service-logo";
-import type { Edition } from "@/lib/editions";
+import { dubLangOf, type Edition } from "@/lib/editions";
 import { dubTerm, subTerm } from "@/lib/lang";
 import type { CatalogFilters, CatalogResult } from "@/lib/queries/catalog-pages";
 import { cap, catalogHref, DECADES, decadeLabel, OFFER_LABELS } from "./catalog-url";
@@ -54,11 +54,11 @@ export function FilterSidebar({ edition: e, base, filters: f, result: r, activeC
         <Option href={to({ audio: f.audio === "dub" ? undefined : "dub" })} on={f.audio === "dub"} count={r.audioCounts.dub} lang={e.hreflang}>
           <span className="inline-flex items-center gap-2">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-dub" />
-            {cap(dubTerm(e.contentLang))}
+            {cap(dubTerm(dubLangOf(e)))}
           </span>
         </Option>
         <Option href={to({ audio: f.audio === "sub" ? undefined : "sub" })} on={f.audio === "sub"} count={r.audioCounts.sub} lang={e.hreflang}>
-          {cap(subTerm(e.contentLang))}
+          {cap(subTerm(dubLangOf(e)))}
         </Option>
       </Group>
 

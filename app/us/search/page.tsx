@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HeroSearch } from "@/components/catalog/hero-search";
-import { ArrowUpRightIcon } from "@/components/icons";
+import Image from "next/image";
+import { SeeAll } from "@/components/home/bento";
+import { ArrowRightIcon, ArrowUpRightIcon, SparkleIcon } from "@/components/icons";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { OutboundLink } from "@/components/outbound-link";
 import { buttonClass } from "@/components/ui/button";
 import { ChipLink } from "@/components/ui/chip";
 import { PosterGrid } from "@/components/ui/poster-grid";
 import { PosterImage } from "@/components/ui/poster-image";
 import { askServiceName } from "@/lib/ask/us-answer";
+import { imageUrl } from "@/lib/images";
 import type { TitleCard } from "@/lib/catalog";
 import { pdPaths } from "@/lib/queries/public-domain";
 import { askPath, askUs, intentChips, type AskResult } from "@/lib/queries/us-ask";
@@ -45,37 +49,37 @@ export default async function AskPage({ searchParams }: Props) {
   const r = await askUs(one((await searchParams).q));
 
   return (
-    <div className="wrap grid grid-cols-1 gap-3 py-3 md:gap-4 md:py-5">
-      <nav aria-label="Breadcrumb" className="px-1 text-[13px] text-text-3">
-        <Link href={usPaths.home} className="hover:text-text">
-          United States
-        </Link>
-        <span aria-hidden="true"> / </span>
-        <span className="text-text-2">Ask sofo</span>
-      </nav>
+    <div className="bento-page pb-6 md:pb-10">
+      <div className="mx-auto flex max-w-[1376px] flex-col gap-2.5 px-2.5 md:gap-4 md:px-8">
+        <Breadcrumbs className="px-1.5 pt-3 md:px-0 md:pt-4" items={[{ name: "Home", href: usPaths.home }, { name: "Ask sofo" }]} />
 
-      <section className="bento p-5 md:p-8">
-        <h1 className="text-split text-[32px] md:text-[48px]">
-          Ask <b>sofo</b>
-        </h1>
-        <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-text-2">
-          Ask about a movie or series, a service or a language — answered from the US offers we check, never guessed.
-        </p>
-        <HeroSearch
-          action={usPaths.search}
-          label="Ask a question"
-          placeholder="Encanto on Disney+ in Spanish?"
-          defaultValue={r.question}
-          className="mt-5 max-w-[720px]"
-        />
-        {r.mode !== "empty" ? <Understood r={r} /> : null}
-      </section>
+        <header className="bento p-5 md:p-8 lg:p-10">
+          <p className="overline flex items-center gap-2 text-text-3">
+            <SparkleIcon className="size-3.5 text-orange-press" />
+            No AI guesses — answers from checked US offers
+          </p>
+          <h1 className="text-split mt-3 text-[34px] md:text-[56px]">
+            Ask <b>sofo</b>
+          </h1>
+          <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-text-2 md:text-[17px]">
+            Ask about a movie or series, a service or a language — answered from the US offers we check, never guessed.
+          </p>
+          <HeroSearch
+            action={usPaths.search}
+            label="Ask a question"
+            placeholder="Encanto on Disney+ in Spanish?"
+            defaultValue={r.question}
+            className="mt-6 max-w-[720px] md:mt-8"
+          />
+          {r.mode !== "empty" ? <Understood r={r} /> : null}
+        </header>
 
-      {r.mode === "title" ? <TitleAnswer r={r} /> : null}
-      {r.mode === "pd" ? <PdAnswer r={r} /> : null}
-      {r.mode === "list" ? <ListAnswer r={r} /> : null}
-      {r.mode === "none" ? <NoAnswer r={r} /> : null}
-      {r.mode === "empty" || r.mode === "none" ? <Examples /> : null}
+        {r.mode === "title" ? <TitleAnswer r={r} /> : null}
+        {r.mode === "pd" ? <PdAnswer r={r} /> : null}
+        {r.mode === "list" ? <ListAnswer r={r} /> : null}
+        {r.mode === "none" ? <NoAnswer r={r} /> : null}
+        {r.mode === "empty" || r.mode === "none" ? <Examples /> : null}
+      </div>
     </div>
   );
 }
@@ -95,54 +99,82 @@ function Understood({ r }: { r: Exclude<AskResult, { mode: "empty" }> }) {
   );
 }
 
+/** Dark cinema island with the title's backdrop (the TR search "top result" look). */
+function Island({ backdropPath, children }: { backdropPath: string | null; children: React.ReactNode }) {
+  const backdrop = imageUrl(backdropPath, "w1280");
+  return (
+    <section aria-labelledby="answer" className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-[#0d0e11] md:rounded-bento">
+      {backdrop ? (
+        <div aria-hidden="true" className="absolute inset-0 -z-10">
+          <Image src={backdrop} alt="" fill priority sizes="(max-width: 1376px) 100vw, 1376px" className="object-cover object-[70%_20%] opacity-40 md:opacity-55" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0d0e11] via-[#0d0e11]/85 to-[#0d0e11]/10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0d0e11]/90 via-transparent to-transparent" />
+        </div>
+      ) : null}
+      <div className="grid grid-cols-[96px_minmax(0,1fr)] items-start gap-x-4 gap-y-5 p-4 sm:grid-cols-[132px_minmax(0,1fr)] md:grid-cols-[176px_minmax(0,1fr)] md:gap-x-8 md:p-8">{children}</div>
+    </section>
+  );
+}
+
 function TitleAnswer({ r }: { r: Extract<AskResult, { mode: "title" }> }) {
   const { card, answer } = r;
   const href = usPaths.title(card.type, card.slug);
+  const meta = [card.year, card.type === "movie" ? "Movie" : "Series", card.genres[0]].filter(Boolean);
   return (
     <>
-      <section aria-labelledby="answer" className="theme-dark rounded-[24px] bg-[#0d0e11] p-5 text-white md:rounded-bento md:p-8">
-        <div className="grid grid-cols-[88px_1fr] items-start gap-4 md:grid-cols-[140px_1fr] md:gap-7">
-          <Link href={href} tabIndex={-1} aria-hidden="true">
-            <PosterImage path={card.posterPath} alt="" sizes="140px" priority />
-          </Link>
-          <div className="min-w-0">
-            <h2 id="answer" className="text-[22px] leading-tight font-extrabold md:text-[30px]">
-              <Link href={href} className="hover:underline">
-                {card.name}
-              </Link>
-              {card.year ? <span className="font-normal text-[#9aa0ab]"> ({card.year})</span> : null}
-            </h2>
-            <p data-answer={answer.kind} className="mt-3 max-w-[60ch] text-[17px] leading-relaxed text-[#e6e8ec] md:text-[19px]">
-              {answer.sentence}
+      <Island backdropPath={card.backdropPath}>
+        <Link href={href} tabIndex={-1} aria-hidden="true">
+          <PosterImage path={card.posterPath} alt="" sizes="176px" priority />
+        </Link>
+        <div className="min-w-0">
+          <p className="overline flex items-center gap-2 text-[#ff7a47]">
+            <SparkleIcon className="size-3.5" />
+            The answer
+          </p>
+          <h2 id="answer" className="mt-2 text-[24px] leading-[1.02] font-extrabold tracking-[-0.04em] md:mt-3 md:text-[42px]">
+            <Link href={href} className="text-white hover:text-white">
+              {card.name}
+            </Link>
+          </h2>
+          {meta.length ? <p className="tnum mt-2 text-[13px] text-[#9aa0ab] md:text-sm">{meta.join(" · ")}</p> : null}
+          <p data-answer={answer.kind} className="mt-4 max-w-[60ch] text-[17px] leading-snug font-bold text-white md:text-[22px]">
+            {answer.sentence}
+          </p>
+          {r.checkedAt ? (
+            <p className="mt-2 flex items-center gap-2 text-xs text-[#9aa0ab]">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-available" />
+              {usChecked(r.checkedAt)} · US catalogue
             </p>
-            {r.checkedAt ? <p className="mt-2 text-xs text-[#9aa0ab]">{usChecked(r.checkedAt)}</p> : null}
-          </div>
+          ) : null}
         </div>
-        {answer.offers.length ? (
-          <div className="mt-5 flex flex-wrap gap-2.5">
-            {answer.offers.slice(0, 3).map((o, k) => (
-              <OutboundLink
-                key={`${o.serviceSlug}-${o.type}`}
-                href={o.url}
-                service={o.serviceSlug}
-                title={card.name}
-                country={US_EDITION.country}
-                lang={r.intent.language?.lang}
-                offerType={o.type}
-                className={`${buttonClass(k === 0 && answer.kind === "yes" ? "accent" : "glass", "lg")} max-sm:w-full`}
-              >
-                Watch on {o.serviceName} <span className="font-normal opacity-75">· {TYPE_WORD[o.type] ?? o.type}</span>
-                <ArrowUpRightIcon className="size-[18px]" />
-              </OutboundLink>
-            ))}
-          </div>
-        ) : null}
-        <p className="mt-5 text-[14px]">
-          <Link href={href} className="font-semibold text-white underline-offset-4 hover:underline">
-            Every service, language and price for {card.name} →
-          </Link>
-        </p>
-      </section>
+        <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2">
+          {answer.offers.length ? (
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
+              {answer.offers.slice(0, 3).map((o, k) => (
+                <OutboundLink
+                  key={`${o.serviceSlug}-${o.type}`}
+                  href={o.url}
+                  service={o.serviceSlug}
+                  title={card.name}
+                  country={US_EDITION.country}
+                  lang={r.intent.language?.lang}
+                  offerType={o.type}
+                  className={`${buttonClass(k === 0 && answer.kind === "yes" ? "accent" : "glass", "lg")} max-sm:w-full`}
+                >
+                  Watch on {o.serviceName} <span className="font-normal opacity-75">· {TYPE_WORD[o.type] ?? o.type}</span>
+                  <ArrowUpRightIcon className="size-[18px]" />
+                </OutboundLink>
+              ))}
+            </div>
+          ) : null}
+          <p className="mt-4 text-[14px]">
+            <Link href={href} className="inline-flex items-center gap-1.5 font-semibold text-white underline-offset-4 hover:text-[#ff7a47]">
+              Every service, language and price for {card.name}
+              <ArrowRightIcon className="size-3.5" />
+            </Link>
+          </p>
+        </div>
+      </Island>
       {r.others.length ? <Others cards={r.others} label="Other matches" /> : null}
     </>
   );
@@ -151,22 +183,26 @@ function TitleAnswer({ r }: { r: Extract<AskResult, { mode: "title" }> }) {
 function PdAnswer({ r }: { r: Extract<AskResult, { mode: "pd" }> }) {
   return (
     <>
-      <section aria-labelledby="answer" className="theme-dark rounded-[24px] bg-[#0d0e11] p-5 text-white md:rounded-bento md:p-8">
-        <div className="grid grid-cols-[88px_1fr] items-start gap-4 md:grid-cols-[140px_1fr] md:gap-7">
-          <PosterImage path={r.film.posterPath} alt="" sizes="140px" priority />
-          <div className="min-w-0">
-            <h2 id="answer" className="text-[22px] leading-tight font-extrabold md:text-[30px]">
-              {r.film.name} <span className="font-normal text-[#9aa0ab]">({r.film.year})</span>
-            </h2>
-            <p data-answer={r.film.playable ? "yes" : "no"} className="mt-3 max-w-[60ch] text-[17px] leading-relaxed text-[#e6e8ec] md:text-[19px]">
-              {r.sentence}
-            </p>
-            <Link href={pdPaths.film(r.film.slug)} className={`${buttonClass(r.film.playable ? "accent" : "glass", "lg")} mt-5 max-sm:w-full`}>
-              {r.film.playable ? "Watch free on sofo" : "See the film"}
-            </Link>
-          </div>
+      <Island backdropPath={r.film.backdropPath}>
+        <PosterImage path={r.film.posterPath} alt="" sizes="176px" priority />
+        <div className="min-w-0">
+          <p className="overline flex items-center gap-2 text-[#ff7a47]">
+            <SparkleIcon className="size-3.5" />
+            Public domain
+          </p>
+          <h2 id="answer" className="mt-2 text-[24px] leading-[1.02] font-extrabold tracking-[-0.04em] md:mt-3 md:text-[42px]">
+            {r.film.name} <span className="font-light text-[#9aa0ab]">({r.film.year})</span>
+          </h2>
+          <p data-answer={r.film.playable ? "yes" : "no"} className="mt-4 max-w-[60ch] text-[17px] leading-snug font-bold text-white md:text-[22px]">
+            {r.sentence}
+          </p>
         </div>
-      </section>
+        <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2">
+          <Link href={pdPaths.film(r.film.slug)} className={`${buttonClass(r.film.playable ? "accent" : "glass", "lg")} max-sm:w-full`}>
+            {r.film.playable ? "Watch free on sofo" : "See the film"}
+          </Link>
+        </div>
+      </Island>
       {r.others.length ? <Others cards={r.others} label="Other matches" /> : null}
     </>
   );
@@ -176,8 +212,16 @@ function ListAnswer({ r }: { r: Extract<AskResult, { mode: "list" }> }) {
   return (
     <>
       <section aria-labelledby="matches" className="bento p-4 md:p-7">
-        <h2 id="matches" className="mb-4 text-[20px] font-extrabold">
-          {r.cards.length ? "Titles that match" : "Nothing matches all of that yet"}
+        <h2 id="matches" className="text-split mb-5 text-[26px] md:text-[40px]">
+          {r.cards.length ? (
+            <>
+              Titles that <b>match</b>
+            </>
+          ) : (
+            <>
+              Nothing matches <b>all of that yet</b>
+            </>
+          )}
         </h2>
         {r.cards.length ? (
           <PosterGrid cards={r.cards} edition={US_EDITION} />
@@ -187,11 +231,9 @@ function ListAnswer({ r }: { r: Extract<AskResult, { mode: "list" }> }) {
           </p>
         )}
         {r.hub ? (
-          <p className="mt-6 text-[14px] font-semibold">
-            <Link href={r.hub.href} className="hover:underline">
-              {r.hub.label} →
-            </Link>
-          </p>
+          <div className="mt-6">
+            <SeeAll href={r.hub.href} label={r.hub.label} showLabel />
+          </div>
         ) : null}
       </section>
       {r.titles.length ? <Others cards={r.titles} label={`Titles named like “${r.intent.match}”`} /> : null}
@@ -204,7 +246,7 @@ function NoAnswer({ r }: { r: Extract<AskResult, { mode: "none" }> }) {
   return (
     <>
       <section aria-labelledby="answer" className="bento p-5 md:p-7">
-        <h2 id="answer" className="text-[20px] font-extrabold">
+        <h2 id="answer" className="text-[22px] leading-tight font-extrabold tracking-[-0.02em] md:text-[28px]">
           {r.titles.length ? "Did you mean" : `We don't have “${r.question}” on the US services we check`}
         </h2>
         {r.titles.length ? (
@@ -225,7 +267,7 @@ function NoAnswer({ r }: { r: Extract<AskResult, { mode: "none" }> }) {
 function Others({ cards, label }: { cards: TitleCard[]; label: string }) {
   return (
     <section aria-labelledby="others" className="bento p-4 md:p-7">
-      <h2 id="others" className="mb-4 text-[20px] font-extrabold">
+      <h2 id="others" className="mb-5 text-[22px] leading-tight font-extrabold tracking-[-0.02em] md:text-[28px]">
         {label}
       </h2>
       <PosterGrid cards={cards} edition={US_EDITION} />
@@ -236,7 +278,7 @@ function Others({ cards, label }: { cards: TitleCard[]; label: string }) {
 function Examples() {
   return (
     <section aria-labelledby="examples" className="bento p-5 md:p-7">
-      <h2 id="examples" className="mb-4 text-[20px] font-extrabold">
+      <h2 id="examples" className="mb-4 text-[22px] leading-tight font-extrabold tracking-[-0.02em] md:text-[28px]">
         Try asking
       </h2>
       <div className="flex flex-wrap gap-2">

@@ -2,7 +2,7 @@ import { ArrowUpRightIcon, CheckIcon } from "@/components/icons";
 import { OutboundLink } from "@/components/outbound-link";
 import { buttonClass } from "@/components/ui/button";
 import { CheckedAt } from "@/components/ui/checked-at";
-import type { Edition } from "@/lib/editions";
+import { dubLangOf, type Edition } from "@/lib/editions";
 import { formatDate, formatPrice } from "@/lib/format";
 import { langName } from "@/lib/lang";
 import type { TitlePageData } from "@/lib/queries/title";
@@ -12,7 +12,7 @@ import { ReportButton } from "./report-button";
 /** V2 short answer — deterministic sentence + cheapest way + dub services + "not on". */
 export function ShortAnswerBlock({ data, edition, idPrefix }: { data: TitlePageData; edition: Edition; idPrefix?: string }) {
   const { shortAnswer: a, local, offers, title } = data;
-  const lang = edition.contentLang;
+  const lang = dubLangOf(edition);
   const langLabel = langName(lang);
   const where = edition.countryName;
   const name = <span className="text-text">{local.name}</span>;
@@ -83,10 +83,13 @@ export function ShortAnswerBlock({ data, edition, idPrefix }: { data: TitlePageD
   );
 }
 
-/** Three facts under the hero: cheapest way · dub services · where it is not. */
-export function ShortAnswerFacts({ data, edition }: { data: TitlePageData; edition: Edition }) {
+/**
+ * Three facts under the hero: cheapest way · dub services · where it is not.
+ * `audioWord` names the language fact ("dub" in TR, "audio" in the US: "Spanish audio").
+ */
+export function ShortAnswerFacts({ data, edition, audioWord = "dub" }: { data: TitlePageData; edition: Edition; audioWord?: "dub" | "audio" }) {
   const { offers } = data;
-  const lang = edition.contentLang;
+  const lang = dubLangOf(edition);
   const langLabel = langName(lang);
   const included = offers.filter((o) => o.type === "subscription" || o.type === "free" || o.type === "ads");
   const paid = offers.filter((o) => o.type === "rent" || o.type === "buy").sort((x, y) => (x.price ?? 0) - (y.price ?? 0))[0];
@@ -108,7 +111,7 @@ export function ShortAnswerFacts({ data, edition }: { data: TitlePageData; editi
     <dl className="grid overflow-hidden rounded-panel border border-hairline bg-surface/80 backdrop-blur-xl sm:grid-cols-3 sm:divide-x sm:divide-hairline max-sm:divide-y max-sm:divide-hairline">
       <Fact label="Cheapest way" main={cheapest.main} sub={cheapest.sub} />
       <Fact
-        label={`${langLabel} dub`}
+        label={`${langLabel} ${audioWord}`}
         tone={dubOn.length ? "dub" : undefined}
         main={dubOn.length ? dubOn.join(" · ") : unconfirmed ? "Not confirmed by the service" : "Not available"}
         sub={subOnly.length ? `${subOnly.join(", ")}: subtitles only` : null}

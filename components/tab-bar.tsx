@@ -3,17 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { EditionRoutes } from "@/lib/editions";
-import { BookmarkIcon, ClockIcon, GridIcon, HomeIcon, SearchIcon } from "./icons";
+import { BookmarkIcon, ClockIcon, GridIcon, HomeIcon, PlayIcon, SearchIcon } from "./icons";
 
-/** Mobile (xs/sm) bottom tab bar: Home, Catalogue, Search, New, My list. */
-export function TabBar({ routes }: { routes: EditionRoutes }) {
+/**
+ * Mobile (xs/sm) bottom tab bar: Home, Catalogue, Search, New, My list.
+ * `free` replaces My list with the free hub (US pages: no My list yet).
+ */
+export function TabBar({ routes, free }: { routes: EditionRoutes; free?: string }) {
   const pathname = usePathname();
   const tabs = [
     { href: routes.home, label: "Home", Icon: HomeIcon },
     { href: routes.catalog, label: "Catalogue", Icon: GridIcon },
     { href: routes.search, label: "Search", Icon: SearchIcon },
     { href: routes.newLeaving, label: "New", Icon: ClockIcon },
-    { href: routes.myList, label: "My list", Icon: BookmarkIcon },
+    free ? { href: free, label: "Free", Icon: PlayIcon } : { href: routes.myList, label: "My list", Icon: BookmarkIcon },
   ];
 
   return (

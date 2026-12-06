@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { UsHub } from "@/components/us/us-hub";
+import { usPaths } from "@/lib/us/edition";
 import { PdGrid } from "@/components/pd/pd-card";
-import { Faq } from "@/components/title/faq";
 import { BentoHead } from "@/components/ui/bento-head";
-import { ChipLink } from "@/components/ui/chip";
-import { JsonLd } from "@/components/ui/json-ld";
-import { PosterGrid } from "@/components/ui/poster-grid";
 import { getPdHub, pdPaths } from "@/lib/queries/public-domain";
 import { freeWhere, getFreeHub, hasIndexableUsTitle, type FreeHubFilter } from "@/lib/queries/us";
 import { robotsForPage } from "@/lib/seo/robots";
-import { US_EDITION, usChecked, usPaths } from "@/lib/us/edition";
 
 // Reads the database at request time (no DB at build — ADR 0002).
 export const dynamic = "force-dynamic";
@@ -80,95 +76,58 @@ export default async function FreeHub({ searchParams }: Props) {
   const classics = pd.features.slice(0, 6);
 
   return (
-    <div className="wrap grid grid-cols-1 gap-3 py-3 md:gap-4 md:py-5">
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: FAQ.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })),
-        }}
-      />
-      <nav aria-label="Breadcrumb" className="px-1 text-[13px] text-text-3">
-        <Link href={usPaths.home} className="hover:text-text">
-          United States
-        </Link>
-        <span aria-hidden="true"> / </span>
-        <span className="text-text-2">Free</span>
-      </nav>
-
-      <section className="theme-dark rounded-[24px] bg-[#0d0e11] p-5 text-white md:rounded-bento md:p-8">
-        <h1 className="text-split text-[34px] md:text-[56px]">
+    <UsHub
+      current="free"
+      crumb="Free"
+      title={
+        <>
           Watch free — <b>legally</b>
-        </h1>
-        <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-[#c9ccd3]">
-          Movies and series you can stream free in the United States, on ad-supported services like Tubi, Pluto TV and The Roku Channel — plus public-domain
-          classics. Legal services only, never pirate copies.
-        </p>
-        {hub.lastChecked ? <p className="mt-3 text-xs text-[#9aa0ab]">{usChecked(hub.lastChecked)}</p> : null}
-      </section>
-
-      <section aria-label="Filters" className="bento flex flex-col gap-3 p-4 md:p-5">
-        <div className="flex flex-wrap gap-2">
-          <ChipLink href={hubHref({ ...f, type: undefined, page: 1 })} active={!f.type}>
-            All
-          </ChipLink>
-          <ChipLink href={hubHref({ ...f, type: "movie", page: 1 })} active={f.type === "movie"}>
-            Movies
-          </ChipLink>
-          <ChipLink href={hubHref({ ...f, type: "tv", page: 1 })} active={f.type === "tv"}>
-            Series
-          </ChipLink>
-          <ChipLink href={hubHref({ ...f, spanish: !f.spanish, page: 1 })} active={f.spanish}>
-            Spanish audio
-          </ChipLink>
-        </div>
-        {hub.services.length ? (
-          <div className="flex flex-wrap gap-2">
-            <ChipLink href={hubHref({ ...f, service: undefined, page: 1 })} active={!f.service}>
-              Every free service
-            </ChipLink>
-            {hub.services.map((s) => (
-              <ChipLink key={s.slug} href={hubHref({ ...f, service: s.slug, page: 1 })} active={f.service === s.slug}>
-                {s.name}
-              </ChipLink>
-            ))}
-          </div>
-        ) : null}
-      </section>
-
-      <section aria-labelledby="titles" className="bento p-4 md:p-7">
-        <h2 id="titles" className="sr-only">
-          Free to watch
-        </h2>
-        {hub.cards.length ? (
-          <PosterGrid cards={hub.cards} edition={US_EDITION} />
-        ) : (
-          <p className="text-[15px] text-text-2">
-            No free title {f.type || f.service || f.spanish ? "for this filter " : ""}yet. We add titles as the free services list them
-            {classics.length ? " — meanwhile, the public-domain classics below are free for everyone" : ""}.
-          </p>
-        )}
-        {f.page > 1 || hub.hasMore ? (
-          <nav aria-label="Pages" className="mt-6 flex items-center justify-between gap-3 text-[14px] font-semibold">
-            {f.page > 1 ? <Link href={hubHref({ ...f, page: f.page - 1 })}>← Previous</Link> : <span />}
-            {hub.hasMore ? <Link href={hubHref({ ...f, page: f.page + 1 })}>Next →</Link> : null}
-          </nav>
-        ) : null}
-      </section>
-
-      {classics.length ? (
-        <section aria-labelledby="classics" className="bento p-5 md:p-7">
-          <BentoHead id="classics" title="Free forever:" bold="public-domain classics" sub="Play them right here, from the Internet Archive" href={pdPaths.hub} linkLabel="All public domain movies" className="mb-5" />
-          <PdGrid cards={classics} />
-        </section>
-      ) : null}
-
-      <section aria-labelledby="faq" className="bento p-5 md:p-7">
-        <h2 id="faq" className="mb-4 text-[20px] font-extrabold">
-          Questions
-        </h2>
-        <Faq items={FAQ} />
-      </section>
-    </div>
+        </>
+      }
+      intro="Movies and series you can stream free in the United States, on ad-supported services like Tubi, Pluto TV and The Roku Channel — plus public-domain classics. Legal services only, never pirate copies."
+      lastChecked={hub.lastChecked}
+      heroCards={hub.cards}
+      groups={[
+        {
+          label: "Type",
+          chips: [
+            { href: hubHref({ ...f, type: undefined, page: 1 }), label: "All", active: !f.type },
+            { href: hubHref({ ...f, type: "movie", page: 1 }), label: "Movies", active: f.type === "movie" },
+            { href: hubHref({ ...f, type: "tv", page: 1 }), label: "Series", active: f.type === "tv" },
+            { href: hubHref({ ...f, spanish: !f.spanish, page: 1 }), label: "Spanish audio", active: f.spanish, dot: "bg-dub" },
+          ],
+        },
+        ...(hub.services.length
+          ? [
+              {
+                label: "Service",
+                chips: [
+                  { href: hubHref({ ...f, service: undefined, page: 1 }), label: "Every free service", active: !f.service },
+                  ...hub.services.map((s) => ({ href: hubHref({ ...f, service: s.slug, page: 1 }), label: s.name, active: f.service === s.slug })),
+                ],
+              },
+            ]
+          : []),
+      ]}
+      gridLabel="Free to watch"
+      cards={hub.cards}
+      empty={
+        <>
+          No free title {f.type || f.service || f.spanish ? "for this filter " : ""}yet. We add titles as the free services list them
+          {classics.length ? " — meanwhile, the public-domain classics below are free for everyone" : ""}.
+        </>
+      }
+      prevHref={f.page > 1 ? hubHref({ ...f, page: f.page - 1 }) : undefined}
+      nextHref={hub.hasMore ? hubHref({ ...f, page: f.page + 1 }) : undefined}
+      faq={FAQ}
+      after={
+        classics.length ? (
+          <section aria-labelledby="classics" className="bento p-5 md:p-7">
+            <BentoHead id="classics" title="Free forever:" bold="public-domain classics" sub="Play them right here, from the Internet Archive" href={pdPaths.hub} linkLabel="All public domain movies" className="mb-5" />
+            <PdGrid cards={classics} />
+          </section>
+        ) : null
+      }
+    />
   );
 }

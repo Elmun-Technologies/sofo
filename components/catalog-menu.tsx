@@ -26,13 +26,33 @@ import { buttonClass } from "./ui/button";
 type Service = { slug: string; name: string; logoPath: string | null; href: string };
 type Links = { movies: string; series: string; anime: string; kids: string; dubHub: string; subHub: string; newLeaving: string; releases: string; trailers: string; collections: string };
 
-type Section = "movie" | "tv" | "anime" | "kids" | "dub" | "sub" | "platforms" | "new" | "releases" | "trailers" | "collections";
+export type Section = "movie" | "tv" | "anime" | "kids" | "dub" | "sub" | "platforms" | "new" | "releases" | "trailers" | "collections";
 
 /**
  * santehnika-style "Catalogue" mega-menu: category list with icons on the left, picture tiles on the right.
  * Opens from the orange button; Esc, outside click or navigation closes it.
  */
-export function CatalogMenu({ data, links, services, dubLabel, subLabel, lang }: { data: MegaMenuData; links: Links; services: Service[]; dubLabel: string; subLabel: string; lang: string }) {
+export function CatalogMenu({
+  data,
+  links,
+  services,
+  dubLabel,
+  subLabel,
+  lang,
+  only,
+  labels,
+}: {
+  data: MegaMenuData;
+  links: Links;
+  services: Service[];
+  dubLabel: string;
+  subLabel: string;
+  lang: string;
+  /** Sections to show (default: all) — an edition without trailers or service pages leaves them out. */
+  only?: Section[];
+  /** Section titles that differ from the defaults (US: "Collections" → "Turkish series"). */
+  labels?: Partial<Record<Section, string>>;
+}) {
   const [open, setOpen] = useState(false);
   const [section, setSection] = useState<Section>("movie");
   const pathname = usePathname();
@@ -56,7 +76,7 @@ export function CatalogMenu({ data, links, services, dubLabel, subLabel, lang }:
     };
   }, [open]);
 
-  const sections: { key: Section; label: string; icon: React.ReactNode; lang?: string }[] = [
+  const allSections: { key: Section; label: string; icon: React.ReactNode; lang?: string }[] = [
     { key: "movie", label: "Movies", icon: <FilmIcon className="size-5" /> },
     { key: "tv", label: "Series", icon: <TvIcon className="size-5" /> },
     { key: "anime", label: "Anime", icon: <SparkleIcon className="size-5" /> },
@@ -69,6 +89,7 @@ export function CatalogMenu({ data, links, services, dubLabel, subLabel, lang }:
     { key: "trailers", label: "Trailers", icon: <PlayIcon className="size-5" /> },
     { key: "collections", label: "Collections", icon: <GridIcon className="size-5" /> },
   ];
+  const sections = allSections.filter((s) => !only || only.includes(s.key)).map((s) => (labels?.[s.key] ? { ...s, label: labels[s.key]! } : s));
 
   const genreHref = (base: string, g: MenuGenre) => `${base}?genre=${g.slug}`;
   const tiles = (base: string, genres: MenuGenre[]) => (
@@ -134,7 +155,7 @@ export function CatalogMenu({ data, links, services, dubLabel, subLabel, lang }:
     new: { title: "New & leaving", href: links.newLeaving, body: also([{ href: links.newLeaving, label: "This week" }, { href: `${links.newLeaving}#leaving`, label: "Leaving soon" }]) },
     releases: { title: "Coming to digital", href: links.releases, body: also([{ href: links.releases, label: "Release tracker" }]) },
     trailers: { title: "Trailers", href: links.trailers, body: also([{ href: links.trailers, label: "All trailers" }]) },
-    collections: { title: "Collections", href: links.collections, body: also([{ href: links.collections, label: "Editor collections" }]) },
+    collections: { title: labels?.collections ?? "Collections", href: links.collections, body: also([{ href: links.collections, label: labels?.collections ?? "Editor collections" }]) },
   };
   const cur = panel[section];
 

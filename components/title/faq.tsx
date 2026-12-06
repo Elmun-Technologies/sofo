@@ -1,16 +1,18 @@
-import type { Edition } from "@/lib/editions";
+import { dubLangOf, type Edition } from "@/lib/editions";
 import { formatPrice } from "@/lib/format";
 import { langName } from "@/lib/lang";
 import type { TitlePageData } from "@/lib/queries/title";
 
 export type FaqItem = { q: string; a: string };
 
-/** Three FAQ answers generated from data (facts only, no free-form AI text). */
-export function buildFaq(data: TitlePageData, edition: Edition): FaqItem[] {
+/**
+ * Three FAQ answers generated from data (facts only, no free-form AI text).
+ * `where` overrides the place name in sentences (US: "the United States").
+ */
+export function buildFaq(data: TitlePageData, edition: Edition, where = edition.countryName): FaqItem[] {
   const { local, offers } = data;
-  const lang = edition.contentLang;
+  const lang = dubLangOf(edition);
   const L = langName(lang);
-  const where = edition.countryName;
   const stream = offers.filter((o) => o.type === "subscription" || o.type === "free" || o.type === "ads");
   const paid = offers.filter((o) => o.type === "rent" || o.type === "buy");
   const names = (xs: typeof offers) => [...new Set(xs.map((o) => o.service.name))].join(", ");
@@ -29,7 +31,7 @@ export function buildFaq(data: TitlePageData, edition: Edition): FaqItem[] {
           : `${local.name} isn't legally available in ${where} right now. Follow it and we'll tell you when it arrives.`,
     },
     {
-      q: `Can I watch ${local.name} with ${L} dub (${lang === "tr" ? "türkçe dublaj" : `${L} audio`})?`,
+      q: lang === "tr" ? `Can I watch ${local.name} with ${L} dub (türkçe dublaj)?` : `Can I watch ${local.name} with ${L} audio?`,
       a: dub.length
         ? `Yes. ${names(dub)} confirm${dub.length === 1 ? "s" : ""} ${L} audio.${sub.length ? ` ${L} subtitles: ${names(sub)}.` : ""}`
         : sub.length

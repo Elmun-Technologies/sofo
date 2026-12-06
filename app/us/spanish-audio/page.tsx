@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Faq } from "@/components/title/faq";
-import { ChipLink } from "@/components/ui/chip";
-import { JsonLd } from "@/components/ui/json-ld";
-import { PosterGrid } from "@/components/ui/poster-grid";
+import { UsHub } from "@/components/us/us-hub";
+import { usPaths } from "@/lib/us/edition";
 import { getSpanishHub, hasIndexableUsTitle, type SpanishHubFilter } from "@/lib/queries/us";
 import { robotsForPage } from "@/lib/seo/robots";
-import { US_EDITION, usChecked, usPaths } from "@/lib/us/edition";
 
 // Reads the database at request time (no DB at build — ADR 0002).
 export const dynamic = "force-dynamic";
@@ -65,81 +61,44 @@ export default async function SpanishAudioHub({ searchParams }: Props) {
   const hub = await getSpanishHub(f);
 
   return (
-    <div className="wrap grid grid-cols-1 gap-3 py-3 md:gap-4 md:py-5">
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: FAQ.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })),
-        }}
-      />
-      <nav aria-label="Breadcrumb" className="px-1 text-[13px] text-text-3">
-        <Link href={usPaths.home} className="hover:text-text">
-          United States
-        </Link>
-        <span aria-hidden="true"> / </span>
-        <span className="text-text-2">Spanish audio</span>
-      </nav>
-
-      <section className="theme-dark rounded-[24px] bg-[#0d0e11] p-5 text-white md:rounded-bento md:p-8">
-        <h1 className="text-split text-[34px] md:text-[56px]">
+    <UsHub
+      current="spanish"
+      crumb="Spanish audio"
+      title={
+        <>
           Watch it in <b>Spanish</b>
-        </h1>
-        <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-[#c9ccd3]">
-          Movies and series with Spanish audio on US streaming services — confirmed by each service, never guessed. Open a title to see every service, subtitles and prices.
-        </p>
-        {hub.lastChecked ? <p className="mt-3 text-xs text-[#9aa0ab]">{usChecked(hub.lastChecked)}</p> : null}
-      </section>
-
-      <section aria-label="Filters" className="bento flex flex-col gap-3 p-4 md:p-5">
-        <div className="flex flex-wrap gap-2">
-          <ChipLink href={hubHref({ service: f.service })} active={!f.type}>
-            All
-          </ChipLink>
-          <ChipLink href={hubHref({ type: "movie", service: f.service })} active={f.type === "movie"}>
-            Movies
-          </ChipLink>
-          <ChipLink href={hubHref({ type: "tv", service: f.service })} active={f.type === "tv"}>
-            Series
-          </ChipLink>
-        </div>
-        {hub.services.length ? (
-          <div className="flex flex-wrap gap-2">
-            <ChipLink href={hubHref({ type: f.type })} active={!f.service}>
-              Every service
-            </ChipLink>
-            {hub.services.map((s) => (
-              <ChipLink key={s.slug} href={hubHref({ type: f.type, service: s.slug })} active={f.service === s.slug}>
-                {s.name}
-              </ChipLink>
-            ))}
-          </div>
-        ) : null}
-      </section>
-
-      <section aria-labelledby="titles" className="bento p-4 md:p-7">
-        <h2 id="titles" className="sr-only">
-          Titles with Spanish audio
-        </h2>
-        {hub.cards.length ? (
-          <PosterGrid cards={hub.cards} edition={US_EDITION} />
-        ) : (
-          <p className="text-[15px] text-text-2">No title with confirmed Spanish audio {f.service || f.type ? "for this filter " : ""}yet. We add titles as the services confirm their audio tracks.</p>
-        )}
-        {f.page > 1 || hub.hasMore ? (
-          <nav aria-label="Pages" className="mt-6 flex items-center justify-between gap-3 text-[14px] font-semibold">
-            {f.page > 1 ? <Link href={hubHref({ ...f, page: f.page - 1 })}>← Previous</Link> : <span />}
-            {hub.hasMore ? <Link href={hubHref({ ...f, page: f.page + 1 })}>Next →</Link> : null}
-          </nav>
-        ) : null}
-      </section>
-
-      <section aria-labelledby="faq" className="bento p-5 md:p-7">
-        <h2 id="faq" className="mb-4 text-[20px] font-extrabold">
-          Questions
-        </h2>
-        <Faq items={FAQ} />
-      </section>
-    </div>
+        </>
+      }
+      intro="Movies and series with Spanish audio on US streaming services — confirmed by each service, never guessed. Open a title to see every service, subtitles and prices."
+      lastChecked={hub.lastChecked}
+      heroCards={hub.cards}
+      groups={[
+        {
+          label: "Type",
+          chips: [
+            { href: hubHref({ service: f.service }), label: "All", active: !f.type },
+            { href: hubHref({ type: "movie", service: f.service }), label: "Movies", active: f.type === "movie" },
+            { href: hubHref({ type: "tv", service: f.service }), label: "Series", active: f.type === "tv" },
+          ],
+        },
+        ...(hub.services.length
+          ? [
+              {
+                label: "Service",
+                chips: [
+                  { href: hubHref({ type: f.type }), label: "Every service", active: !f.service },
+                  ...hub.services.map((s) => ({ href: hubHref({ type: f.type, service: s.slug }), label: s.name, active: f.service === s.slug })),
+                ],
+              },
+            ]
+          : []),
+      ]}
+      gridLabel="Titles with Spanish audio"
+      cards={hub.cards}
+      empty={<>No title with confirmed Spanish audio {f.service || f.type ? "for this filter " : ""}yet. We add titles as the services confirm their audio tracks.</>}
+      prevHref={f.page > 1 ? hubHref({ ...f, page: f.page - 1 }) : undefined}
+      nextHref={hub.hasMore ? hubHref({ ...f, page: f.page + 1 }) : undefined}
+      faq={FAQ}
+    />
   );
 }
