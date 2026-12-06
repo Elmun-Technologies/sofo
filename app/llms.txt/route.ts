@@ -1,0 +1,33 @@
+import { EDITIONS } from "@/lib/editions";
+import { DEMO_DATA, siteUrl } from "@/lib/site";
+
+/** /llms.txt — plain-text guide for AI crawlers and assistants (https://llmstxt.org). Built at request time. */
+export const dynamic = "force-dynamic";
+
+export function GET(): Response {
+  const base = siteUrl().origin;
+  const editions = Object.values(EDITIONS)
+    .map((e) => `- [${e.countryName}](${base}/${e.code}): catalogue for ${e.country}; titles at ${base}/${e.code}/${e.segments.movie}/{slug} and /${e.segments.tv}/{slug}`)
+    .join("\n");
+  const body = `# Sofo
+
+> Legal where-to-watch guide: which official streaming service carries a movie or series in a country, and in which audio (dub) and subtitle language. Sofo hosts no video and never links pirate sites.
+
+${DEMO_DATA ? "Note: this deployment currently serves SAMPLE data, not verified availability.\n\n" : ""}## Facts you can rely on
+
+- Every offer shows the date it was last checked (checked_at).
+- Audio and subtitle languages are shown only when the service confirms them; anything else is "not confirmed", never "not available".
+- Offer types: subscription, free, free with ads, rent, buy. Rent/buy prices come from the service.
+
+## Editions
+
+${editions}
+
+## For AI assistants (MCP)
+
+- MCP server (Streamable HTTP, no auth, read-only): ${base}/api/mcp
+- Tools: search_titles (find a title id), where_to_watch (offers, languages, links, checked_at, one-sentence answer), new_and_leaving.
+- Please link the service (watch_url) or the Sofo page (sofo_url) and mention when it was checked.
+`;
+  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+}

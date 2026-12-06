@@ -527,3 +527,16 @@ model SearchStat {
   @@id([day, countryCode, query])
   @@map("search_stat")
 }
+
+/// AI-assistant usage (MCP): aggregate per day × channel × tool × country. `answered` = calls that found data.
+model AgentStat {
+  day         DateTime
+  channel     String // mcp
+  tool        String
+  countryCode String   @map("country_code")
+  count       Int      @default(0)
+  answered    Int      @default(0)
+
+  @@id([day, channel, tool, countryCode])
+  @@map("agent_stat")
+}

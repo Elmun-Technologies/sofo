@@ -128,6 +128,12 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
         <Panel title="Zero-result searches · 7 days">
           <BarList rows={d.zeroSearches.map((s) => ({ key: s.query, label: s.query, value: s.count }))} empty="No zero-result searches" />
         </Panel>
+        <Panel title="AI assistant calls (MCP) · 30 days">
+          <BarList
+            rows={d.agentCalls.map((a) => ({ key: a.tool, label: `${a.tool} · ${a.count ? Math.round((a.answered / a.count) * 100) : 0}% answered`, value: a.count }))}
+            empty="No assistant calls yet — /api/mcp"
+          />
+        </Panel>
       </div>
     </>
   );

@@ -78,3 +78,11 @@ Zaxira: `pnpm selfhost:backup` (online, tekshirilgan, default 7 nusxa); kunlik t
 - Haqiqiy ma'lumot kirgach: `pnpm seo:sync-pages`, so'ng sifat darvozasi (`lib/quality-gate.ts`) natijalarini ko'rib chiqish.
 - Lighthouse / Core Web Vitals — production domenda.
 - 90-kun gate: 4 000+ indekslangan sahifa, 50 000+ oylik organik tashrif, 10%+ outbound click.
+
+## 8. AI assistentlar (MCP) va o'sish rejasi (2026-12-06)
+
+Strategiya: `docs/research/2026-12-06-growth-strategy-tr-us.md`.
+
+- MCP server `https://<domen>/api/mcp` deploy bilan birga ishlaydi (kalit kerak emas). Domen ulangach uni bepul kataloglarga qo'shing: official MCP Registry, Smithery, Glama, mcp.so. ChatGPT ilovasi katalogi — kompaniya tasdig'idan keyin.
+- Foydalanish statistikasi: `/admin` → "AI assistant calls (MCP) · 30 days".
+- US edition boshlanganda Streaming Availability kvotasini (1 000/oy) TR va US orasida bo'lish kerak: Coolify scheduled task argumentlari (deploy egasi o'zgartiradi).

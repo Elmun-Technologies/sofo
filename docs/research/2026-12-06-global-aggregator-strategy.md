@@ -186,6 +186,8 @@ Mahalliy konnektor bilan birinchi bo'lib qaytariladiganlar shular.
 
 ## 9. Ochiq savollar (founder)
 
+> **Javob berildi (2026-12-06):** `2026-12-06-growth-strategy-tr-us.md` §0 — UZ hozir yo'q, JustWatch API yo'q, byudjet minimal, bozor TR + US, maqsad exit.
+
 1. Uzmovi o'rniga O'zbekiston uchun Allplay/iTV/Kinopoisk bilan ishlaymizmi? Rasmiy feed so'rash kerak.
 2. JustWatch'ga qaramlikdan qochish qarori (TASK-004) global vizyon uchun qayta ko'rib chiqiladimi?
 3. API'lar uchun oylik byudjet qancha? Bu davlatlar va yangilanish chastotasini belgilaydi.

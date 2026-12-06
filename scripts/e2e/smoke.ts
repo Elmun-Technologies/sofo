@@ -73,6 +73,17 @@ async function main() {
     check(`${p} has twitter:card`, /<meta name="twitter:card" content="[^"]+"/.test(r.body));
   }
 
+  // 3c. AI surfaces: /llms.txt and the MCP endpoint (read-only, no auth).
+  const llms = await get("/llms.txt");
+  check("/llms.txt → 200 and names the MCP endpoint", llms.status === 200 && /\/api\/mcp/.test(llms.body), `status ${llms.status}`);
+  const mcp = await fetch(base + "/api/mcp", {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "user-agent": "sofo-smoke/1.0" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+  });
+  const tools = mcp.ok ? (((await mcp.json()) as { result?: { tools?: { name: string }[] } }).result?.tools ?? []).map((t) => t.name) : [];
+  check("MCP tools/list offers where_to_watch", tools.includes("where_to_watch"), `status ${mcp.status}`);
+
   // 4. Pick a movie and a series from the catalogue.
   const titles: string[] = [];
   for (const [list, kind] of [[`/${edition}/filmler`, "film"], [`/${edition}/diziler`, "dizi"]] as const) {

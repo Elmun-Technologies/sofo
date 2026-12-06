@@ -55,7 +55,7 @@ Qaror va sabablar: `docs/adr/0001-tech-stack.md`, `docs/adr/0002-cloudflare-d1.m
 /app                 Next.js routes: (editions)/ → "/", [lang]/ → editions
 /components          shared UI (header, footer, tab bar, logo)
 /lib                 domain logikasi, db client, editions, seo, sources
-/prisma              schema.prisma (26 model, validate ✓), migrations
+/prisma              schema.prisma (27 model, validate ✓), migrations
 /scripts/ingest      metadata va availability ingest
 /scripts/seo         sitemap, indeksatsiya rejasi
 /docs                PRD.md (v2), data-model.md, adr/
@@ -120,6 +120,7 @@ Founder qarori (2026-11-25): DS3 "Netflix shabloni"dek ko'rindi. Yangi yo'nalish
 
 ## Key documents
 
+- `docs/research/2026-12-06-growth-strategy-tr-us.md` — **amaldagi strategiya** (founder qarorlari 2026-12-06): TR + US, minimal xarajat, exit; bo'shliqlar (türkçe dublaj, US ispancha audio, FAST, Public Domain Day 2027, turk seriallari ispan/ingliz tilida, AI/MCP); 90 kunlik reja. UZ mahalliy servislar va JustWatch API — yo'q.
 - `docs/research/2026-12-06-global-aggregator-strategy.md` — global AI agregator vizyoni: raqobat, data manbalari (200+ davlat), legal registr (Uzmovi rad etildi), PD/FAST qatlami, Ask Sofo + MCP, bosqichli reja (founder qarori kutilmoqda).
 - `docs/design-system.md` — DS4 dizayn tizimi (tokenlar, theme-dark, komponentlar); DS3 arxivi pastda.
 - `docs/HANDOFF.md` — founder tomonidan ulanadigan narsalar ro'yxati.
@@ -166,6 +167,13 @@ URL hajmi: MVP ≈ 510 indekslanadigan (TR), 12 oyda ≈ 30 000 (TR+US+FR). Mobi
 ## No counts in the UI (founder qarori, 2026-11-28)
 
 Katalog hajmini ko'rsatuvchi sonlar saytda **yo'q** (sarlavha yonidagi son, platforma kartochkalari, filtr/menyu sonlari, tab belgilari, "N titles" meta-tavsiflar, hub/ro'yxat statistikasi). Sabab: kichik raqamlar platforma obro'sini tushiradi. Yangi komponentda katalog/ro'yxat soni chiqarmang. Istisnolar: bitta nomning faktlari (fasl/qism, yil, davomiylik, reyting, "Part n of N") va foydalanuvchining o'z "My list" hisoblagichlari.
+
+## AI surfaces — MCP server (2026-12-06)
+
+- `POST /api/mcp` — public, read-only MCP server (Streamable HTTP, stateless, JSON responses only; GET/DELETE 405). Core `lib/mcp/protocol.ts` (pure JSON-RPC, unit-tested; protocol versions 2025-11-25 … 2024-11-05, batch ≤ 10, body 64 KiB, 120 req/min per IP). Tools `lib/mcp/sofo-tools.ts`: `search_titles`, `where_to_watch` (all active offers with confirmed audio/subtitle languages, `watch_url`, `checked_at`, `leaving_at`, one-sentence `answer` from `lib/mcp/answer.ts` = short-answer rules), `new_and_leaving`. Bad arguments → tool error (`isError`) the model can fix; `country` = edition country (only TR today).
+- Rules in every answer: legal services only, `checked_at`, unlisted language = unconfirmed (never "not available"); demo deployment adds `sample_data: true` + warning. Sofo links carry `utm_source=mcp`.
+- Usage KPI: `agent_stat` (migration 0004; day × channel × tool × country, `count`/`answered`, no queries stored) → /admin "AI assistant calls" panel. `/llms.txt` describes the site and the MCP endpoint.
+- Tests: `tests/e2e/mcp.e2e.ts` (api project; read-only, also runs against a deployed site), smoke checks `/llms.txt` + `tools/list`. Interop checked with the official `@modelcontextprotocol/sdk` client (1.32.2, StreamableHTTPClientTransport). Next: register in MCP registries once the domain is live (founder).
 
 ## Value features (TASK-051, 2026-11-03)
 

@@ -24,7 +24,7 @@ export async function getDashboard(e: Edition, now = new Date()) {
   const freshSince = new Date(now.getTime() - FRESH_HOURS * HOUR);
   const offerWhere = { countryCode: e.country, isActive: true, seasonId: null } satisfies Prisma.OfferWhereInput;
 
-  const [titles, titlesNew, offersActive, offersFresh, lastIngest, perService, eventsByType, latestEvents, openReports, topSearches, zeroSearches, inventory] =
+  const [titles, titlesNew, offersActive, offersFresh, lastIngest, perService, eventsByType, latestEvents, openReports, topSearches, zeroSearches, inventory, agentCalls] =
     await Promise.all([
       db.title.count({ where: { localizations: { some: { lang: e.contentLang } } } }),
       db.title.count({ where: { localizations: { some: { lang: e.contentLang } }, createdAt: { gte: weekAgo } } }),
@@ -55,6 +55,11 @@ export async function getDashboard(e: Edition, now = new Date()) {
         take: 8,
       }),
       getPageInventory(e, now),
+      db.agentStat.groupBy({
+        by: ["tool"],
+        where: { countryCode: e.country, day: { gte: new Date(now.getTime() - 30 * 24 * HOUR) } },
+        _sum: { count: true, answered: true },
+      }),
     ]);
 
   const services = await db.service.findMany({ where: { id: { in: perService.map((s) => s.serviceId) } }, select: { id: true, name: true, slug: true } });
@@ -97,6 +102,9 @@ export async function getDashboard(e: Edition, now = new Date()) {
     },
     topSearches: topSearches.map((s) => ({ query: s.query, count: s._sum.count ?? 0 })),
     zeroSearches: zeroSearches.map((s) => ({ query: s.query, count: s._sum.count ?? 0 })),
+    agentCalls: agentCalls
+      .map((a) => ({ tool: a.tool, count: a._sum.count ?? 0, answered: a._sum.answered ?? 0 }))
+      .sort((a, b) => b.count - a.count),
   };
 }
 
