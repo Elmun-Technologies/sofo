@@ -15,9 +15,9 @@ type Check = { name: string; ok: boolean; detail?: string };
 const results: Check[] = [];
 const check = (name: string, ok: boolean, detail?: string) => results.push({ name, ok, detail });
 
-async function get(path: string): Promise<{ status: number; body: string; url: string }> {
+async function get(path: string): Promise<{ status: number; body: string; url: string; headers: Headers }> {
   const res = await fetch(base + path, { redirect: "follow", headers: { "user-agent": "sofo-smoke/1.0" } });
-  return { status: res.status, body: await res.text(), url: res.url };
+  return { status: res.status, body: await res.text(), url: res.url, headers: res.headers };
 }
 
 const attr = (tag: string, name: string) => new RegExp(`${name}="([^"]*)"`, "i").exec(tag)?.[1] ?? null;
@@ -49,6 +49,18 @@ async function main() {
     check("robots.txt lists the sitemap", /sitemap:\s*\S+\/sitemap\.xml/i.test(robots.body));
     check("live robots.txt does not disallow the whole site", !/^Disallow:\s*\/\s*$/im.test(robots.body));
   }
+
+  // 3a. Security headers (next.config.ts → lib/http/security-headers.ts) on HTML and on a static route.
+  for (const p of [`/${edition}`, `/robots.txt`]) {
+    const h = (await get(p)).headers;
+    check(`${p}: X-Content-Type-Options nosniff`, h.get("x-content-type-options") === "nosniff");
+    check(`${p}: CSP frame-ancestors`, /frame-ancestors 'self'/.test(h.get("content-security-policy") ?? ""), h.get("content-security-policy") ?? "missing");
+    check(`${p}: Strict-Transport-Security`, /max-age=\d+/.test(h.get("strict-transport-security") ?? ""));
+    check(`${p}: Referrer-Policy`, h.get("referrer-policy") === "strict-origin-when-cross-origin");
+    check(`${p}: no X-Powered-By`, !h.has("x-powered-by"));
+  }
+  const font = await get("/fonts/Manrope-OFL.txt");
+  if (font.status === 200) check("/fonts/* long Cache-Control", /max-age=2592000/.test(font.headers.get("cache-control") ?? ""), font.headers.get("cache-control") ?? "missing");
 
   // 3b. Default social-card coverage (23-bosqich: layout default OG). Every page — title or not —
   // must carry og:* / twitter tags; the og:image target must actually resolve on this deployment.

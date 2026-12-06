@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
 import { track } from "@/lib/client/analytics";
 import { usePrefs, type Prefs } from "@/lib/client/prefs";
@@ -9,11 +10,12 @@ import { dubTerm, subTerm } from "@/lib/lang";
 import { CheckIcon, ChevronRightIcon, GlobeIcon } from "../icons";
 import { buttonClass } from "../ui/button";
 import { ServiceLogo } from "../ui/service-logo";
+import { useConsent } from "./consent";
 import { Dialog, useHydrated } from "./dialog";
 import { serviceOptions, type ServiceOption } from "./service-names";
 
 type Props = {
-  edition: Pick<Edition, "code" | "countryName" | "contentLang" | "coreServices">;
+  edition: Pick<Edition, "code" | "countryName" | "contentLang" | "coreServices"> & { home: string };
   /** Service rows with logos (optional; falls back to wordmark tiles) */
   services?: ServiceOption[];
 };
@@ -22,7 +24,10 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * First-visit onboarding (PRD 7.4, boards Onboarding / MOnboarding): edition + UI language → audio
- * preference → my services. "Skip" on every step; shown once per browser on edition pages.
+ * preference → my services. "Skip" on every step; shown once per browser.
+ *
+ * Only on the edition home page and only after the cookie choice: visitors who land on a title page
+ * from search must see the answer they came for, never two stacked overlays (LCP, bounce rate).
  */
 export function OnboardingModal({ edition, services }: Props) {
   const hydrated = useHydrated();
@@ -32,8 +37,10 @@ export function OnboardingModal({ edition, services }: Props) {
   const [audio, setAudio] = useState<Prefs["audio"] | null>(null);
   const [picked, setPicked] = useState<string[] | null>(null);
   const id = useId();
+  const pathname = usePathname();
+  const { consent } = useConsent();
 
-  if (!hydrated || prefs.onboarded || closed) return null;
+  if (!hydrated || prefs.onboarded || closed || consent === null || pathname !== edition.home) return null;
 
   const chosenAudio = audio ?? prefs.audio;
   const chosenServices = picked ?? prefs.services;
@@ -130,7 +137,7 @@ export function OnboardingModal({ edition, services }: Props) {
                         on ? "bg-text/8 text-text ring-[1.5px] ring-text" : "text-text-2 ring-1 ring-hairline hover:text-text hover:ring-hairline-strong"
                       }`}
                     >
-                      <ServiceLogo slug={s.slug} name={s.name} logoPath={s.logoPath} size={44} />
+                      <ServiceLogo slug={s.slug} name={s.name} logoPath={s.logoPath} size={44} decorative />
                       <span className="max-w-full truncate">{s.name}</span>
                       {on ? (
                         <span aria-hidden="true" className="absolute top-1.5 right-1.5 flex size-[18px] items-center justify-center rounded-full bg-text text-ink">

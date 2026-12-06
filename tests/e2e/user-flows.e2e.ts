@@ -29,17 +29,30 @@ async function returningVisitor(page: Page) {
   });
 }
 
-test("first visit can skip onboarding and reject analytics", async ({ page }) => {
+test("first visit: cookie choice first, then onboarding; skip and reject analytics", async ({ page }) => {
   await page.goto("/tr");
   const dialog = page.getByRole("dialog", { name: "Where do you watch?" });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "Skip", exact: true }).click();
+  // Never two overlays at once: onboarding waits for the cookie decision.
+  await expect(page.getByRole("region", { name: "Your privacy" })).toBeVisible();
   await expect(dialog).toBeHidden();
   await page.getByRole("button", { name: "Only essential", exact: true }).click();
   await expect(page.getByRole("region", { name: "Your privacy" })).toBeHidden();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("sofo:consent:v1")!).analytics)).toBe(false);
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Skip", exact: true }).click();
+  await expect(dialog).toBeHidden();
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("a search landing on a title page is never blocked by onboarding", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("sofo:consent:v1", JSON.stringify({ analytics: false, decidedAt: new Date().toISOString(), version: 1 }));
+  });
+  await page.goto("/tr/film/vahsi-robot");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Vahşi Robot");
+  await page.waitForTimeout(300);
   await expect(page.getByRole("dialog")).toBeHidden();
 });
 

@@ -209,6 +209,9 @@ async function insertReport(note: string) {
 }
 
 test.describe("server action protocol", () => {
+  // The admin panel counters are per instance: tests that trigger origin rejections must not run
+  // concurrently with the counter assertion, or the "+2" delta picks up a neighbour's rejection.
+  test.describe.configure({ mode: "serial" });
   test("report action accepts a real no-JS form POST and stores the row", async ({ request, baseURL }) => {
     const envelope = await actionEnvelope(request, "/tr/film/vahsi-robot", "titleId");
     const note = `protokol-happy-${Date.now()}-${process.pid}`;

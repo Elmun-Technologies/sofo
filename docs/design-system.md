@@ -1,4 +1,65 @@
-# Sofo design system — DS4 "Sofo Market" (2026-11-25, current)
+# Sofo design system — v3 "Cinema bento" (2026-12-05, current)
+
+Founder brief (2026-12-04/05): the site must look global and dense, with as much as possible on the first desktop
+screen. Style source: the QClay capabilities deck (light display type with one bold word, rounded bento
+panels, black cinema islands, outline numerals, pill tags, round arrow buttons). Approved mockup (v3):
+https://claude.ai/artifact/33GnGBsafVNxtQBbEfqiui (desktop 1440 + mobile 390). DS4 structure (Catalogue
+mega-menu, filter sidebar, title tabs) stays; v3 changes the look. Rolled out page by page: **home, header
+and footer first**; title page, catalogue and search follow after their mockups are approved.
+
+## Principles
+
+1. **Grey page, rounded panels.** Bento pages use `bento-page` (`--color-page #EEF0F3`) with white `bento`
+   panels (radius 24 px phones / 28 px from md), even 10 px (phone) / 16 px (md+) gaps, max width 1376.
+2. **Black cinema islands.** Hero bento, trailers, anime and the platform intro are `theme-dark` blocks on
+   `#0D0E11`, inner cards `#17181C`, rows separated by `#25262C`.
+3. **Split headings.** `text-split`: weight 300, tracking −0.045em, one `<b>` word at 800
+   ("Top 10 in **Türkiye**", "Never miss **a dub.**"). Section titles inside panels stay 800.
+4. **Outline numerals** (`numeral-outline`) for Top 10 ranks; light `01`–`04` counters on feature cards.
+5. **Round orange arrow** (`SeeAll`) instead of text-only "See all"; label hidden on phones in panel headers.
+6. **Real data only, no counts** (CLAUDE.md): Trending = TMDB popularity among titles with a confirmed dub;
+   Live changes = `availability_event` (added, audio/subtitle added in the edition language, leaving,
+   removed); Last chance = active offers with `leavingAt`; Coming to digital = release tracker. A block
+   without data is not rendered. No "Ask Sofo" entry until that search exists.
+7. Orange = action, language = badge, never guess — unchanged from DS4.
+
+## Home (app/[lang]/page.tsx, components/home/bento.tsx)
+
+Cinema bento (carousel with thumbnail strip + progress, `HeroCarousel`; "Trending with türkçe dublaj" tabs;
+Last chance; Live changes) → 10 colour category tiles → Top 10 (Movies/Series tabs, `SegmentTabs`) →
+Platforms (dark intro + 5 cards: price from, offer type, 3 posters) → Just dubbed / New this week panels →
+4 feature cards → New trailers (dark) → Anime + Kids pair → My services → Coming to digital + Collections →
+Why sofo pills → orange alerts panel + TR SEO copy. Hero CTA "Watch on <service>" is the deterministic short
+answer's cheapest streaming offer (`computeShortAnswer`), tracked through `OutboundLink`.
+Only the first hero backdrop is in the HTML; the next one warms after it loads, the rest on demand.
+
+## Rollout status (2026-12-06)
+
+All pages are on v3 (founder approved the full canvas, 72 boards). Patterns:
+
+- **Title pages** (`components/title/title-page.tsx`, season page): black hero island (poster, split facts,
+  short answer in a glass card, "Where to watch" offer cards — cheapest highlighted orange), white sticky tab bar
+  (`TitleTabs` with the outbound CTA on lg+), bento rows 7/5: audio & subtitles + follow · seasons · history +
+  change log · about + cast · dark trailers · questions · watch order · more like this.
+- **Catalogue** (`components/catalog/catalog-page.tsx`): split H1 + type switcher, dark picture genre tiles,
+  white filter panel (dark checkboxes), toolbar panel (active pills or quick picks + sort), grid panel, about panel.
+- **Search** (`app/[lang]/ara/page.tsx`): header panel, black top-result island, "More matches" panel.
+- **Everything else**: `bento-page` + `bento-stack`. Direct `wrap` children of `bento-stack` render as white
+  panels (24/28 radius, 16/28 gutters); `section-y` padding shrinks to 20/28; breadcrumbs stay bare; a leading
+  `rule` is hidden; blocks with their own `bg-*` or `theme-dark` keep their fill. New pages should compose
+  panels explicitly (`bento` + `BentoHead`) rather than rely on the legacy mapping.
+- Headings: `BentoHead` (light words + one `<b>`); `ValueHero`/`EditorialHero` render the grey second half
+  of a title as the bold word.
+
+## Header / footer
+
+Utility strip is dark (`#0D0E11`, links hover `#FF7A47`); main bar white; footer is a dark island
+(`theme-dark`), editions as chips. Mobile header keeps logo + search/alerts/list icons (Search is also in
+the tab bar; no Main nav landmark on phones — E2E relies on it).
+
+---
+
+# DS4 "Sofo Market" (2026-11-25) — structure still current, look superseded by v3
 
 Founder brief (2026-11-25): DS3 read as "a Netflix template". References: **santehnika-online.ru** (structure
 and mechanics of a big catalogue store — "a movie is the product") and **ivi.ru** (cinema accents, language

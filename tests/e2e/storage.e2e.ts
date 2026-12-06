@@ -14,8 +14,9 @@ for (const failure of ["blocked", "quota"] as const) {
       }
     }, failure);
     await page.goto("/tr/film/vahsi-robot");
-    await page.getByRole("dialog").getByRole("button", { name: "Skip", exact: true }).click();
+    // Onboarding only opens on the edition home; a title page shows just the cookie choice.
     await page.getByRole("button", { name: "Only essential", exact: true }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
     await expect(page.getByRole("region", { name: "Your privacy" })).toBeHidden();
     await page.getByRole("button", { name: "My list", exact: true }).click();
     await expect(page.getByRole("button", { name: "In my list", exact: true })).toHaveAttribute("aria-pressed", "true");
@@ -38,8 +39,8 @@ test("invalid preference, recent-search and consent values recover safely", asyn
     localStorage.setItem("sofo:consent:v1", '{"analytics":"yes"}');
   });
   await page.goto("/tr/ara");
-  await page.getByRole("dialog").getByRole("button", { name: "Skip", exact: true }).click();
   await page.getByRole("button", { name: "Only essential", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   const search = page.getByRole("main").getByRole("combobox").first();
   await search.fill("vahsi robot");
   await expect(page.getByRole("option").filter({ hasText: "Vahşi Robot" }).first()).toBeVisible();

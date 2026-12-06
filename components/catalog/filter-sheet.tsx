@@ -65,7 +65,7 @@ export function FilterSheet({ base, filters, dubLabel, subLabel, localLang, serv
           setDraft(filters);
           setOpen(true);
         }}
-        className={`${buttonClass(activeCount ? "primary" : "ghost")} ${className}`}
+        className={`${buttonClass("primary")} ${className}`}
       >
         <FilterIcon className="size-4" />
         Filters

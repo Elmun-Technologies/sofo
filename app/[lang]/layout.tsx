@@ -62,7 +62,7 @@ export default async function EditionLayout({ children, params }: LayoutProps<"/
         <SiteFooter edition={edition} />
         <TabBar routes={edition.routes} />
         <OnboardingModal
-          edition={{ code: edition.code, countryName: edition.countryName, contentLang: edition.contentLang, coreServices: edition.coreServices }}
+          edition={{ code: edition.code, countryName: edition.countryName, contentLang: edition.contentLang, coreServices: edition.coreServices, home: edition.routes.home }}
           services={services}
         />
         <CookieBanner privacyHref={edition.routes.privacy} />

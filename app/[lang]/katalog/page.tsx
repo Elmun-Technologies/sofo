@@ -55,8 +55,10 @@ export default async function CatalogIndexPage({ params }: PageProps<"/[lang]/ka
   ];
 
   return (
-    <div className="wrap pt-5 pb-14 md:pt-10 md:pb-24">
-      <h1 className="text-h1">Catalogue</h1>
+    <div className="bento-page pb-6 md:pb-10">
+      <div className="bento-stack">
+      <div className="wrap section-y">
+      <h1 className="text-split text-[30px] md:text-[48px]">The <b>catalogue</b></h1>
 
       <ul className="mt-5 divide-y divide-hairline overflow-hidden rounded-panel bg-surface">
         {sections.map((s) => (
@@ -88,6 +90,8 @@ export default async function CatalogIndexPage({ params }: PageProps<"/[lang]/ka
           ))}
         </ul>
       </section>
+      </div>
+      </div>
     </div>
   );
 }

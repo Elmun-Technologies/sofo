@@ -40,7 +40,8 @@ export default async function KidsPage({ params }: PageProps<"/[lang]/cocuk">) {
   ];
 
   return (
-    <>
+    <div className="bento-page pb-6 md:pb-10">
+      <div className="bento-stack">
       <header className="wrap pt-6 pb-8 md:pt-12 md:pb-14">
         <div className="flex items-end justify-between gap-12">
           <div className="min-w-0 flex-1">
@@ -99,19 +100,19 @@ export default async function KidsPage({ params }: PageProps<"/[lang]/cocuk">) {
       ) : (
         <>
           <KidsRow id="kids-dub" title={`Family favourites in ${lang}`} cards={data.favourites} edition={e} href={e.routes.dubHub} />
-          <section className="wrap py-4 md:py-6">
+          <section className="wrap bg-transparent px-0 md:px-0">
             <ParentSettings langLabel={lang} myListHref={e.routes.myList} />
           </section>
           <KidsRow id="kids-short" title="Short & sweet" sub="Under 100 minutes" cards={data.short} edition={e} />
           <KidsRow id="kids-series" title="Series for kids" cards={data.series} edition={e} />
-          <div id="kids-services" className="scroll-mt-24">
+          <div id="kids-services" className="flex scroll-mt-24 flex-col gap-2.5 md:gap-4">
             {data.byService.map((s) => (
               <KidsRow key={s.slug} title={`Kids on ${s.name}`} sub={`${lang} dub first`} cards={s.cards} edition={e} href={paths.service(e, s.slug)} />
             ))}
           </div>
         </>
       )}
-      <div className="pb-10 md:pb-16" />
-    </>
+      </div>
+    </div>
   );
 }

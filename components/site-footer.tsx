@@ -14,21 +14,21 @@ const cap = (s: string, locale: string) => s.replace(/^./, (c) => c.toLocaleUppe
 export function SiteFooter({ edition }: { edition: Edition }) {
   const r = edition.routes;
   return (
-    <footer className="mt-16 rounded-t-[28px] bg-surface md:mt-24 md:rounded-t-[40px]">
+    <footer className="theme-dark bg-[#0d0e11] text-[#c7cad1] [&_a:hover]:!text-[#ff7a47]">
       <div className="wrap flex flex-col gap-3 border-b border-hairline py-6 md:flex-row md:items-center md:gap-6">
-        <p className="flex items-center gap-3 text-[17px] font-extrabold tracking-[-0.015em] md:text-[19px]">
+        <p className="flex items-center gap-3 text-[17px] font-extrabold tracking-[-0.015em] text-white md:text-[19px]">
           <span className="inline-flex size-10 items-center justify-center rounded-full bg-[#229ED9] text-white">
             <TelegramIcon className="size-5" />
           </span>
           Get new Turkish dubs first
         </p>
-        <Link href={`${r.myList}#alerts`} className="inline-flex h-11 w-fit items-center rounded-button bg-text px-5 text-sm font-bold text-ink hover:bg-text/85 hover:text-ink md:ml-auto">
+        <Link href={`${r.myList}#alerts`} className="inline-flex h-11 w-fit items-center rounded-button bg-orange px-5 text-sm font-extrabold text-[#111317] hover:bg-orange-hover md:ml-auto [&:hover]:!text-[#111317]">
           Turn on alerts
         </Link>
       </div>
       <div className="wrap grid gap-10 py-12 md:py-14 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
         <div className="max-w-sm">
-          <Link href={r.home} className="inline-block hover:text-text">
+          <Link href={r.home} className="inline-block text-white">
             <Logo className="text-[28px]" />
           </Link>
           <p className="mt-4 text-sm leading-relaxed text-text-2">
@@ -79,13 +79,13 @@ export function SiteFooter({ edition }: { edition: Edition }) {
               Editions
             </span>
             {Object.values(EDITIONS).map((e) => (
-              <Link key={e.code} href={e.routes.home} className="inline-flex h-7 items-center gap-1.5 rounded-chip bg-text/8 px-2.5 font-bold text-text hover:text-text">
+              <Link key={e.code} href={e.routes.home} className="inline-flex h-7 items-center gap-1.5 rounded-[8px] bg-white px-2.5 font-bold text-[#0d0e11]">
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-available" />
                 {e.countryName}
               </Link>
             ))}
             {PLANNED_EDITIONS.map((n) => (
-              <span key={n} title="Coming soon" className="inline-flex h-7 items-center rounded-chip px-2.5 ring-1 ring-hairline ring-inset">
+              <span key={n} title="Coming soon" className="inline-flex h-7 items-center rounded-[8px] px-2.5 ring-1 ring-[#30323a] ring-inset">
                 {n}
               </span>
             ))}

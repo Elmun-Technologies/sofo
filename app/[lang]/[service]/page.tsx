@@ -57,10 +57,11 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/[servic
   const dubbedIds = new Set(data.newItems.filter((n) => n.card.dub).map((n) => n.card.id));
 
   return (
-    <>
+    <div className="bento-page pb-6 md:pb-10">
+      <div className="bento-stack">
       <ServiceHero edition={e} data={data} />
 
-      <PosterRow
+      <PosterRow bento
         title={`New on ${s.name}`}
         sub={newRange}
         cards={data.newItems.map((n) => n.card)}
@@ -69,7 +70,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/[servic
         meta={(c) => (c.year ? String(c.year) : null)}
         href={e.routes.newLeaving}
       />
-      <PosterRow
+      <PosterRow bento
         title={`Top 10 on ${s.name}`}
         sub={`Most popular in ${e.countryName}`}
         cards={data.top}
@@ -77,7 +78,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/[servic
         ranked
         badge={(c) => (c.dub ? <DubBadge>{code} dub</DubBadge> : c.sub ? <SubBadge>{code} sub</SubBadge> : "none")}
       />
-      <PosterRow
+      <PosterRow bento
         title={
           <>
             <span lang={e.hreflang}>{cap(dubTerm(e.contentLang))}</span> on {s.name}
@@ -90,6 +91,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/[servic
       />
       <ServiceLeaving edition={e} serviceName={s.name} items={data.leaving} />
       <ServiceCompare edition={e} data={data} />
-    </>
+      </div>
+    </div>
   );
 }

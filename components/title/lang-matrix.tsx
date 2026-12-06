@@ -78,7 +78,7 @@ export function LangMatrix({ offers, editionLang, originalLang }: { offers: Offe
   );
 
   return (
-    <div className="overflow-x-auto rounded-panel border border-hairline bg-surface">
+    <div className="overflow-x-auto rounded-[18px] border border-[#e3e5e9] bg-white">
       {table(keyRows, true)}
       {restRows.length ? (
         <details className="group border-t border-hairline">

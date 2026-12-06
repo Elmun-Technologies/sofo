@@ -62,7 +62,8 @@ export default async function TrailersPage({ params, searchParams }: PageProps<"
     .sort((a, b) => b.getTime() - a.getTime())[0];
 
   return (
-    <>
+    <div className="bento-page pb-6 md:pb-10">
+      <div className="bento-stack">
       <ValueHero
         tags={
           <>
@@ -209,7 +210,8 @@ export default async function TrailersPage({ params, searchParams }: PageProps<"
           })),
         }}
       />
-    </>
+      </div>
+    </div>
   );
 }
 

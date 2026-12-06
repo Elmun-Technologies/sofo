@@ -93,7 +93,8 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/[
   const roleTags = roles.length ? roles : data.knownFor ? [data.knownFor] : [];
 
   return (
-    <>
+    <div className="bento-page pb-6 md:pb-10">
+      <div className="bento-stack">
       {/* ── Header: photo (or initials), name, roles ── */}
       <header className="wrap pt-7 md:pt-14">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
@@ -244,6 +245,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/[
           Credits and photos from TMDB.
         </p>
       </section>
-    </>
+      </div>
+    </div>
   );
 }

@@ -7,7 +7,7 @@ const VARIANTS: Record<Variant, string> = {
   // Main neutral action: graphite fill, white text (DS4 "Sofo Market", light theme).
   primary: "bg-text text-ink hover:bg-text/85 hover:text-ink",
   // Sofo Orange — catalogue/search and the outbound "Watch on <service>" action. Dark text on orange (AA).
-  accent: "bg-orange text-text hover:bg-orange-hover hover:text-text active:bg-orange-press",
+  accent: "bg-orange text-[#111317] hover:bg-orange-hover hover:text-[#111317] active:bg-orange-press",
   // Soft grey fill (santehnika-style secondary).
   secondary: "bg-surface text-text hover:bg-surface-2 hover:text-text",
   ghost: "text-text ring-1 ring-inset ring-hairline-strong hover:bg-surface hover:text-text hover:ring-text/30",

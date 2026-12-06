@@ -7,9 +7,17 @@
 @theme {
   --color-orange: #ff5a1f;
   --color-orange-hover: #ff7a47;
-  --color-orange-press: #e04a12;
+  --color-orange-press: #c43d0b;
+  /* Orange used as text on light surfaces (≥ 4.5:1 on white and surface). Dark theme: orange-hover. */
+  --color-accent-text: #b93a0c;
   --color-orange-tint: #ffd5c7;
   --color-orange-deep: #fff1eb;
+
+  /* v3 "cinema bento" (2026-12-05): grey page behind white/black rounded panels. */
+  --color-page: #eef0f3;
+  --color-cinema: #0d0e11;
+  --color-cinema-2: #17181c;
+  --color-cinema-3: #25262c;
 
   /* DS3 neutrals: near-black, no tint — the artwork supplies the colour. */
   --color-ink: #ffffff;
@@ -24,22 +32,24 @@
   --color-hairline-strong: rgb(21 23 28 / 0.16);
 
   --color-text: #15171c;
-  --color-text-2: #586070;
-  --color-text-3: #667085;
+  --color-text-2: #4b5263;
+  /* ≥ 4.5:1 on white, surface, surface-2 and surface-3 (WCAG AA). */
+  --color-text-3: #5c6476;
 
   --color-dub: #2563eb;
-  --color-available: #16a34a;
-  --color-leaving: #d97706;
+  --color-available: #15803d;
+  --color-leaving: #b45309;
   --color-free: #7c3aed;
 
   /* DS3 radii: soft bento surfaces, pill controls. */
   --radius-chip: 999px;
   --radius-button: 12px;
   --radius-input: 12px;
-  --radius-poster: 10px;
+  --radius-poster: 12px;
   --radius-card: 16px;
   --radius-panel: 20px;
   --radius-hero: 20px;
+  --radius-bento: 28px;
 
   /* DS3 weights: light, large type. Names are remapped one-to-two steps down (800 = logo only). */
   --font-weight-medium: 500;
@@ -119,6 +129,9 @@
     scroll-padding-top: 188px;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+    /* Sub-pixel overflow (rounded panels, scrollers) must never scroll the page sideways on phones.
+       clip (not hidden) keeps position: sticky working. */
+    overflow-x: clip;
   }
   @media (prefers-reduced-motion: no-preference) {
     html {
@@ -235,6 +248,7 @@
   --color-available: #34d399;
   --color-leaving: #fbbf24;
   --color-free: #a78bfa;
+  --color-accent-text: #ff7a47;
   color: var(--color-text);
   color-scheme: dark;
 }
@@ -265,6 +279,89 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* ── v3 bento panels ──────────────────────────────────────────────────── */
+
+/** White rounded panel on the grey page (24 px radius on phones, 28 from md). */
+@utility bento {
+  border-radius: 24px;
+  background: #ffffff;
+  @media (width >= 768px) {
+    border-radius: var(--radius-bento);
+  }
+}
+/** Page backdrop for bento pages: grey field, panels stacked with an even gap. */
+@utility bento-page {
+  background: var(--color-page);
+}
+/**
+ * v3 page stack: grey page column (max 1376) whose direct children are panels. Legacy full-width
+ * sections (`wrap` + `section-y`) placed directly inside become white bento panels, so older page
+ * bodies adopt the v3 look without rewriting every block. Dark islands keep their own fill.
+ */
+@utility bento-stack {
+  margin-inline: auto;
+  display: flex;
+  width: 100%;
+  max-width: 1376px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 10px 0;
+  @media (width >= 768px) {
+    gap: 16px;
+    padding: 16px 32px 0;
+  }
+  & > .wrap {
+    max-width: none;
+    margin-inline: 0;
+    border-radius: 24px;
+    padding-inline: 16px;
+    @media (width >= 768px) {
+      border-radius: var(--radius-bento);
+      padding-inline: 28px;
+    }
+  }
+  & > .wrap:not(.theme-dark, [class*="bg-"]) {
+    background: #ffffff;
+  }
+  /* A hairline that used to separate full-width sections is redundant on top of a panel. */
+  & > .wrap > .rule:first-child,
+  & > .wrap > div > .rule:first-child {
+    display: none;
+  }
+  & > nav[aria-label="Breadcrumb"] {
+    background: transparent;
+    padding: 2px 6px 0;
+    @media (width >= 768px) {
+      padding-inline: 0;
+    }
+  }
+  & > .section-y {
+    padding-block: 20px;
+    @media (width >= 768px) {
+      padding-block: 28px;
+    }
+  }
+}
+/** QClay-style heading: light display type with one bold word (<b>). */
+@utility text-split {
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  & b,
+  & strong {
+    font-weight: 800;
+  }
+}
+/** Outlined oversized numeral (Top 10 ranks). */
+@utility numeral-outline {
+  font-weight: 800;
+  letter-spacing: -0.08em;
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #9aa0ab;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Type scale ───────────────────────────────────────────────────────── */
@@ -461,5 +558,15 @@
     text-decoration: underline;
     text-decoration-color: var(--color-hairline-strong);
     text-underline-offset: 3px;
+  }
+}
+
+/* Hero thumbnail progress line (inline animation; kept outside @theme so it is always emitted). */
+@keyframes hero-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
   }
 }

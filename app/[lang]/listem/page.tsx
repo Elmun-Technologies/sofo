@@ -15,9 +15,13 @@ export default async function MyListPage({ params }: PageProps<"/[lang]/listem">
   if (!edition) notFound();
   const services = await getServices(edition);
   return (
+    <div className="bento-page pb-6 md:pb-10">
+      <div className="bento-stack">
     <MyListClient
       edition={{ code: edition.code, country: edition.country, countryName: edition.countryName, contentLang: edition.contentLang, coreServices: edition.coreServices, routes: edition.routes }}
       services={services.map((s) => ({ slug: s.slug, name: s.name, logoPath: s.logoPath }))}
     />
+      </div>
+    </div>
   );
 }
