@@ -45,11 +45,17 @@ export async function hasRealData(db: SqlDb): Promise<boolean> {
   return (row?.n ?? 0) > 0;
 }
 
+/** Reference-data migrations: TR services (0002) and US services (0005). */
+const BASE_DATA_MIGRATIONS = ["0002_", "0005_"];
+
 /** Reference services can be newer than the bundled demo snapshot. All inserts are idempotent. */
 async function restoreBaseData(db: SqlDb): Promise<number> {
-  const base = MIGRATIONS.find((m) => m.name.startsWith("0002_"));
-  if (base) await execAll(db, base.statements);
-  return base?.statements.length ?? 0;
+  let n = 0;
+  for (const base of MIGRATIONS.filter((m) => BASE_DATA_MIGRATIONS.some((p) => m.name.startsWith(p)))) {
+    await execAll(db, base.statements);
+    n += base.statements.length;
+  }
+  return n;
 }
 
 /** Replaces all rows with the bundled sample data, shifted so the newest check is "now". */

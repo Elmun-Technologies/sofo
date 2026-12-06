@@ -297,3 +297,11 @@ export function mapTv(tr: TmdbTvDetails, en: TmdbTvDetails, country = "TR"): Tit
     ageRating: pickAgeRating([...tvRatings(tr), ...tvRatings(en)], country),
   };
 }
+
+/**
+ * Keeps only the given localizations. A data-only region (US) adds English names to titles new to the
+ * database and never a TR localization, so its titles do not enter the TR edition.
+ */
+export function withLocalizations(meta: TitleMetadata, langs: readonly string[]): TitleMetadata {
+  return { ...meta, localizations: meta.localizations.filter((l) => langs.includes(l.lang)) };
+}

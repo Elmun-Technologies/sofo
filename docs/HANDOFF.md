@@ -85,7 +85,7 @@ Strategiya: `docs/research/2026-12-06-growth-strategy-tr-us.md`.
 
 - MCP server `https://<domen>/api/mcp` deploy bilan birga ishlaydi (kalit kerak emas). Domen ulangach uni bepul kataloglarga qo'shing: official MCP Registry, Smithery, Glama, mcp.so. ChatGPT ilovasi katalogi — kompaniya tasdig'idan keyin.
 - Foydalanish statistikasi: `/admin` → "AI assistant calls (MCP) · 30 days".
-- US edition boshlanganda Streaming Availability kvotasini (1 000/oy) TR va US orasida bo'lish kerak: Coolify scheduled task argumentlari (deploy egasi o'zgartiradi).
+- AQSh ma'lumoti uchun Streaming Availability kvotasini (1 000/oy) TR va US orasida bo'lish kerak — §10.
 
 ## 9. Public Domain Day 2027 — US jamoat mulki bo'limi (muddat: 1-yanvar)
 
@@ -95,3 +95,18 @@ Strategiya: `docs/research/2026-12-06-growth-strategy-tr-us.md`.
 2. 1-yanvar 2027 da qayta build yoki deploy **kerak emas**: 1931-yil filmlari sahifada o'z-o'zidan "free" bo'ladi (sana qoidasi render paytida hisoblanadi). ISR keshi yo'q (`force-dynamic`).
 3. Ro'yxatni yangilash (yiliga bir marta, dekabrda): `pnpm pd:build` (Wikidata + Internet Archive tekshiruvi; `query.wikidata.org` va `archive.org` tarmog'i kerak) → `data/public-domain/us.csv` + `lib/generated/pd-us.ts` → commit → deploy → 1-qadam.
 4. Muharrir istisnolari: `data/public-domain/exclude.txt` — bir qatorga bitta Wikidata ID yoki IA identifikatori (`#` izoh). Shikoyat yoki shubhali nusxa (masalan, keyingi yillar musiqasi qo'shilgan restavratsiya) bo'lsa shu yerga qo'shing va `pnpm pd:build` qiling.
+
+## 10. AQSh streaming ma'lumoti (data-only, MCP uchun) — kvotani bo'lish (2026-12-06)
+
+AQSh uchun ingest kodi tayyor (`lib/ingest/regions.ts`, `--region=us`). U 24 ta AQSh servisini o'z ichiga oladi: Netflix, Prime Video, Disney+, HBO Max, Hulu, Apple TV, Peacock, Paramount+, Tubi, Pluto TV, Roku Channel va boshqalar.
+
+Bu ma'lumot ikki xil ishlatiladi:
+- **Saytda:** AQSh sahifalari yo'q. AQShda yangi chiqqan nomlar faqat inglizcha metadata bilan saqlanadi, shuning uchun TR editionga kirmaydi.
+- **MCP'da:** `country: "US"` so'rovida AI assistentlar AQSh servislari va tasdiqlangan audio tillarini oladi, ispancha dublaj ham shunga kiradi.
+
+1. **Migratsiya.** Deploy'dan keyin migratsiya o'zi ishlaydi: `0005_us_services.sql` (Coolify start'dagi `scripts/selfhost/migrate.ts` yoki Freebuff'da `/api/setup migrate`).
+2. **Kvota.** Hozirgi TR yangilanishi kuniga taxminan 28 so'rov, oyiga taxminan 840 so'rov sarflaydi (1 000 lik limitdan). AQSh crawl'i uchun ikki yo'l bor (qarorni deploy egasi yoki founder qabul qiladi):
+   - **Kvota ichida qolish.** TR rotatsiyasini 8 dan 4 ga, kids sahifalarini 3 dan 2 ga tushirish: `--pages=12 --kids-pages=2 --rotate=4`, kuniga taxminan 23 so'rov. Bo'shagan joyga AQSh uchun `pnpm selfhost:refresh:us` (6 sahifa) qo'shiladi. Jami kuniga taxminan 29, oyiga taxminan 870 so'rov.
+   - **Kattaroq SA tarifi.** AQSh katalogi katta. 6 sahifa (120 ta mashhur nom) faqat boshlanish uchun yetadi.
+3. **Scheduled task.** Coolify'da `pnpm selfhost:refresh:us` ni TR'dan keyin qo'ying, masalan `47 3 * * *`. Bu buyruq faqat ichki bazaga yozadi. Tashqi deploy'ga `pnpm ingest:push -- --region=us --target=<domen>` bilan yuboriladi.
+4. **Tekshirish.** `/api/mcp` ga `where_to_watch` so'rovini `country: "US"` bilan yuboring. Javobda AQSh servislari va `checked_at` bo'lishi kerak.

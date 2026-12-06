@@ -1,12 +1,12 @@
 /**
  * Availability ingest — Streaming Availability API v4 → Offer / OfferLanguage / AvailabilityEvent.
  *
- *   pnpm ingest:availability [-- --edition=tr --limit=50 --dry-run --file=data/titles.csv]
+ *   pnpm ingest:availability [-- --region=tr|us --limit=50 --dry-run --file=data/titles.csv]
  *   pnpm ingest:availability -- --from-cache=.cache/sa/tr-… (snapshot from `pnpm ingest:catalog`, no API requests)
- *   pnpm ingest:availability -- --from-cache=latest      (newest crawl of the edition)
+ *   pnpm ingest:availability -- --from-cache=latest      (newest crawl of the region)
  *   pnpm ingest:availability -- --from-cache=latest --stale=5   (+ re-check 5 titles unchecked for 7+ days)
  *
- * Default title list: every title in the DB (metadata ingest first). Diff semantics:
+ * Default title list: the edition's titles (with an edition-language name), or a data-only region's watchlist. Diff semantics:
  * docs/data-model.md §3. Idempotent: an unchanged snapshot writes no events and no offer changes;
  * only checkedAt is refreshed (that is the "checked" proof shown on pages).
  */
@@ -15,7 +15,7 @@ import { db } from "../../lib/db";
 import { ingestTitleAvailability } from "../../lib/ingest/apply";
 import { normalizeShow } from "../../lib/ingest/normalize";
 import { parseTitleCsv } from "../../lib/ingest/title-list";
-import { editionCodes, getEdition } from "../../lib/editions";
+import { getRegion, regionCodes, type IngestRegion } from "../../lib/ingest/regions";
 import { SourceConfigError } from "../../lib/sources/http";
 import { latestCacheDir, loadCachedShows } from "../../lib/ingest/cache";
 import { pickStale } from "../../lib/ingest/stale";
@@ -29,7 +29,7 @@ const value = (name: string) => args.find((arg) => arg.startsWith(`--${name}=`))
 const dryRun = has("dry-run");
 const file = value("file");
 const limit = Number(value("limit") ?? 0) || 0;
-const editionCode = value("edition") ?? "tr";
+const regionCode = value("region") ?? value("edition") ?? "tr";
 const fromCache = value("from-cache");
 /** Re-check up to N titles not checked for `--stale-days` (default 7) — see lib/ingest/stale.ts. */
 const staleCount = Math.max(0, Number(value("stale") ?? 0) || 0);
@@ -39,15 +39,15 @@ const log = (...parts: unknown[]) => console.log("[availability]", ...parts);
 const describe = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
 async function main() {
-  const edition = getEdition(editionCode);
-  if (!edition) throw new Error(`unknown edition "${editionCode}" (live: ${editionCodes().join(", ")})`);
+  const region = getRegion(regionCode);
+  if (!region) throw new Error(`unknown region "${regionCode}" (known: ${regionCodes().join(", ")})`);
   if (fromCache) {
-    // "latest" = newest crawl of this edition (used by the self-hosted daily refresh).
-    const dir = fromCache === "latest" ? await latestCacheDir(".cache/sa", editionCode) : fromCache;
-    await ingestFromCache(dir, edition.country);
+    // "latest" = newest crawl of this region (used by the self-hosted daily refresh).
+    const dir = fromCache === "latest" ? await latestCacheDir(".cache/sa", region.code) : fromCache;
+    await ingestFromCache(dir, region);
     if (staleCount > 0) {
       if (!isStreamingAvailabilityConfigured()) log("stale sweep skipped: STREAMING_AVAILABILITY_API_KEY is not set");
-      else await sweepStale(edition.country);
+      else await sweepStale(region);
     }
     return;
   }
@@ -55,16 +55,21 @@ async function main() {
     throw new SourceConfigError("STREAMING_AVAILABILITY_API_KEY is not set — add it to .env.local (never commit it)");
   }
 
+  // Default list: an edition's own titles (those with an edition-language name — not US-only or public-domain
+  // titles, which would spend quota on a country they are not in); a data-only region uses its watchlist.
   const rows = file
     ? parseTitleCsv(await readFile(file, "utf8"))
-    : await db.title.findMany({ select: { tmdbId: true, type: true }, orderBy: { id: "asc" } });
+    : region.hasPages
+      ? await db.title.findMany({ where: { localizations: { some: { lang: region.contentLang } } }, select: { tmdbId: true, type: true }, orderBy: { id: "asc" } })
+      : parseTitleCsv(await readFile(region.titleFile, "utf8"));
   const list = limit > 0 ? rows.slice(0, limit) : rows;
-  log(`${list.length} titles · edition ${edition.code} (${edition.country})${dryRun ? " · dry run" : ""}`);
-  await ingestTitles(list, edition.country);
+  log(`${list.length} titles · region ${region.code} (${region.country})${dryRun ? " · dry run" : ""}`);
+  await ingestTitles(list, region);
 }
 
 /** Oldest-checked titles with active offers, re-checked one by one (1 API request each). */
-async function sweepStale(country: string) {
+async function sweepStale(region: IngestRegion) {
+  const country = region.country;
   const cutoff = new Date(Date.now() - staleDays * 86_400_000);
   const offers = await db.offer.findMany({
     where: { countryCode: country, isActive: true, seasonId: null, checkedAt: { lt: cutoff } },
@@ -79,10 +84,11 @@ async function sweepStale(country: string) {
   const rows = [...offers, ...fresh].map((o) => ({ titleId: o.titleId, tmdbId: o.title.tmdbId, type: o.title.type, checkedAt: o.checkedAt }));
   const picked = pickStale(rows, cutoff, staleCount);
   log(`stale sweep: ${picked.length} titles not checked for ${staleDays}+ days`);
-  if (picked.length) await ingestTitles(picked, country);
+  if (picked.length) await ingestTitles(picked, region);
 }
 
-async function ingestTitles(list: { tmdbId: number; type: "movie" | "tv" }[], country: string) {
+async function ingestTitles(list: { tmdbId: number; type: "movie" | "tv" }[], region: IngestRegion) {
+  const { country, services } = region;
   const totals = { created: 0, updated: 0, deactivated: 0, unchanged: 0, events: 0, skipped: 0, failed: 0 };
 
   for (const [index, row] of list.entries()) {
@@ -99,7 +105,7 @@ async function ingestTitles(list: { tmdbId: number; type: "movie" | "tv" }[], co
         log(`${label} not found in Streaming Availability — skipped`);
         continue;
       }
-      const snapshot = normalizeShow(show, { country });
+      const snapshot = normalizeShow(show, { country, services });
       if (!snapshot) {
         totals.skipped++;
         log(`${label} has no TMDB id in the response — skipped`);
@@ -130,7 +136,8 @@ async function ingestTitles(list: { tmdbId: number; type: "movie" | "tv" }[], co
 }
 
 /** Replays a cached catalogue crawl (raw API pages) through the same normalize → diff → apply path. */
-async function ingestFromCache(dir: string, country: string) {
+async function ingestFromCache(dir: string, region: IngestRegion) {
+  const { country, services } = region;
   const { shows, pages, rejected } = await loadCachedShows(dir);
   const list = limit > 0 ? shows.slice(0, limit) : shows;
   log(`${list.length} titles from ${pages} cached pages (${dir})${rejected ? ` · ${rejected} rejected` : ""}${dryRun ? " · dry run" : ""}`);
@@ -139,7 +146,7 @@ async function ingestFromCache(dir: string, country: string) {
   for (const [index, show] of list.entries()) {
     const label = `[${index + 1}/${list.length}] ${show.tmdbId ?? show.id}`;
     try {
-      const snapshot = normalizeShow(show, { country });
+      const snapshot = normalizeShow(show, { country, services });
       if (!snapshot) {
         totals.skipped++;
         continue;

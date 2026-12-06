@@ -1,7 +1,7 @@
 /**
  * Catalogue crawl — Streaming Availability API v4 `/shows/search/filters` → title list + cached snapshots.
  *
- *   pnpm ingest:catalog [-- --edition=tr --pages=15 --kids-pages=3 --rotate=8 --out=data/titles.csv --cache=.cache/sa --dry-run]
+ *   pnpm ingest:catalog [-- --region=tr|us --pages=15 --kids-pages=3 --rotate=8 --out=data/titles.csv --cache=.cache/sa --dry-run]
  *   --rotate=N        N extra pages from today's rotation slice (lib/ingest/rotation.ts): top rated, local originals…
  *   --rotate-slice=K  pin slice K (0-based) instead of today's
  *
@@ -11,11 +11,13 @@
  * `pnpm ingest:availability -- --from-cache=<dir>` ingests the same snapshot without another request.
  *
  * Order: crawl → `pnpm ingest:metadata` (TMDB, for the titles in the CSV) → availability from the cache.
+ * `--region=us` (data-only region, lib/ingest/regions.ts): US services, list in data/titles-us.csv,
+ * cache in .cache/sa/us-…; `--edition=` is still accepted as an alias.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { editionCodes, getEdition } from "../../lib/editions";
-import { SERVICE_MAP, tmdbIdFrom } from "../../lib/ingest/normalize";
+import { catalogIdsFor, tmdbIdFrom } from "../../lib/ingest/normalize";
+import { getRegion, regionCodes } from "../../lib/ingest/regions";
 import { pickRotationSlice, type RotationSlice } from "../../lib/ingest/rotation";
 import { parseTitleCsv, type TitleListRow } from "../../lib/ingest/title-list";
 import { SourceConfigError } from "../../lib/sources/http";
@@ -26,33 +28,32 @@ const has = (name: string) => args.includes(`--${name}`);
 const value = (name: string) => args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 
 const dryRun = has("dry-run");
-const editionCode = value("edition") ?? "tr";
+const regionCode = value("region") ?? value("edition") ?? "tr";
 const pages = Math.max(1, Number(value("pages") ?? 15) || 15);
 const kidsPages = Math.max(0, Number(value("kids-pages") ?? 3) || 0);
 const rotatePages = Math.max(0, Number(value("rotate") ?? 0) || 0);
 const rotateSlice = value("rotate-slice") !== undefined ? Number(value("rotate-slice")) : undefined;
-const out = value("out") ?? "data/titles.csv";
+const outArg = value("out");
 const cacheRoot = value("cache") ?? ".cache/sa";
 
 const log = (...parts: unknown[]) => console.log("[catalog]", ...parts);
 
 async function main() {
-  const edition = getEdition(editionCode);
-  if (!edition) throw new Error(`unknown edition "${editionCode}" (live: ${editionCodes().join(", ")})`);
+  const region = getRegion(regionCode);
+  if (!region) throw new Error(`unknown region "${regionCode}" (known: ${regionCodes().join(", ")})`);
+  const out = outArg ?? region.titleFile;
   if (!isStreamingAvailabilityConfigured()) {
     throw new SourceConfigError("STREAMING_AVAILABILITY_API_KEY is not set — add it to .env.local (never commit it)");
   }
 
-  // Our service slugs → API catalog ids (reverse of SERVICE_MAP), only for the edition's services.
-  const catalogs = Object.entries(SERVICE_MAP)
-    .filter(([, slug]) => edition.coreServices.includes(slug))
-    .map(([apiId]) => apiId);
+  // Our service slugs → API catalog ids (reverse of SERVICE_MAP), only for the region's services.
+  const catalogs = catalogIdsFor(region.services);
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const cacheDir = path.join(cacheRoot, `${edition.code}-${stamp}`);
+  const cacheDir = path.join(cacheRoot, `${region.code}-${stamp}`);
   if (!dryRun) await mkdir(cacheDir, { recursive: true });
-  const rotation = rotatePages > 0 ? pickRotationSlice(edition.contentLang, new Date(), rotateSlice) : null;
+  const rotation = rotatePages > 0 ? pickRotationSlice(region.rotationLang, new Date(), rotateSlice) : null;
   log(
-    `${edition.code} (${edition.country}) · catalogs ${catalogs.join(", ")} · ${pages} pages + ${kidsPages} animation pages` +
+    `${region.code} (${region.country}) · catalogs ${catalogs.join(", ")} · ${pages} pages + ${kidsPages} animation pages` +
       (rotation ? ` + ${rotatePages} rotation pages (slice ${rotation.index}: ${rotation.slice.name})` : "") +
       (dryRun ? " · dry run" : ""),
   );
@@ -67,7 +68,7 @@ async function main() {
     for (let i = 0; i < count; i++) {
       // Season granularity: series pages also carry per-season options (same request cost).
       const page = await searchCatalog({
-        country: edition.country,
+        country: region.country,
         catalogs,
         cursor,
         granularity: "season",
@@ -120,7 +121,7 @@ async function main() {
 
   const csv = [
     "# Title watchlist for ingest — one `tmdb_id,type` per line (`movie` | `tv`).",
-    `# Built by pnpm ingest:catalog (${edition.code}, ${new Date().toISOString().slice(0, 10)}) from the services' TR catalogues, most popular first.`,
+    `# Built by pnpm ingest:catalog (${region.code}, ${new Date().toISOString().slice(0, 10)}) from the services' ${region.country} catalogues, most popular first.`,
     "tmdb_id,type",
     ...rows.map((r) => `${r.tmdbId},${r.type}`),
     "",

@@ -1,12 +1,14 @@
 /**
  * Push a cached catalogue crawl to a deployed site — the production write path (no keys in the Worker).
  *
- *   pnpm ingest:push -- --target=https://sofo.tv [--from-cache=.cache/sa/tr-…] [--edition=tr] [--refresh-metadata] [--dry-run]
+ *   pnpm ingest:push -- --target=https://sofo.tv [--from-cache=.cache/sa/tr-…] [--region=tr|us] [--refresh-metadata] [--dry-run]
  *
  * Needs INGEST_TOKEN (the site's secret) and TMDB_API_KEY (metadata for titles the site does not have yet).
  * Steps: load the newest crawl → normalize every show → ask the site which titles it knows →
  * fetch TMDB metadata for the rest → POST metadata (10 per request) → POST availability (25 per request).
  * Spends no Streaming Availability quota: the crawl already holds the availability.
+ * --region=us (data-only, lib/ingest/regions.ts): newest us-… crawl; titles new to the site get English metadata
+ * only (never a TR localization) and known titles are never re-sent, even with --refresh-metadata.
  *
  *   pnpm ingest:push -- --target=https://sofo.tv --source=pd [--refresh-metadata] [--dry-run]
  *
@@ -15,10 +17,10 @@
  * no availability (the archive copy is the "offer", checked by pd:build).
  */
 import { latestCacheDir, loadCachedShows } from "../../lib/ingest/cache";
-import { mapMovie, mapTv, type TitleMetadata } from "../../lib/ingest/metadata";
+import { mapMovie, mapTv, withLocalizations, type TitleMetadata } from "../../lib/ingest/metadata";
 import { normalizeShow, type SnapshotTitle } from "../../lib/ingest/normalize";
 import { chunk, MAX_BATCH, type TitleKey } from "../../lib/ingest/payload";
-import { editionCodes, getEdition } from "../../lib/editions";
+import { getRegion, regionCodes, type IngestRegion } from "../../lib/ingest/regions";
 import { SourceConfigError } from "../../lib/sources/http";
 import { getMovie, getTv, isTmdbConfigured } from "../../lib/sources/tmdb";
 import { PD_US } from "../../lib/generated/pd-us";
@@ -29,7 +31,7 @@ const value = (name: string) => args.find((arg) => arg.startsWith(`--${name}=`))
 
 const dryRun = has("dry-run");
 const refreshMetadata = has("refresh-metadata");
-const editionCode = value("edition") ?? "tr";
+const regionCode = value("region") ?? value("edition") ?? "tr";
 const target = (value("target") ?? process.env.INGEST_URL ?? "").replace(/\/+$/, "");
 
 const log = (...parts: unknown[]) => console.log("[push]", ...parts);
@@ -62,9 +64,9 @@ async function post<T>(body: unknown): Promise<T> {
 type Errors = { errors: { tmdbId: number; error: string }[] };
 
 /** Which of these titles the site already has (none asked with --refresh-metadata or --dry-run). */
-async function knownKeys(keys: TitleKey[]): Promise<Set<string>> {
+async function knownKeys(keys: TitleKey[], refresh = refreshMetadata): Promise<Set<string>> {
   const known = new Set<string>();
-  if (dryRun || refreshMetadata) return known;
+  if (dryRun || refresh) return known;
   for (const part of chunk(keys, MAX_BATCH.known)) {
     const res = await post<{ known: TitleKey[] }>({ kind: "known", items: part });
     for (const k of res.known) known.add(`${k.tmdbId}:${k.type}`);
@@ -87,6 +89,21 @@ async function postMetadata(metas: TitleMetadata[]): Promise<number> {
   return failed;
 }
 
+/** Edition region: TR + EN localizations. Data-only region: English only, one request per title. */
+async function fetchMetadata(k: TitleKey, region: IngestRegion): Promise<TitleMetadata> {
+  if (region.hasPages) {
+    return k.type === "movie"
+      ? mapMovie(await getMovie(k.tmdbId, "tr-TR"), await getMovie(k.tmdbId, "en-US"))
+      : mapTv(await getTv(k.tmdbId, "tr-TR"), await getTv(k.tmdbId, "en-US"));
+  }
+  if (k.type === "movie") {
+    const en = await getMovie(k.tmdbId, "en-US");
+    return withLocalizations(mapMovie(en, en, region.country), region.metadataLangs);
+  }
+  const en = await getTv(k.tmdbId, "en-US");
+  return withLocalizations(mapTv(en, en, region.country), region.metadataLangs);
+}
+
 /** US public-domain films: English metadata only, no availability. */
 async function pushPublicDomain() {
   if (!target && !dryRun) throw new Error("--target=https://… (or INGEST_URL) is required");
@@ -100,8 +117,7 @@ async function pushPublicDomain() {
   for (const k of missing) {
     try {
       const en = await getMovie(k.tmdbId, "en-US");
-      const meta = mapMovie(en, en, "US");
-      metas.push({ ...meta, localizations: meta.localizations.filter((l) => l.lang === "en") });
+      metas.push(withLocalizations(mapMovie(en, en, "US"), ["en"]));
     } catch (err) {
       failed++;
       console.error(`[push] TMDB movie ${k.tmdbId} FAILED: ${err instanceof Error ? err.message : String(err)}`);
@@ -118,18 +134,19 @@ async function pushPublicDomain() {
 
 async function main() {
   if (value("source") === "pd") return pushPublicDomain();
-  const edition = getEdition(editionCode);
-  if (!edition) throw new Error(`unknown edition "${editionCode}" (live: ${editionCodes().join(", ")})`);
+  const region = getRegion(regionCode);
+  if (!region) throw new Error(`unknown region "${regionCode}" (known: ${regionCodes().join(", ")})`);
   if (!target && !dryRun) throw new Error("--target=https://… (or INGEST_URL) is required");
 
-  const dir = value("from-cache") ?? (await latestCacheDir(".cache/sa", edition.code));
+  const dir = value("from-cache") ?? (await latestCacheDir(".cache/sa", region.code));
   const { shows, pages, rejected } = await loadCachedShows(dir);
-  const snapshots = shows.map((s) => normalizeShow(s, { country: edition.country })).filter((s): s is SnapshotTitle => s !== null);
+  const snapshots = shows.map((s) => normalizeShow(s, { country: region.country, services: region.services })).filter((s): s is SnapshotTitle => s !== null);
   log(`${snapshots.length} titles from ${pages} cached pages (${dir})${rejected ? ` · ${rejected} rejected` : ""} → ${target || "(dry run)"}`);
 
   // 1. Which titles does the site already have?
   const keys: TitleKey[] = snapshots.map((s) => ({ tmdbId: s.tmdbId, type: s.type }));
-  const known = await knownKeys(keys);
+  // A data-only region never re-sends metadata for a title an edition already owns.
+  const known = await knownKeys(keys, region.hasPages ? refreshMetadata : false);
   const missing = keys.filter((k) => !known.has(`${k.tmdbId}:${k.type}`));
   log(`metadata: ${known.size} known, ${missing.length} to fetch from TMDB`);
 
@@ -139,11 +156,7 @@ async function main() {
   let metaFailed = 0;
   for (const k of missing) {
     try {
-      metas.push(
-        k.type === "movie"
-          ? mapMovie(await getMovie(k.tmdbId, "tr-TR"), await getMovie(k.tmdbId, "en-US"))
-          : mapTv(await getTv(k.tmdbId, "tr-TR"), await getTv(k.tmdbId, "en-US")),
-      );
+      metas.push(await fetchMetadata(k, region));
     } catch (err) {
       metaFailed++;
       console.error(`[push] TMDB ${k.type} ${k.tmdbId} FAILED: ${err instanceof Error ? err.message : String(err)}`);

@@ -33,7 +33,11 @@ export type SnapshotTitle = {
   seasons?: { number: number; offers: SnapshotOffer[] }[];
 };
 
-/** Streaming Availability service id → our Service.slug (editions.coreServices). */
+/**
+ * Streaming Availability service id → our Service.slug. Which of them a crawl keeps is decided per
+ * region (lib/ingest/regions.ts `services`), so adding a US service never changes the TR catalogue.
+ * US ids: docs.movieofthenight.com/guide/countries-and-services (2026-12-06).
+ */
 export const SERVICE_MAP: Record<string, string> = {
   netflix: "netflix",
   prime: "prime-video",
@@ -44,7 +48,33 @@ export const SERVICE_MAP: Record<string, string> = {
   tabii: "tabii",
   exxen: "exxen",
   gain: "gain",
+  hulu: "hulu",
+  apple: "apple-tv",
+  peacock: "peacock",
+  paramount: "paramount-plus",
+  tubi: "tubi",
+  plutotv: "pluto-tv",
+  roku: "roku-channel",
+  starz: "starz",
+  amc: "amc-plus",
+  shudder: "shudder",
+  britbox: "britbox",
+  acorntv: "acorn-tv",
+  criterion: "criterion-channel",
+  mubi: "mubi",
+  kanopy: "kanopy",
+  curiosity: "curiosity-stream",
+  discovery: "discovery-plus",
+  globoplay: "globoplay",
+  zee5: "zee5",
 };
+
+/** API catalog ids for a region's services (the `catalogs` filter of the catalogue crawl). */
+export function catalogIdsFor(services: string[]): string[] {
+  return Object.entries(SERVICE_MAP)
+    .filter(([, slug]) => services.includes(slug))
+    .map(([apiId]) => apiId);
+}
 
 /** ISO 639-2 (API) → ISO 639-1 (schema). Unknown codes are skipped. */
 const LANG_3_TO_2: Record<string, string> = {
@@ -128,10 +158,11 @@ function languages(locales: SaLocale[]): SnapshotOffer["audio"] {
 
 const cents = (n: number) => Math.round(n * 100) / 100;
 
-function fromOption(option: SaStreamingOption, countryCode: string): SnapshotOffer | null {
+function fromOption(option: SaStreamingOption, countryCode: string, services: string[]): SnapshotOffer | null {
   const serviceSlug = SERVICE_MAP[option.service.id.toLowerCase()];
   const type = TYPE_MAP[option.type.toLowerCase()];
   if (!serviceSlug || !type) return null;
+  if (!services.includes(serviceSlug)) return null;
 
   return {
     countryCode,
@@ -164,13 +195,17 @@ export function tmdbIdFrom(value: string | null): number | null {
  * Normalizes one show for one country. Returns null when the show cannot be matched to a
  * TMDB title (we never create titles from availability data alone).
  */
-export function normalizeShow(show: SaShow, opts: { country: string }): SnapshotTitle | null {
+/**
+ * `services`: the region's service slugs (lib/ingest/regions.ts). Required, so a crawl never files offers
+ * for a service its region does not cover (e.g. a US-only service showing up in the TR catalogue).
+ */
+export function normalizeShow(show: SaShow, opts: { country: string; services: string[] }): SnapshotTitle | null {
   const tmdbId = tmdbIdFrom(show.tmdbId);
   if (!tmdbId) return null;
   const countryCode = opts.country.toUpperCase();
 
-  const offers = mergeOptions(show.streamingOptions[countryCode.toLowerCase()] ?? [], countryCode);
-  const seasons = show.seasons?.map((se) => ({ number: se.number, offers: mergeOptions(se.streamingOptions[countryCode.toLowerCase()] ?? [], countryCode) }));
+  const offers = mergeOptions(show.streamingOptions[countryCode.toLowerCase()] ?? [], countryCode, opts.services);
+  const seasons = show.seasons?.map((se) => ({ number: se.number, offers: mergeOptions(se.streamingOptions[countryCode.toLowerCase()] ?? [], countryCode, opts.services) }));
 
   return {
     tmdbId,
@@ -182,11 +217,11 @@ export function normalizeShow(show: SaShow, opts: { country: string }): Snapshot
 }
 
 /** API options for one country → snapshot offers, duplicates (same service/type/quality) merged. */
-function mergeOptions(raw: SaStreamingOption[], countryCode: string): SnapshotOffer[] {
+function mergeOptions(raw: SaStreamingOption[], countryCode: string, services: string[]): SnapshotOffer[] {
   const merged = new Map<string, SnapshotOffer>();
 
   for (const option of raw) {
-    const offer = fromOption(option, countryCode);
+    const offer = fromOption(option, countryCode, services);
     if (!offer) continue;
     const key = offerKey(offer);
     const prev = merged.get(key);
