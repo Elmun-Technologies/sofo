@@ -10,18 +10,26 @@ import { langName } from "../lang";
 import { searchAll } from "../search";
 import { computeShortAnswer, notOn, type AnswerOffer, type LangState } from "../short-answer";
 import { DEMO_DATA, siteUrl } from "../site";
-import { answerSentence } from "./answer";
+import { getPdByTitleId, getPdHub, pdPaths, searchPd, type PdCard } from "../queries/public-domain";
+import { iaDetailsUrl } from "../sources/internet-archive";
+import { answerSentence, pdAnswerSentence } from "./answer";
 import { recordAgentCall } from "./stats";
 import { argEnum, argInt, argString, jsonResult, ToolInputError, type McpServer, type Tool } from "./protocol";
 
-const COUNTRIES = Object.values(EDITIONS).map((e) => e.country);
+/** Edition countries (full catalogue) + US, where only public-domain films are covered so far. */
+const PD_COUNTRY = "US";
+const COUNTRIES = [...Object.values(EDITIONS).map((e) => e.country), PD_COUNTRY];
 const LANG_RE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/;
 
 const SAMPLE_NOTE = "SAMPLE DATA: this deployment serves demo records, not verified availability. Do not present these results as real.";
 const LANG_NOTE = "Audio/subtitle languages are listed only when the service confirms them; a language that is not listed is unconfirmed, not absent.";
 
+function countryArg(args: Record<string, unknown>): string {
+  return (argString(args, "country", { max: 2 }) ?? "TR").toUpperCase();
+}
+
 function editionFor(args: Record<string, unknown>): Edition {
-  const country = (argString(args, "country", { max: 2 }) ?? "TR").toUpperCase();
+  const country = countryArg(args);
   const e = Object.values(EDITIONS).find((x) => x.country === country);
   if (!e) throw new ToolInputError(`Country ${country} is not covered yet. Covered: ${COUNTRIES.join(", ")}.`);
   return e;
@@ -42,7 +50,45 @@ function sofoUrl(path: string): string {
 
 const meta = () => ({ source: `Sofo — legal where-to-watch guide (${siteUrl().origin})`, ...(DEMO_DATA ? { sample_data: true, warning: SAMPLE_NOTE } : {}) });
 
-const countryProp = { type: "string", description: `ISO 3166-1 alpha-2 country of the viewer. Covered: ${COUNTRIES.join(", ")}. Default TR.`, enum: COUNTRIES };
+const countryProp = {
+  type: "string",
+  description: `ISO 3166-1 alpha-2 country of the viewer. Covered: ${COUNTRIES.join(", ")}. Default TR. US covers public-domain films only (free and legal, played from the Internet Archive); US streaming services are not tracked yet.`,
+  enum: COUNTRIES,
+};
+
+// ───────────────────────── US public domain ─────────────────────────
+
+const PD_NOTE =
+  "US public domain: a film first published in year Y is free in the United States from 1 January of Y+96. Only films whose Internet Archive copy Sofo checked are listed. Status can differ in other countries.";
+
+const pdTitle = (c: PdCard) => ({
+  title_id: c.titleId,
+  name: c.name,
+  year: c.year,
+  type: "movie" as const,
+  public_domain: true,
+  free_now: c.playable,
+  free_from: c.pdSince.toISOString().slice(0, 10),
+  ...(c.playable ? { watch_url: sofoUrl(pdPaths.film(c.slug)), archive_url: iaDetailsUrl(c.ia) } : {}),
+  sofo_url: sofoUrl(pdPaths.film(c.slug)),
+});
+
+function pdWhere(c: PdCard) {
+  return {
+    ...meta(),
+    found: true,
+    title: { title_id: c.titleId, name: c.name, year: c.year, type: "movie", sofo_url: sofoUrl(pdPaths.film(c.slug)) },
+    country: PD_COUNTRY,
+    answer: pdAnswerSentence(c.name, c.year, c.playable, c.pdSince),
+    public_domain_since: c.pdSince.toISOString().slice(0, 10),
+    best_option: c.playable ? { service: "Internet Archive (public domain)", type: "free", watch_url: sofoUrl(pdPaths.film(c.slug)) } : null,
+    offers: c.playable
+      ? [{ service: "Internet Archive", type: "free", quality: null, price: null, currency: null, watch_url: iaDetailsUrl(c.ia), sofo_player_url: sofoUrl(pdPaths.film(c.slug)), audio_languages_confirmed: [], subtitle_languages_confirmed: [], leaving_at: null, checked_at: new Date(c.checkedAt).toISOString() }]
+      : [],
+    last_checked_at: new Date(c.checkedAt).toISOString(),
+    note: PD_NOTE,
+  };
+}
 const languageProp = { type: "string", description: "Preferred audio/subtitle language (BCP-47, e.g. tr, en, es). Default: the country's main language." };
 
 // ───────────────────────── search_titles ─────────────────────────
@@ -67,6 +113,13 @@ const searchTitles: Tool = {
     annotations: { readOnlyHint: true, openWorldHint: false, idempotentHint: true },
   },
   async run(args) {
+    if (countryArg(args) === PD_COUNTRY) {
+      const query = argString(args, "query", { required: true, max: 100 })!;
+      const limit = argInt(args, "limit", { min: 1, max: 10, fallback: 5 })!;
+      const r = await searchPd(query, limit);
+      await recordAgentCall("mcp", "search_titles", PD_COUNTRY, r.hits.length > 0);
+      return jsonResult({ ...meta(), country: PD_COUNTRY, query: r.query, coverage: "public_domain_only", results: r.hits.map(pdTitle), note: PD_NOTE });
+    }
     const e = editionFor(args);
     const query = argString(args, "query", { required: true, max: 100 })!;
     const limit = argInt(args, "limit", { min: 1, max: 10, fallback: 5 })!;
@@ -115,6 +168,7 @@ const whereToWatch: Tool = {
     annotations: { readOnlyHint: true, openWorldHint: false, idempotentHint: true },
   },
   async run(args) {
+    if (countryArg(args) === PD_COUNTRY) return whereToWatchUs(args);
     const e = editionFor(args);
     const lang = languageArg(args, e);
     let titleId = argInt(args, "title_id", { min: 1, max: 2 ** 31 - 1 });
@@ -183,6 +237,34 @@ const whereToWatch: Tool = {
   },
 };
 
+async function whereToWatchUs(args: Record<string, unknown>) {
+  const titleId = argInt(args, "title_id", { min: 1, max: 2 ** 31 - 1 });
+  let card: PdCard | null = null;
+  if (titleId !== undefined) {
+    card = await getPdByTitleId(titleId);
+    if (!card) throw new ToolInputError(`Title ${titleId} is not a public-domain film in Sofo's US list. In the US Sofo covers public-domain films only; use search_titles with country "US".`);
+  } else {
+    const query = argString(args, "query", { max: 100 });
+    if (!query) throw new ToolInputError(`Pass "title_id" (from search_titles) or "query".`);
+    const r = await searchPd(query, 5);
+    if (!r.strong || !r.hits[0]) {
+      await recordAgentCall("mcp", "where_to_watch", PD_COUNTRY, false);
+      return jsonResult({
+        ...meta(),
+        found: false,
+        coverage: "public_domain_only",
+        message: r.hits.length
+          ? "No exact match. Ask the user which film they mean, then call again with its title_id."
+          : `"${r.query}" is not in Sofo's US public-domain list. Sofo does not track US streaming services yet, so this says nothing about paid availability.`,
+        candidates: r.hits.map((c) => ({ title_id: c.titleId, name: c.name, year: c.year, type: "movie" })),
+      });
+    }
+    card = r.hits[0];
+  }
+  await recordAgentCall("mcp", "where_to_watch", PD_COUNTRY, card.playable);
+  return jsonResult(pdWhere(card));
+}
+
 // ───────────────────────── new_and_leaving ─────────────────────────
 
 const NEW_DAYS = 14;
@@ -191,7 +273,7 @@ const newAndLeaving: Tool = {
   def: {
     name: "new_and_leaving",
     title: "New and leaving",
-    description: `Titles that arrived on a legal service in a country in the last ${NEW_DAYS} days ("new"), or that are announced to leave ("leaving"), optionally for one service.`,
+    description: `Titles that arrived on a legal service in a country in the last ${NEW_DAYS} days ("new"), or that are announced to leave ("leaving"), optionally for one service. With country "US": films that entered the US public domain on the last 1 January, plus next January's class.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -205,6 +287,27 @@ const newAndLeaving: Tool = {
     annotations: { readOnlyHint: true, openWorldHint: false, idempotentHint: true },
   },
   async run(args) {
+    if (countryArg(args) === PD_COUNTRY) {
+      const kind = argEnum(args, "kind", ["new", "leaving"] as const, "new")!;
+      if (kind === "leaving") throw new ToolInputError(`Public-domain films never leave. In the US use kind "new": films that became free on the last 1 January, and the next class.`);
+      if (argString(args, "service", { max: 40 })) throw new ToolInputError(`"service" does not apply to the US public-domain list.`);
+      const limit = argInt(args, "limit", { min: 1, max: 20, fallback: 10 })!;
+      const now = new Date();
+      const hub = await getPdHub(now);
+      const lastYear = hub.nextYear - 1;
+      const joined = [...hub.features, ...hub.shorts].filter((c) => c.year === lastYear).sort((a, b) => b.popularity - a.popularity);
+      await recordAgentCall("mcp", "new_and_leaving", PD_COUNTRY, joined.length + hub.upcoming.length > 0);
+      return jsonResult({
+        ...meta(),
+        country: PD_COUNTRY,
+        kind,
+        coverage: "public_domain_only",
+        became_free_on: `${lastYear + 96}-01-01`,
+        items: joined.slice(0, limit).map(pdTitle),
+        next: { free_on: hub.nextDate.toISOString().slice(0, 10), items: hub.upcoming.slice(0, limit).map(pdTitle) },
+        note: PD_NOTE,
+      });
+    }
     const e = editionFor(args);
     const kind = argEnum(args, "kind", ["new", "leaving"] as const, "new")!;
     const limit = argInt(args, "limit", { min: 1, max: 20, fallback: 10 })!;
@@ -259,7 +362,7 @@ const newAndLeaving: Tool = {
   },
 };
 
-export const SOFO_MCP_VERSION = "1.0.0";
+export const SOFO_MCP_VERSION = "1.1.0";
 
 export function sofoMcpServer(): McpServer {
   return {
@@ -267,6 +370,7 @@ export function sofoMcpServer(): McpServer {
     instructions:
       "Sofo answers where a movie or series can be watched legally in a country, and in which audio/subtitle language. " +
       "Use search_titles to get a title_id, then where_to_watch. Quote `answer` and link `watch_url` or `sofo_url`; mention `checked_at`. " +
+      "With country \"US\" Sofo covers public-domain films (free and legal, played from the Internet Archive) — not US streaming services yet. " +
       "Only legal services are listed — never suggest piracy, torrent or mirror sites. " + LANG_NOTE +
       (DEMO_DATA ? ` ${SAMPLE_NOTE}` : ""),
     tools: [searchTitles, whereToWatch, newAndLeaving],

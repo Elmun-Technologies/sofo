@@ -24,3 +24,10 @@ export function answerSentence(name: string, answer: ShortAnswer, lang: string, 
       return `No legal streaming, rental or purchase option for ${name} was found in ${countryName} at the last check.`;
   }
 }
+
+/** US public domain (lib/pd/us-rule.ts): free now, or the date it becomes free. Never claims anything about paid services. */
+export function pdAnswerSentence(name: string, year: number, playable: boolean, pdSince: Date): string {
+  return playable
+    ? `${name} (${year}) is in the public domain in the United States: it can be watched free and legally, streamed from the Internet Archive.`
+    : `${name} (${year}) enters the public domain in the United States on ${pdSince.toISOString().slice(0, 10)}; until then it is under copyright, and Sofo does not track US streaming services yet.`;
+}

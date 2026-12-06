@@ -5,6 +5,7 @@
  */
 import { cache } from "react";
 import { db } from "../db";
+import { foldQuery, parseQuery, scoreName } from "../search";
 import { PD_US } from "../generated/pd-us";
 import { FEATURE_MIN, withState, type PdFilmState } from "../pd/films";
 import { usPdCutoffYear, usPdSince } from "../pd/us-rule";
@@ -103,4 +104,25 @@ export async function getPdInventory(now: Date = new Date()) {
     { path: pdPaths.hub, index: films.length > 0, lastModified: hub.lastChecked ? new Date(hub.lastChecked) : undefined },
     ...films.map((c) => ({ path: pdPaths.film(c.slug), index: pdIndexable(c), lastModified: new Date(c.checkedAt) })),
   ];
+}
+
+/** Every listed film with metadata: next January's class, then features, then shorts. */
+export async function getPdCards(now: Date = new Date()): Promise<PdCard[]> {
+  const hub = await getPdHub(now);
+  return [...hub.upcoming, ...hub.features, ...hub.shorts];
+}
+
+/** Name search over the public-domain list (same normalization and scoring as site search). */
+export async function searchPd(query: string, limit: number, now: Date = new Date()): Promise<{ query: string; hits: PdCard[]; strong: boolean }> {
+  const { display, match } = parseQuery(query);
+  if (!match) return { query: display, hits: [], strong: false };
+  const scored = (await getPdCards(now))
+    .map((c) => ({ c, s: scoreName(match, foldQuery(c.name)) }))
+    .filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s || b.c.popularity - a.c.popularity);
+  return { query: display, hits: scored.slice(0, limit).map((x) => x.c), strong: (scored[0]?.s ?? 0) >= 1.8 };
+}
+
+export async function getPdByTitleId(titleId: number, now: Date = new Date()): Promise<PdCard | null> {
+  return (await getPdCards(now)).find((c) => c.titleId === titleId) ?? null;
 }

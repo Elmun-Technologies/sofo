@@ -108,3 +108,39 @@ test("unknown slug is 404, /us redirects to the hub, PD films stay out of the TR
   const slug = await slugOf(playable!.tmdbId);
   expect((await request.get(`/tr/film/${slug}`)).status()).toBe(404);
 });
+
+const mcp = (request: APIRequestContext, name: string, args: Record<string, unknown>) =>
+  request.post("/api/mcp", { data: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }, headers: { accept: "application/json, text/event-stream" } });
+type Call = { result: { structuredContent: Record<string, unknown>; isError?: boolean; content: { text: string }[] } };
+
+test("MCP country US: public-domain search, where_to_watch answer, new_and_leaving", async ({ request }) => {
+  const search = (await (await mcp(request, "search_titles", { query: "sofo drill classic", country: "US" })).json()) as Call;
+  const hits = search.result.structuredContent.results as { title_id: number; name: string; free_now: boolean; watch_url?: string; archive_url?: string }[];
+  expect(hits[0]?.name).toBe("Sofo Drill Classic");
+  expect(hits[0]?.free_now).toBe(true);
+  expect(hits[0]?.archive_url).toBe(`https://archive.org/details/${playable!.ia}`);
+  expect(hits[0]?.watch_url).toContain("utm_source=mcp");
+
+  const watch = (await (await mcp(request, "where_to_watch", { title_id: hits[0]!.title_id, country: "US" })).json()) as Call;
+  const data = watch.result.structuredContent as { answer: string; offers: { type: string; watch_url: string; checked_at: string }[] };
+  expect(data.answer).toContain("is in the public domain in the United States");
+  expect(data.offers[0]).toMatchObject({ type: "free", watch_url: `https://archive.org/details/${playable!.ia}` });
+
+  const later = (await (await mcp(request, "where_to_watch", { query: "sofo drill upcoming", country: "US" })).json()) as Call;
+  const upcomingData = later.result.structuredContent as { answer: string; offers: unknown[]; best_option: unknown };
+  expect(upcomingData.answer).toContain("enters the public domain in the United States on");
+  expect(upcomingData.offers).toEqual([]);
+  expect(upcomingData.best_option).toBeNull();
+
+  const news = (await (await mcp(request, "new_and_leaving", { country: "US" })).json()) as Call;
+  const next = (news.result.structuredContent.next as { items: { name: string }[] }).items.map((i) => i.name);
+  expect(next).toContain("Sofo Drill Upcoming");
+
+  const leaving = (await (await mcp(request, "new_and_leaving", { country: "US", kind: "leaving" })).json()) as Call;
+  expect(leaving.result.isError).toBe(true);
+
+  // A TR catalogue title id is not a US public-domain film: a tool error the model can act on.
+  const tr = (await (await mcp(request, "where_to_watch", { title_id: 1, country: "US" })).json()) as Call;
+  expect(tr.result.isError).toBe(true);
+  expect(tr.result.content[0]!.text).toContain("public-domain films only");
+});
