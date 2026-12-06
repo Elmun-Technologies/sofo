@@ -120,6 +120,7 @@ Founder qarori (2026-11-25): DS3 "Netflix shabloni"dek ko'rindi. Yangi yo'nalish
 
 ## Key documents
 
+- `docs/research/2026-12-06-global-aggregator-strategy.md` — global AI agregator vizyoni: raqobat, data manbalari (200+ davlat), legal registr (Uzmovi rad etildi), PD/FAST qatlami, Ask Sofo + MCP, bosqichli reja (founder qarori kutilmoqda).
 - `docs/design-system.md` — DS4 dizayn tizimi (tokenlar, theme-dark, komponentlar); DS3 arxivi pastda.
 - `docs/HANDOFF.md` — founder tomonidan ulanadigan narsalar ro'yxati.
 - `docs/PRD.md` — PRD v2 (Sofo, 20 sahifa turi, qiymatlar, bosqichlar, acceptance criteria).
