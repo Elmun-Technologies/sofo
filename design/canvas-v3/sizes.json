@@ -1,0 +1,282 @@
+{
+ "Title-film.dc.html": {
+  "w": 1440,
+  "h": 3038
+ },
+ "Title-film-m.dc.html": {
+  "w": 390,
+  "h": 3016
+ },
+ "Title-series.dc.html": {
+  "w": 1440,
+  "h": 3334
+ },
+ "Title-series-m.dc.html": {
+  "w": 390,
+  "h": 2328
+ },
+ "Title-season.dc.html": {
+  "w": 1440,
+  "h": 2154
+ },
+ "Title-season-m.dc.html": {
+  "w": 390,
+  "h": 1208
+ },
+ "Catalog.dc.html": {
+  "w": 1440,
+  "h": 2212
+ },
+ "Catalog-m.dc.html": {
+  "w": 390,
+  "h": 1649
+ },
+ "Catalog-filters-m.dc.html": {
+  "w": 390,
+  "h": 844
+ },
+ "MegaMenu.dc.html": {
+  "w": 1440,
+  "h": 900
+ },
+ "Catalogue-m.dc.html": {
+  "w": 390,
+  "h": 1289
+ },
+ "Search.dc.html": {
+  "w": 1440,
+  "h": 1688
+ },
+ "Search-m.dc.html": {
+  "w": 390,
+  "h": 1346
+ },
+ "Search-suggest.dc.html": {
+  "w": 1440,
+  "h": 900
+ },
+ "Search-empty.dc.html": {
+  "w": 1440,
+  "h": 1350
+ },
+ "Search-empty-m.dc.html": {
+  "w": 390,
+  "h": 1262
+ },
+ "Hub-dub.dc.html": {
+  "w": 1440,
+  "h": 2592
+ },
+ "Hub-dub-m.dc.html": {
+  "w": 390,
+  "h": 2085
+ },
+ "List.dc.html": {
+  "w": 1440,
+  "h": 2007
+ },
+ "List-m.dc.html": {
+  "w": 390,
+  "h": 1314
+ },
+ "Service.dc.html": {
+  "w": 1440,
+  "h": 2442
+ },
+ "Service-m.dc.html": {
+  "w": 390,
+  "h": 1522
+ },
+ "Franchise.dc.html": {
+  "w": 1440,
+  "h": 1948
+ },
+ "Franchise-m.dc.html": {
+  "w": 390,
+  "h": 934
+ },
+ "NewLeaving.dc.html": {
+  "w": 1440,
+  "h": 1827
+ },
+ "NewLeaving-m.dc.html": {
+  "w": 390,
+  "h": 1466
+ },
+ "Coming.dc.html": {
+  "w": 1440,
+  "h": 1392
+ },
+ "Coming-m.dc.html": {
+  "w": 390,
+  "h": 1378
+ },
+ "Trailers.dc.html": {
+  "w": 1440,
+  "h": 2101
+ },
+ "Trailers-m.dc.html": {
+  "w": 390,
+  "h": 1871
+ },
+ "Kids.dc.html": {
+  "w": 1440,
+  "h": 2120
+ },
+ "Kids-m.dc.html": {
+  "w": 390,
+  "h": 1427
+ },
+ "Person.dc.html": {
+  "w": 1440,
+  "h": 1833
+ },
+ "Person-m.dc.html": {
+  "w": 390,
+  "h": 1128
+ },
+ "MyList.dc.html": {
+  "w": 1440,
+  "h": 1956
+ },
+ "MyList-m.dc.html": {
+  "w": 390,
+  "h": 1337
+ },
+ "Onboarding.dc.html": {
+  "w": 1440,
+  "h": 900
+ },
+ "Onboarding-m.dc.html": {
+  "w": 390,
+  "h": 844
+ },
+ "Cookie.dc.html": {
+  "w": 1440,
+  "h": 900
+ },
+ "Cookie-m.dc.html": {
+  "w": 390,
+  "h": 844
+ },
+ "Editions.dc.html": {
+  "w": 1440,
+  "h": 1180
+ },
+ "Editions-m.dc.html": {
+  "w": 390,
+  "h": 1101
+ },
+ "NotFound.dc.html": {
+  "w": 1440,
+  "h": 1518
+ },
+ "NotFound-m.dc.html": {
+  "w": 390,
+  "h": 1009
+ },
+ "About.dc.html": {
+  "w": 1440,
+  "h": 1505
+ },
+ "About-m.dc.html": {
+  "w": 390,
+  "h": 1046
+ },
+ "ShareOG.dc.html": {
+  "w": 1200,
+  "h": 630
+ },
+ "ShareStory.dc.html": {
+  "w": 1080,
+  "h": 1920
+ },
+ "DesignSystem.dc.html": {
+  "w": 1440,
+  "h": 4633
+ },
+ "Title-states.dc.html": {
+  "w": 1440,
+  "h": 1869
+ },
+ "Title-states-m.dc.html": {
+  "w": 390,
+  "h": 1281
+ },
+ "Report.dc.html": {
+  "w": 1440,
+  "h": 900
+ },
+ "Report-m.dc.html": {
+  "w": 390,
+  "h": 844
+ },
+ "Alert-1-m.dc.html": {
+  "w": 390,
+  "h": 844
+ },
+ "Alert-2-m.dc.html": {
+  "w": 390,
+  "h": 844
+ },
+ "Alert-3-m.dc.html": {
+  "w": 390,
+  "h": 844
+ },
+ "Request-sent-m.dc.html": {
+  "w": 390,
+  "h": 844
+ },
+ "Onboarding-3.dc.html": {
+  "w": 1440,
+  "h": 900
+ },
+ "Onboarding-1-m.dc.html": {
+  "w": 390,
+  "h": 844
+ },
+ "Home-t.dc.html": {
+  "w": 820,
+  "h": 2213
+ },
+ "Title-film-t.dc.html": {
+  "w": 820,
+  "h": 1583
+ },
+ "Anime.dc.html": {
+  "w": 1440,
+  "h": 2331
+ },
+ "Lists.dc.html": {
+  "w": 1440,
+  "h": 1599
+ },
+ "Privacy.dc.html": {
+  "w": 1440,
+  "h": 1360
+ },
+ "Loading.dc.html": {
+  "w": 1440,
+  "h": 1436
+ },
+ "Error.dc.html": {
+  "w": 1440,
+  "h": 930
+ },
+ "Header-compact.dc.html": {
+  "w": 1440,
+  "h": 360
+ },
+ "Search-suggest-m.dc.html": {
+  "w": 390,
+  "h": 844
+ },
+ "MyList-empty-m.dc.html": {
+  "w": 390,
+  "h": 1067
+ },
+ "Localization.dc.html": {
+  "w": 1440,
+  "h": 971
+ }
+}
