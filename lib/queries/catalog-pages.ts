@@ -402,7 +402,7 @@ export async function getKidsPage(e: Edition) {
     hero,
     counts: { total, dub: dubbed, movies, series: seriesCount, short: shortCount },
     byService: services
-      .map((s, i) => ({ slug: s.slug, name: s.name, cards: dubFirst(byService[i] ?? []) }))
+      .map((s, i) => ({ slug: s.slug, name: s.name, logoPath: s.logoPath, cards: dubFirst(byService[i] ?? []) }))
       .filter((r) => r.cards.length > 0),
   };
 }

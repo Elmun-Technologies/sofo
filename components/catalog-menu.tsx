@@ -123,7 +123,7 @@ export function CatalogMenu({ data, links, services, dubLabel, subLabel, lang }:
           {services.map((s) => (
             <li key={s.slug}>
               <Link href={s.href} className="flex items-center gap-3 rounded-card bg-surface p-3 font-semibold hover:bg-surface-2 hover:text-text">
-                <ServiceLogo slug={s.slug} name={s.name} logoPath={s.logoPath} size={36} />
+                <ServiceLogo slug={s.slug} name={s.name} logoPath={s.logoPath} size={36} decorative />
                 {s.name}
               </Link>
             </li>

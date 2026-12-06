@@ -288,7 +288,7 @@ function TrailerCard({ item, edition }: { item: TrailerItem; edition: Edition })
       <div className="mt-2.5 flex min-w-0 items-center gap-2 text-[13px] leading-5 text-text-2">
         {best ? (
           <>
-            <ServiceLogo slug={best.serviceSlug} name={best.serviceName} logoPath={best.logoPath} size={20} />
+            <ServiceLogo slug={best.serviceSlug} name={best.serviceName} logoPath={best.logoPath} size={20} decorative />
             <span className="truncate">{best.serviceName}</span>
             <WatchTextLink option={best} title={card.name} edition={edition} label={`Watch the full ${card.type === "tv" ? "series" : "movie"}`} className="ml-auto shrink-0" />
           </>

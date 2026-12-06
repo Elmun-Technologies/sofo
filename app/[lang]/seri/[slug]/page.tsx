@@ -9,7 +9,8 @@ import { PosterImage } from "@/components/ui/poster-image";
 import { ServiceLogo } from "@/components/ui/service-logo";
 import { AddAllButton, AlertButton } from "@/components/value/alert-button";
 import { hrefWith, one, Segmented } from "@/components/value/filters";
-import { ArrowLink, SectionHead } from "@/components/value/layout";
+import { BentoHead } from "@/components/ui/bento-head";
+import { ArrowLink } from "@/components/value/layout";
 import { LangBadges, ServiceLine, WatchButton } from "@/components/value/watch";
 import { getEdition, paths, type Edition } from "@/lib/editions";
 import { formatRuntime } from "@/lib/format";
@@ -100,56 +101,59 @@ export default async function FranchisePage({ params, searchParams }: PageProps<
   return (
     <div className="bento-page pb-6 md:pb-10">
       <div className="bento-stack">
-      {/* ── Hero ── */}
-      <header className="wrap pt-4 md:pt-6">
-        <div className="relative isolate overflow-hidden rounded-panel bg-ink md:rounded-hero">
-          {backdrop ? (
-            <Image src={backdrop} alt="" fill priority sizes="(max-width: 768px) 100vw, 1360px" className="-z-10 object-cover object-[70%_20%] md:left-auto! md:w-[70%]!" />
-          ) : null}
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink from-30% via-ink/85 via-60% to-ink/30 md:bg-gradient-to-r md:from-ink md:from-30% md:via-ink/85 md:via-50% md:to-ink/10" />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-hairline ring-inset" />
+      {/* ── Hero: dark cinema island ── */}
+      <header className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-[#0d0e11] md:rounded-bento">
+        {backdrop ? (
+          <Image src={backdrop} alt="" fill priority sizes="(max-width: 768px) 100vw, 1376px" className="-z-10 object-cover object-[70%_20%] opacity-70 md:left-auto! md:w-[70%]!" />
+        ) : (
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(70%_120%_at_85%_0%,rgb(255_90_31/0.16),transparent_65%)]" />
+        )}
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0d0e11] from-30% via-[#0d0e11]/85 via-60% to-[#0d0e11]/30 md:bg-gradient-to-r md:from-[#0d0e11] md:from-30% md:via-[#0d0e11]/85 md:via-50% md:to-[#0d0e11]/10" />
 
-          <div className={`flex flex-col justify-end p-5 md:max-w-[780px] md:p-12 ${backdrop ? "min-h-[340px] md:min-h-[460px]" : "min-h-[280px] md:min-h-[380px]"}`}>
-            <div className="mb-auto flex flex-wrap gap-2 pb-8">
-              <span className="tag border-text/25 bg-black/30 text-text backdrop-blur-md">Franchise</span>
-              {counts.map((c) => (
-                <span key={c} className="tag tnum border-text/25 bg-black/30 text-text backdrop-blur-md">
-                  {c}
-                </span>
-              ))}
-            </div>
-            <h1>
-              <span className="text-display block">{data.name}: watch order</span>
-              <span className="text-h2 mt-2 block text-text-3 max-md:hidden"> and where to stream every part</span>
-            </h1>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-text-2 md:mt-5 md:text-[17px]">{summary}</p>
-            <div className="mt-6 flex flex-wrap items-center gap-2.5 md:mt-8">
-              <OrderControl base={base} story={story} hasStoryOrder={hasStoryOrder} />
-              <AddAllButton titles={savedAll} label="Add all to My list" className="max-sm:w-full" />
-            </div>
+        <div className={`flex flex-col justify-end px-4 py-6 md:max-w-[820px] md:p-10 ${backdrop ? "min-h-[340px] md:min-h-[440px]" : "min-h-[260px] md:min-h-[340px]"}`}>
+          <div className="mb-auto flex flex-wrap gap-2 pb-8">
+            <span className="tag border-white/25 bg-black/40 text-white backdrop-blur-md">Franchise</span>
+            {counts.map((c) => (
+              <span key={c} className="tag tnum border-white/25 bg-black/40 text-white backdrop-blur-md">
+                {c}
+              </span>
+            ))}
+          </div>
+          <h1>
+            <span className="text-split block text-[34px] md:text-[56px]">
+              <b>{data.name}</b>: watch order
+            </span>
+            <span className="mt-2 block text-[18px] font-light tracking-[-0.03em] text-[#c7cad1] max-md:hidden md:text-[26px]"> and where to stream every part</span>
+          </h1>
+          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[#c7cad1] md:mt-5 md:text-[17px]">{summary}</p>
+          <div className="mt-6 flex flex-wrap items-center gap-2.5 md:mt-8">
+            <OrderControl base={base} story={story} hasStoryOrder={hasStoryOrder} />
+            <AddAllButton titles={savedAll} label="Add all to My list" className="max-sm:w-full" />
           </div>
         </div>
-
-        {/* The franchise in numbers */}
-        <dl className={`mt-2 grid grid-cols-2 gap-2 md:mt-3 md:gap-3 ${stats.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
-          {stats.map((s) => (
-            <div key={s.label} className="card flex flex-col-reverse justify-between gap-6 p-4 md:gap-10 md:p-6">
-              <dt className="flex items-center gap-1.5 text-[13px] leading-5 text-text-2 md:text-sm">
-                {s.dot ? <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${s.dot}`} /> : null}
-                {s.label}
-              </dt>
-              <dd className="tnum text-[36px] leading-none font-normal tracking-[-0.05em] whitespace-nowrap md:text-[56px]">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
       </header>
 
-      <div className="wrap grid grid-cols-1 gap-x-8 gap-y-12 pt-12 pb-14 md:pt-20 md:pb-24 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-x-14">
+      {/* The franchise in numbers (facts of one franchise, not catalogue sizes) */}
+      <dl className={`grid grid-cols-2 gap-2.5 md:gap-4 ${stats.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+        {stats.map((s) => (
+          <div key={s.label} className="bento flex flex-col-reverse justify-between gap-6 p-4 md:gap-10 md:p-6">
+            <dt className="flex items-center gap-1.5 text-[13px] leading-5 text-text-2 md:text-sm">
+              {s.dot ? <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${s.dot}`} /> : null}
+              {s.label}
+            </dt>
+            <dd className="tnum text-[36px] leading-none font-light tracking-[-0.05em] whitespace-nowrap md:text-[56px]">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="wrap grid grid-cols-1 gap-x-8 gap-y-10 py-5 md:py-7 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-x-14">
         <div className="min-w-0">
           <section aria-labelledby="parts">
-            <SectionHead
+            <BentoHead
               id="parts"
-              title={movies.length > 0 ? "Movies" : "Watch order"}
+              className="mb-5 md:mb-7"
+              title={movies.length > 0 ? "The" : "Watch"}
+              bold={movies.length > 0 ? "movies" : "order"}
               sub={
                 <>
                   In {story ? "story order" : "release order"}
@@ -165,8 +169,8 @@ export default async function FranchisePage({ params, searchParams }: PageProps<
           </section>
 
           {series.length > 0 && movies.length > 0 ? (
-            <section aria-labelledby="series" className="mt-12 md:mt-20">
-              <SectionHead id="series" title="Series" />
+            <section aria-labelledby="series" className="mt-10 md:mt-14">
+              <BentoHead id="series" className="mb-4" title="The" bold="series" />
               <ul className="divide-y divide-hairline">
                 {series.map((it) => (
                   <li key={it.card.id} className="flex items-center gap-4 py-4">
@@ -185,8 +189,8 @@ export default async function FranchisePage({ params, searchParams }: PageProps<
           ) : null}
 
           {shorts.length > 0 ? (
-            <section aria-labelledby="shorts" className="mt-12 md:mt-20">
-              <SectionHead id="shorts" title="Shorts" />
+            <section aria-labelledby="shorts" className="mt-10 md:mt-14">
+              <BentoHead id="shorts" className="mb-4" title="The" bold="shorts" />
               <ul className="flex flex-wrap gap-2">
                 {shorts.map((s) => (
                   <li key={s.card.id}>

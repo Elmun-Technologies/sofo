@@ -52,7 +52,7 @@ export function Stat({ value, label, dot }: { value: React.ReactNode; label: Rea
   );
 }
 
-/** Editorial section heading: thin rule, optional counter, heading, one-line sub, optional action on the right. */
+/** Panel section heading: optional counter, heading, one-line sub, optional action on the right. */
 export function SectionHead({
   id,
   index,
@@ -69,9 +69,8 @@ export function SectionHead({
   className?: string;
 }) {
   return (
-    <div className={`mb-5 md:mb-8 ${className}`}>
-      <div aria-hidden="true" className="rule" />
-      <div className="flex items-end justify-between gap-4 pt-4 md:pt-6">
+    <div className={`mb-5 md:mb-7 ${className}`}>
+      <div className="flex items-end justify-between gap-4">
         <div className="flex min-w-0 items-baseline gap-4 md:gap-6">
           {index ? (
             <span aria-hidden="true" className="tnum shrink-0 text-sm text-text-3">

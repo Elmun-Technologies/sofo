@@ -6,7 +6,9 @@ import { KidsRow, ParentSettings } from "@/components/catalog/kids-settings";
 import { PosterStack } from "@/components/catalog/poster-stack";
 import { ArrowRightIcon, ShieldCheckIcon } from "@/components/icons";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PosterImage } from "@/components/ui/poster-image";
 import { SectionHeader } from "@/components/ui/section-header";
+import { ServiceLogo } from "@/components/ui/service-logo";
 import { getEdition, paths } from "@/lib/editions";
 import { langName } from "@/lib/lang";
 import { getKidsPage } from "@/lib/queries/catalog-pages";
@@ -20,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/cocuk">): 
   const path = e.routes.kids;
   return {
     title: `Kids — cartoons in ${langName(e.contentLang)} on official services`,
-    description: `Cartoons and family movies you can watch legally in ${e.countryName}, with ${langName(e.contentLang)} dub shown only when the service confirms it. Netflix, Disney+, Prime Video, tabii and more.`,
+    description: `Cartoons and family movies you can watch legally in ${e.countryName}, with ${langName(e.contentLang)} dub shown only when the service confirms it. Netflix, Disney+, Prime Video and more.`,
     alternates: buildAlternates(path, { [e.hreflang]: path }),
   };
 }
@@ -32,12 +34,14 @@ export default async function KidsPage({ params }: PageProps<"/[lang]/cocuk">) {
   if (!e) notFound();
   const data = await getKidsPage(e);
   const lang = langName(e.contentLang);
-  const tileCopy = [
-    { title: `In ${lang}`, sub: "dub confirmed", dot: "bg-dub" },
-    { title: "Short & sweet", sub: "under 100 min", dot: null },
-    { title: "Series", sub: "episode by episode", dot: null },
-    { title: "Services", sub: "all official", dot: "bg-available" },
-  ];
+  // Each tile jumps to a shelf further down and previews it with real posters (or the services' logos).
+  // A shelf with nothing in it gets no tile.
+  const tiles = [
+    { id: TILES[0], title: `In ${lang}`, sub: "dub confirmed", dot: "bg-dub", cards: data.favourites },
+    { id: TILES[1], title: "Short & sweet", sub: "under 100 min", dot: null, cards: data.short },
+    { id: TILES[2], title: "Series", sub: "episode by episode", dot: null, cards: data.series },
+    { id: TILES[3], title: "Services", sub: "all official", dot: "bg-available", cards: [] },
+  ].filter((t) => (t.id === "kids-services" ? data.byService.length > 0 : t.cards.length > 0));
 
   return (
     <div className="bento-page pb-6 md:pb-10">
@@ -49,8 +53,8 @@ export default async function KidsPage({ params }: PageProps<"/[lang]/cocuk">) {
               <ShieldCheckIcon className="size-3.5 text-available" />
               sofo kids
             </p>
-            <h1 className="text-display mt-6 max-w-[14ch] md:mt-8">
-              Cartoons in {lang}. <span className="text-text-3">Only official services.</span>
+            <h1 className="text-split text-[34px] md:text-[56px] mt-6 max-w-[14ch] md:mt-8">
+              Cartoons in {lang}. <b>Only official services.</b>
             </h1>
             <p className="mt-5 max-w-xl text-[15px] text-text-2 md:mt-6 md:text-base">
               Every title here plays on a legal service in {e.countryName}. {lang} audio is shown only when the service confirms it — no pirate
@@ -65,13 +69,28 @@ export default async function KidsPage({ params }: PageProps<"/[lang]/cocuk">) {
       <section className="wrap py-6 md:py-10" aria-labelledby="pick">
         <div className="rule mb-6 md:mb-8" />
         <SectionHeader id="pick" title="Pick what to watch" sub="Jump straight to a shelf" />
-        <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
-          {TILES.map((id, i) => {
-            const t = tileCopy[i]!;
+        <ul className={`grid grid-cols-2 gap-2.5 md:gap-3 ${tiles.length === 4 ? "md:grid-cols-4" : tiles.length === 3 ? "md:grid-cols-3" : ""}`}>
+          {tiles.map((t) => {
+            const posters = t.cards.filter((c) => c.posterPath).slice(0, 3);
             return (
-              <li key={id}>
-                <Link href={`#${id}`} className="card card-hover group flex h-full min-h-[148px] flex-col justify-between gap-6 p-4 md:min-h-[200px] md:p-6">
-                  <span className="flex items-start justify-end gap-3">
+              <li key={t.id}>
+                <Link href={`#${t.id}`} className="card card-hover group flex h-full min-h-[148px] flex-col justify-between gap-6 p-4 md:min-h-[200px] md:p-6">
+                  <span className="flex items-start justify-between gap-3">
+                    {t.id === "kids-services" ? (
+                      <span aria-hidden="true" className="flex -space-x-2">
+                        {data.byService.slice(0, 4).map((s) => (
+                          <ServiceLogo key={s.slug} slug={s.slug} name={s.name} logoPath={s.logoPath} size={40} decorative className="ring-2 ring-surface" />
+                        ))}
+                      </span>
+                    ) : (
+                      <span aria-hidden="true" className="flex -space-x-5 md:-space-x-6">
+                        {posters.map((c, i) => (
+                          <span key={c.id} className={`w-11 shadow-[0_8px_20px_rgb(16_24_40/0.18)] md:w-14 ${["-rotate-6", "z-10", "rotate-6"][i]}`}>
+                            <PosterImage path={c.posterPath} alt="" sizes="56px" className="ring-2 ring-surface" />
+                          </span>
+                        ))}
+                      </span>
+                    )}
                     <span
                       aria-hidden="true"
                       className="flex size-8 shrink-0 items-center justify-center rounded-full text-text-3 ring-1 ring-hairline-strong transition duration-200 ease-out ring-inset group-hover:bg-text group-hover:text-ink group-hover:ring-transparent"

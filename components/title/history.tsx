@@ -31,7 +31,7 @@ export function History({ data, editionLang, countryName }: { data: TitlePageDat
           {lanes.map((l) => (
             <li key={l.key} className="grid grid-cols-[96px_1fr] items-center gap-3 md:grid-cols-[130px_1fr]">
               <span className="flex min-w-0 items-center gap-2 text-sm font-bold">
-                {l.slug ? <ServiceLogo slug={l.slug} name={l.name!} size={20} /> : null}
+                {l.slug ? <ServiceLogo slug={l.slug} name={l.name!} size={20} decorative /> : null}
                 <span className="truncate">{l.label}</span>
               </span>
               <div className="relative h-7">

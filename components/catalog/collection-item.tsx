@@ -85,7 +85,7 @@ export function CollectionItem({ item, rank, edition: e, primary }: { item: Item
         </p>
         {b ? (
           <p className="mt-2 flex items-center gap-1.5 text-[13px] text-text-2 md:hidden">
-            <ServiceLogo {...b.service} size={18} />
+            <ServiceLogo {...b.service} size={18} decorative />
             <span className="truncate">
               {b.service.name} · {offerTypeLabel(b.type)}
               {price ? ` ${price}` : ""}
@@ -121,7 +121,7 @@ export function CollectionItem({ item, rank, edition: e, primary }: { item: Item
         {outbound && b ? (
           <>
             <div className="flex items-center gap-3">
-              <ServiceLogo {...b.service} size={36} />
+              <ServiceLogo {...b.service} size={36} decorative />
               <span className="min-w-0">
                 <span className="block truncate text-[15px] font-semibold">{b.service.name}</span>
                 <span className="tnum block text-xs text-text-3">

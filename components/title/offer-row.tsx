@@ -22,7 +22,7 @@ export function OfferRow({ offer, lang, titleName, country, primary }: { offer: 
     <li
       className={`flex items-center gap-3 rounded-[16px] p-3 ring-1 ring-inset ${primary ? "bg-[rgb(255_90_31/0.12)] ring-[rgb(255_122_71/0.55)]" : "bg-[#17181c] ring-[#25262c]"}`}
     >
-      <ServiceLogo {...offer.service} size={40} />
+      <ServiceLogo {...offer.service} size={40} decorative />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="truncate text-[15px] font-extrabold">{offer.service.name}</span>

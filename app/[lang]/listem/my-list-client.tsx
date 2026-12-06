@@ -112,7 +112,9 @@ export function MyListClient({ edition, services }: { edition: Ed; services: Svc
         <p lang="en" className="overline text-text-3">
           Saved on this device · no account
         </p>
-        <h1 className="text-h1 mt-3">My list</h1>
+        <h1 className="text-split mt-3 text-[30px] md:text-[44px]">
+          My <b>list</b>
+        </h1>
       </header>
 
       <div className="mt-6 flex items-center gap-3 md:mt-8">

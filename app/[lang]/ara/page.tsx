@@ -32,10 +32,14 @@ type SP = Record<string, string | string[] | undefined>;
 
 const first = (v: string | string[] | undefined) => (typeof v === "string" ? v : Array.isArray(v) ? (v[0] ?? "") : "");
 
-export async function generateMetadata({ searchParams }: PageProps<"/[lang]/ara">): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/ara">): Promise<Metadata> {
   const q = first((await searchParams).q).trim().slice(0, 100);
+  const e = getEdition((await params).lang);
   return {
     title: q ? `“${q}” — search` : "Search",
+    description: e
+      ? `Find where a movie or series is streaming legally in ${e.countryName}, with ${dubTerm(e.contentLang)} and ${subTerm(e.contentLang)} confirmed by the services.`
+      : undefined,
     // PRD §6: search results are never indexed.
     robots: { index: false, follow: true },
   };

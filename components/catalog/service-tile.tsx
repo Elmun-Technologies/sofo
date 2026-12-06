@@ -9,7 +9,7 @@ export function ServiceTile({ href, slug, name, logoPath, label, labelLang, dim 
   return (
     <Link href={href} className="card card-hover group flex h-full min-h-[136px] flex-col justify-between gap-6 p-4 md:min-h-[152px] md:p-5">
       <span className="flex items-start justify-between gap-3">
-        <ServiceLogo slug={slug} name="" logoPath={logoPath} size={40} className={dim ? "opacity-50" : ""} />
+        <ServiceLogo slug={slug} name="" logoPath={logoPath} size={40} className={dim ? "grayscale" : ""} />
         <span
           aria-hidden="true"
           className="flex size-8 items-center justify-center rounded-full text-text-3 ring-1 ring-hairline-strong transition duration-200 ease-out ring-inset group-hover:bg-text group-hover:text-ink group-hover:ring-transparent"

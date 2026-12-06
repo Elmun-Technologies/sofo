@@ -115,7 +115,10 @@ async function main() {
   } else {
     check("sitemap has title URLs", locs.some((l) => /\/(film|dizi)\//.test(l)), `${locs.length} URLs`);
   }
-  const sample = locs.filter((l) => /\/(film|dizi)\//.test(l)).slice(0, 3);
+  // Every non-title URL (hubs, catalogues, services, lists, franchises, static pages) plus three
+  // titles: a page that is noindex in its own metadata must never be in the sitemap.
+  const isTitle = (l: string) => /\/(film|dizi)\//.test(l);
+  const sample = [...locs.filter((l) => !isTitle(l)), ...locs.filter(isTitle).slice(0, 3)];
   for (const loc of sample) {
     const path = new URL(loc).pathname;
     const r = await get(path);

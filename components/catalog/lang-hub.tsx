@@ -110,11 +110,11 @@ export async function LangHub({ edition: e, kind: k }: { edition: Edition; kind:
                 <span lang={e.hreflang}>{cap(subTerm(e.contentLang))}</span>
               </Link>
             </nav>
-            <h1 className="text-display mt-6 max-w-[15ch] md:mt-8 lg:max-w-[18ch]">
+            <h1 className="text-split text-[34px] md:text-[56px] mt-6 max-w-[15ch] md:mt-8 lg:max-w-[18ch]">
               {c.lead}{" "}
-              <span className="text-text-3">
+              <b>
                 Movies &amp; series{k === "dub" ? ` with ${c.what}` : ""}, confirmed by the service.
-              </span>
+              </b>
             </h1>
             <p className="tnum mt-5 flex items-start gap-2 text-[13px] text-text-2 md:mt-6 md:text-sm">
               <span aria-hidden="true" className="mt-[7px] size-1.5 shrink-0 rounded-full bg-available md:mt-2" />

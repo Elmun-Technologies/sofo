@@ -377,7 +377,7 @@ function OptionRow({
     return (
       <li {...handlers} className={`${base} py-2`}>
         {o.icon === "platform" && o.service ? (
-          <ServiceLogo slug={o.service} name={o.label} size={36} />
+          <ServiceLogo slug={o.service} name={o.label} size={36} decorative />
         ) : (
           <span className={iconWrap} aria-hidden="true">
             <Icon className="size-4" />

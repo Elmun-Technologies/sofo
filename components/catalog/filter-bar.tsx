@@ -52,7 +52,7 @@ export function FilterBar({ edition: e, base, filters: f, result: r }: Props) {
             return (
               <li key={s.slug}>
                 <Link href={to({ service: on ? undefined : s.slug })} scroll={false} aria-current={on ? "true" : undefined} className={menuItemClass(on, s.count === 0)}>
-                  <ServiceLogo slug={s.slug} name="" logoPath={s.logoPath} size={22} className={s.count === 0 && !on ? "opacity-50" : ""} />
+                  <ServiceLogo slug={s.slug} name="" logoPath={s.logoPath} size={22} className={s.count === 0 && !on ? "grayscale" : ""} />
                   <span className="truncate">{s.name}</span>
                   <MenuMark active={on} count={s.count} />
                 </Link>

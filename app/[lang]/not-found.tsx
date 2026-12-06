@@ -32,8 +32,8 @@ export function NotFoundContent() {
         <p lang="en" className="overline text-text-3">
           Error 404
         </p>
-        <h1 className="text-display mt-4">
-          This page left <span className="text-text-3">the catalog.</span>
+        <h1 className="text-split text-[34px] md:text-[56px] mt-4">
+          This page left <b>the catalog.</b>
         </h1>
         <p className="mt-5 max-w-md text-base text-text-2 md:text-lg">Titles move between services. Search again — we probably know where it went.</p>
 

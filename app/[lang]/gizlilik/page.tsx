@@ -15,6 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/gizlilik">
   if (!e) return {};
   return {
     title: "Privacy, cookies & terms",
+    description: "What sofo stores, which cookies it uses and your rights under KVKK. No account, no password; analytics only after your consent.",
     // Draft legal text — keep out of the index until legal review (KVKK) is done.
     robots: { index: false, follow: true },
     alternates: buildAlternates(e.routes.privacy, { [e.hreflang]: e.routes.privacy }),

@@ -19,7 +19,7 @@ export function PosterGrid({ cards, edition, badge, meta, dense }: Props) {
     >
       {cards.map((c, i) => (
         <li key={c.id}>
-          <PosterCard card={c} edition={edition} badge={badge?.(c)} meta={meta?.(c)} priority={i < 6} />
+          <PosterCard card={c} edition={edition} badge={badge?.(c)} meta={meta?.(c)} priority={i < 3} />
         </li>
       ))}
     </ul>

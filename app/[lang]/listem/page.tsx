@@ -6,6 +6,7 @@ import { MyListClient } from "./my-list-client";
 
 export const metadata: Metadata = {
   title: "My list",
+  description: "Your saved titles and services, kept on this device. Alerts tell you when a dub arrives or a title is leaving.",
   robots: { index: false, follow: true },
 };
 

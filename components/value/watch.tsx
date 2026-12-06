@@ -72,7 +72,7 @@ export function ServiceLine({ option, showType = true, size = 28, note }: { opti
   const price = option.type === "rent" || option.type === "buy" ? formatPrice(option.price, option.currency) : null;
   return (
     <span className="inline-flex min-w-0 items-center gap-2.5">
-      <ServiceLogo slug={option.serviceSlug} name={option.serviceName} logoPath={option.logoPath} size={size} />
+      <ServiceLogo slug={option.serviceSlug} name={option.serviceName} logoPath={option.logoPath} size={size} decorative />
       <span className="min-w-0">
         <span className="block truncate text-sm leading-5 font-medium">{option.serviceName}</span>
         {showType || note ? (

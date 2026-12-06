@@ -77,8 +77,8 @@ export default function EditionPicker() {
             <li className="tag max-sm:hidden">Free · no account</li>
           </ul>
           <div className="mt-7 grid gap-8 md:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-end lg:gap-16">
-            <h1 className="text-display max-w-[13ch]">
-              Every movie. Every service. <span className="text-text-3">Your language.</span>
+            <h1 className="text-split text-[34px] md:text-[56px] max-w-[13ch]">
+              Every movie. Every service. <b>Your language.</b>
             </h1>
             <div>
               <p className="max-w-md text-base text-text-2 md:text-lg md:leading-relaxed">
