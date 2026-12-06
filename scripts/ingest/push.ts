@@ -7,6 +7,12 @@
  * Steps: load the newest crawl → normalize every show → ask the site which titles it knows →
  * fetch TMDB metadata for the rest → POST metadata (10 per request) → POST availability (25 per request).
  * Spends no Streaming Availability quota: the crawl already holds the availability.
+ *
+ *   pnpm ingest:push -- --target=https://sofo.tv --source=pd [--refresh-metadata] [--dry-run]
+ *
+ * --source=pd: English TMDB metadata for the US public-domain films (lib/generated/pd-us.ts, `pnpm pd:build`)
+ * that the site does not have yet. Only the "en" localization is sent, so the films never enter the TR edition;
+ * no availability (the archive copy is the "offer", checked by pd:build).
  */
 import { latestCacheDir, loadCachedShows } from "../../lib/ingest/cache";
 import { mapMovie, mapTv, type TitleMetadata } from "../../lib/ingest/metadata";
@@ -15,6 +21,7 @@ import { chunk, MAX_BATCH, type TitleKey } from "../../lib/ingest/payload";
 import { editionCodes, getEdition } from "../../lib/editions";
 import { SourceConfigError } from "../../lib/sources/http";
 import { getMovie, getTv, isTmdbConfigured } from "../../lib/sources/tmdb";
+import { PD_US } from "../../lib/generated/pd-us";
 
 const args = process.argv.slice(2);
 const has = (name: string) => args.includes(`--${name}`);
@@ -54,7 +61,63 @@ async function post<T>(body: unknown): Promise<T> {
 
 type Errors = { errors: { tmdbId: number; error: string }[] };
 
+/** Which of these titles the site already has (none asked with --refresh-metadata or --dry-run). */
+async function knownKeys(keys: TitleKey[]): Promise<Set<string>> {
+  const known = new Set<string>();
+  if (dryRun || refreshMetadata) return known;
+  for (const part of chunk(keys, MAX_BATCH.known)) {
+    const res = await post<{ known: TitleKey[] }>({ kind: "known", items: part });
+    for (const k of res.known) known.add(`${k.tmdbId}:${k.type}`);
+  }
+  return known;
+}
+
+/** POST metadata in batches; returns the number of failed titles. */
+async function postMetadata(metas: TitleMetadata[]): Promise<number> {
+  let failed = 0;
+  const meta = { created: 0, updated: 0 };
+  for (const part of chunk(metas, MAX_BATCH.metadata)) {
+    const res = await post<{ created: number; updated: number } & Errors>({ kind: "metadata", items: part });
+    meta.created += res.created;
+    meta.updated += res.updated;
+    for (const e of res.errors) console.error(`[push] metadata ${e.tmdbId} FAILED: ${e.error}`);
+    failed += res.errors.length;
+  }
+  log(`metadata: +${meta.created} created, ${meta.updated} updated`);
+  return failed;
+}
+
+/** US public-domain films: English metadata only, no availability. */
+async function pushPublicDomain() {
+  if (!target && !dryRun) throw new Error("--target=https://… (or INGEST_URL) is required");
+  const keys: TitleKey[] = PD_US.map((f) => ({ tmdbId: f.tmdbId, type: "movie" }));
+  const known = await knownKeys(keys);
+  const missing = keys.filter((k) => !known.has(`${k.tmdbId}:${k.type}`));
+  log(`public domain: ${keys.length} films, ${known.size} known, ${missing.length} to fetch from TMDB → ${target || "(dry run)"}`);
+  if (missing.length && !isTmdbConfigured()) throw new SourceConfigError("TMDB_API_KEY is not set — needed for films the site does not have yet");
+  const metas: TitleMetadata[] = [];
+  let failed = 0;
+  for (const k of missing) {
+    try {
+      const en = await getMovie(k.tmdbId, "en-US");
+      const meta = mapMovie(en, en, "US");
+      metas.push({ ...meta, localizations: meta.localizations.filter((l) => l.lang === "en") });
+    } catch (err) {
+      failed++;
+      console.error(`[push] TMDB movie ${k.tmdbId} FAILED: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  if (dryRun) {
+    log(`dry run: would post ${metas.length} metadata in ${chunk(metas, MAX_BATCH.metadata).length} requests`);
+    return;
+  }
+  failed += await postMetadata(metas);
+  log(`done · ${failed} failed`);
+  if (failed) process.exitCode = 1;
+}
+
 async function main() {
+  if (value("source") === "pd") return pushPublicDomain();
   const edition = getEdition(editionCode);
   if (!edition) throw new Error(`unknown edition "${editionCode}" (live: ${editionCodes().join(", ")})`);
   if (!target && !dryRun) throw new Error("--target=https://… (or INGEST_URL) is required");
@@ -66,13 +129,7 @@ async function main() {
 
   // 1. Which titles does the site already have?
   const keys: TitleKey[] = snapshots.map((s) => ({ tmdbId: s.tmdbId, type: s.type }));
-  const known = new Set<string>();
-  if (!dryRun && !refreshMetadata) {
-    for (const part of chunk(keys, MAX_BATCH.known)) {
-      const res = await post<{ known: TitleKey[] }>({ kind: "known", items: part });
-      for (const k of res.known) known.add(`${k.tmdbId}:${k.type}`);
-    }
-  }
+  const known = await knownKeys(keys);
   const missing = keys.filter((k) => !known.has(`${k.tmdbId}:${k.type}`));
   log(`metadata: ${known.size} known, ${missing.length} to fetch from TMDB`);
 
@@ -99,16 +156,7 @@ async function main() {
   }
 
   // 3. Metadata first (availability needs the title rows), then availability.
-  let failed = metaFailed;
-  const meta = { created: 0, updated: 0 };
-  for (const part of chunk(metas, MAX_BATCH.metadata)) {
-    const res = await post<{ created: number; updated: number } & Errors>({ kind: "metadata", items: part });
-    meta.created += res.created;
-    meta.updated += res.updated;
-    for (const e of res.errors) console.error(`[push] metadata ${e.tmdbId} FAILED: ${e.error}`);
-    failed += res.errors.length;
-  }
-  log(`metadata: +${meta.created} created, ${meta.updated} updated`);
+  let failed = metaFailed + (await postMetadata(metas));
 
   const av = { created: 0, updated: 0, deactivated: 0, unchanged: 0, events: 0, skipped: 0 };
   const parts = chunk(snapshots, MAX_BATCH.availability);

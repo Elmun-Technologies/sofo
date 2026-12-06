@@ -84,6 +84,19 @@ async function main() {
   const tools = mcp.ok ? (((await mcp.json()) as { result?: { tools?: { name: string }[] } }).result?.tools ?? []).map((t) => t.name) : [];
   check("MCP tools/list offers where_to_watch", tools.includes("where_to_watch"), `status ${mcp.status}`);
 
+  // 3d. US public-domain section (/us/public-domain): renders, en-US, no pirate links; demo stays noindex.
+  const pd = await get("/us/public-domain");
+  check("/us/public-domain → 200", pd.status === 200, `status ${pd.status}`);
+  check("/us/public-domain has one <h1> and lang=en-US", (pd.body.match(/<h1[\s>]/g) ?? []).length === 1 && /<html[^>]*lang="en-US"/.test(pd.body));
+  check("/us/public-domain has no pirate links", !/torrent|dizibox|hdfilmcehennemi/i.test(pd.body));
+  if (demo) check("/us/public-domain demo is noindex", /<meta name="robots" content="[^"]*noindex/.test(pd.body));
+  const pdFilm = /href="(\/us\/movie\/[a-z0-9-]+)"/.exec(pd.body)?.[1];
+  if (pdFilm) {
+    const r = await get(pdFilm);
+    check(`${pdFilm} → 200 with one <h1>`, r.status === 200 && (r.body.match(/<h1[\s>]/g) ?? []).length === 1, `status ${r.status}`);
+    check(`${pdFilm} has Movie JSON-LD`, /"@type":"Movie"/.test(r.body));
+  }
+
   // 4. Pick a movie and a series from the catalogue.
   const titles: string[] = [];
   for (const [list, kind] of [[`/${edition}/filmler`, "film"], [`/${edition}/diziler`, "dizi"]] as const) {

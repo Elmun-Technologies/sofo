@@ -1,0 +1,3 @@
+# Editorial exclusions for data/public-domain/us.csv (scripts/pd/build-us.ts, scripts/pd/module.ts).
+# One Wikidata id (Q…) or Internet Archive identifier per line; a comment after # says why and when.
+# After editing: pnpm pd:module (no network) — or pnpm pd:build for a full re-check.

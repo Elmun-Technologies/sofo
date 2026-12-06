@@ -20,8 +20,9 @@ export const metadata: Metadata = {
 };
 
 /** Planned editions (board Editions) — shown as "soon", not routable. */
-const PLANNED: { code: string; name: string; langs: string }[] = [
-  { code: "US", name: "United States", langs: "English · Español" },
+const PLANNED: { code: string; name: string; langs: string; href?: string; open?: string }[] = [
+  // US: the full edition is planned; its public-domain section is already live.
+  { code: "US", name: "United States", langs: "Free classics now · edition soon", href: "/us/public-domain", open: "Free classics" },
   { code: "DE", name: "Deutschland", langs: "Deutsch · English" },
   { code: "FR", name: "France", langs: "Français" },
   { code: "ES", name: "España", langs: "Español" },
@@ -151,22 +152,43 @@ export default function EditionPicker() {
             On the way · {PLANNED.length} editions
           </p>
           <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3 lg:grid-cols-4">
-            {PLANNED.map((p) => (
-              <li key={p.code} className="flex min-w-0 flex-col justify-between gap-6 rounded-card border border-hairline p-4 md:gap-8 md:p-5">
-                <span className="flex items-center justify-between gap-2">
-                  <span aria-hidden="true" className="tnum text-sm text-text-3">
-                    {p.code}
+            {PLANNED.map((p) => {
+              const body = (
+                <>
+                  <span className="flex items-center justify-between gap-2">
+                    <span aria-hidden="true" className="tnum text-sm text-text-3">
+                      {p.code}
+                    </span>
+                    {p.open ? (
+                      <span className="tag !h-6 !border-available/40 !px-2.5 !text-[11px] !text-available">
+                        <span aria-hidden="true" className="size-1.5 rounded-full bg-available" />
+                        {p.open}
+                      </span>
+                    ) : (
+                      <span className="tag !h-6 !px-2.5 !text-[11px] !text-text-3">
+                        Soon<span className="sr-only"> — not available yet</span>
+                      </span>
+                    )}
                   </span>
-                  <span className="tag !h-6 !px-2.5 !text-[11px] !text-text-3">
-                    Soon<span className="sr-only"> — not available yet</span>
+                  <span className="block min-w-0">
+                    <span className="block truncate text-[17px] leading-tight font-medium tracking-[-0.02em] text-text md:text-xl">{p.name}</span>
+                    <span className="mt-1 block truncate text-xs text-text-3 md:text-[13px]">{p.langs}</span>
                   </span>
-                </span>
-                <span className="block min-w-0">
-                  <span className="block truncate text-[17px] leading-tight font-medium tracking-[-0.02em] text-text md:text-xl">{p.name}</span>
-                  <span className="mt-1 block truncate text-xs text-text-3 md:text-[13px]">{p.langs}</span>
-                </span>
-              </li>
-            ))}
+                </>
+              );
+              const box = "flex h-full min-w-0 flex-col justify-between gap-6 rounded-card border p-4 md:gap-8 md:p-5";
+              return (
+                <li key={p.code} className="min-w-0">
+                  {p.href ? (
+                    <Link href={p.href} className={`${box} border-hairline-strong transition-colors duration-200 hover:border-text/30 hover:bg-surface-2`}>
+                      {body}
+                    </Link>
+                  ) : (
+                    <div className={`${box} border-hairline`}>{body}</div>
+                  )}
+                </li>
+              );
+            })}
             {first ? (
               <li className="min-w-0">
                 <Link

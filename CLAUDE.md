@@ -175,6 +175,14 @@ Katalog hajmini ko'rsatuvchi sonlar saytda **yo'q** (sarlavha yonidagi son, plat
 - Usage KPI: `agent_stat` (migration 0004; day × channel × tool × country, `count`/`answered`, no queries stored) → /admin "AI assistant calls" panel. `/llms.txt` describes the site and the MCP endpoint.
 - Tests: `tests/e2e/mcp.e2e.ts` (api project; read-only, also runs against a deployed site), smoke checks `/llms.txt` + `tools/list`. Interop checked with the official `@modelcontextprotocol/sdk` client (1.32.2, StreamableHTTPClientTransport). Next: register in MCP registries once the domain is live (founder).
 
+## US public domain — Public Domain Day 2027 (2026-12-06)
+
+- Routes: `/us/public-domain` (hub: "Free on 1 January: the class of {year}", feature films, shorts, FAQ; `?page=`) and `/us/movie/{slug}` (dark hero, short answer, click-to-load Internet Archive player `components/pd/archive-player.tsx`, JSON-LD Movie + WatchAction `isAccessibleForFree`). `/us` → hub. `app/us/layout.tsx` is a separate root layout (`<html lang="en-US">`); the static `us` segment wins over `[lang]`, so a full US edition later replaces it.
+- Rule (`lib/pd/us-rule.ts`): first published in Y → US public domain from 1 Jan Y+96. Status is computed **at request time** (`force-dynamic`), so on 1 Jan 2027 the 1931 films flip to playable with no rebuild. Date rule only (non-renewal/no-notice routes are not claimed).
+- Data: `pnpm pd:build` → Wikidata SPARQL (films with IA id P724 + TMDB id P4947, earliest P577) → archive.org metadata check (mediatype movies, not dark/restricted, has a video file; a "sound" copy of a pre-1927 film is excluded as a likely later score) → `data/public-domain/us.csv` (reviewed source of truth) → `pnpm pd:module` → `lib/generated/pd-us.ts` (bundled). Editorial exclusions: `data/public-domain/exclude.txt`. Network: `query.wikidata.org`, `archive.org` (sandbox: `NODE_USE_ENV_PROXY=1`).
+- Metadata: `pnpm ingest:push -- --target=<site> --source=pd` posts English-only TMDB metadata (no TR localization → the films never enter the TR edition; no offers). A film without metadata is hidden; indexable = poster + overview. Sitemap adds `getPdInventory()`.
+- Tests: `lib/pd/*.test.ts`, `tests/e2e/pd.e2e.ts` (api project; ingests two fixture films and deletes them), smoke checks `/us/public-domain`.
+
 ## Value features (TASK-051, 2026-11-03)
 
 - Film/serial sahifasi tepasida "short answer": bitta jumla (bor/yo'q, servis, til) + eng arzon yo'l + `checked_at` + "Something wrong?" havolasi.
