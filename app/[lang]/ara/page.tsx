@@ -15,7 +15,7 @@ import { CheckedAt } from "@/components/ui/checked-at";
 import { ChipLink, ChipRow } from "@/components/ui/chip";
 import { PosterGrid } from "@/components/ui/poster-grid";
 import { PosterImage } from "@/components/ui/poster-image";
-import { SectionHeader } from "@/components/ui/section-header";
+import { BentoHead } from "@/components/ui/bento-head";
 import type { TitleCard } from "@/lib/catalog";
 import { getEdition, paths, type Edition } from "@/lib/editions";
 import { initials } from "@/lib/format";
@@ -60,29 +60,30 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
   const shown = q.trim();
 
   return (
-    <div className="wrap pt-6 pb-16 md:pt-12 md:pb-24">
-      <header className="max-w-[820px]">
+    <div className="bento-page pb-6 md:pb-10">
+      <div className="mx-auto flex max-w-[1376px] flex-col gap-2.5 px-2.5 pt-2.5 md:gap-4 md:px-8 md:pt-4">
+      <header className="bento px-4 py-5 md:p-8">
         <p lang="en" className="overline text-text-3">
           Search · {edition.countryName}
         </p>
-        <h1 className="text-h1 mt-3 break-words">
+        <h1 className="text-split mt-3 text-[30px] break-words md:text-[48px]">
           {shown ? (
             <>
               <span className="sr-only">Search results for “{shown}”</span>
               <span aria-hidden="true">
-                <span className="text-text-3">Results for</span> “{shown}”
+                Results for <b>“{shown}”</b>
               </span>
             </>
           ) : (
             <>
               <span className="sr-only">Search</span>
               <span aria-hidden="true">
-                Find it. <span className="text-text-3">In your language.</span>
+                Find it. <b>In your language.</b>
               </span>
             </>
           )}
         </h1>
-        <div className="mt-6 md:mt-8">
+        <div className="mt-5 max-w-[820px] md:mt-7">
           <SearchCombobox key={q} action={action} variant="page" defaultValue={q} autoFocus={!shown} keepParams={audio ? { audio } : undefined} />
         </div>
         <AudioChips edition={edition} q={shown} audio={audio} />
@@ -96,6 +97,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
       ) : (
         <EmptyQuery edition={edition} />
       )}
+      </div>
     </div>
   );
 }
@@ -149,11 +151,11 @@ async function EmptyQuery({ edition }: { edition: Edition }) {
     { href: r.newLeaving, label: "New & leaving", dot: "bg-leaving" },
   ];
   return (
-    <div className="mt-10 md:mt-16">
+    <div>
       <RecentSearchChips action={r.search} />
-      <div className="grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid gap-2.5 md:gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {trending.length ? (
-          <section aria-labelledby="trending-h" className="panel p-5 md:p-8">
+          <section aria-labelledby="trending-h" className="bento px-4 py-5 md:p-8">
             <Label id="trending-h">Trending in {edition.countryName}</Label>
             <ol className="mt-4 grid sm:grid-flow-col sm:grid-cols-2 sm:gap-x-8 md:mt-5" style={{ gridTemplateRows: `repeat(${Math.ceil(trending.length / 2)}, auto)` }}>
               {trending.map((t, i) => (
@@ -170,7 +172,7 @@ async function EmptyQuery({ edition }: { edition: Edition }) {
             </ol>
           </section>
         ) : null}
-        <section aria-labelledby="browse-h" className={`panel flex flex-col p-5 md:p-8 ${trending.length ? "" : "lg:col-span-2"}`}>
+        <section aria-labelledby="browse-h" className={`bento flex flex-col px-4 py-5 md:p-8 ${trending.length ? "" : "lg:col-span-2"}`}>
           <Label id="browse-h">Browse</Label>
           <ul className="mt-4 flex flex-wrap gap-2 md:mt-5">
             {browse.map((b) => (
@@ -201,10 +203,10 @@ async function Results({ edition, result, audio }: { edition: Edition; result: S
   if (result.total === 0) {
     const trending = suggestion ? [] : await getTrendingSearches(edition, 5);
     return (
-      <div className="mt-8 max-w-[820px] space-y-8 md:mt-12">
+      <div className="space-y-2.5 md:space-y-4">
         {suggestion ? <DidYouMean edition={edition} suggestion={suggestion} audio={audio} /> : null}
         {audio ? (
-          <div className="panel p-6 md:p-10">
+          <div className="bento p-6 md:p-10">
             <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-text/6 text-text-2">
               <SearchIcon />
             </span>
@@ -220,7 +222,7 @@ async function Results({ edition, result, audio }: { edition: Edition; result: S
           <NoResults edition={edition} q={shown} />
         )}
         {trending.length ? (
-          <section aria-labelledby="try-h">
+          <section aria-labelledby="try-h" className="bento px-4 py-5 md:p-7">
             <Label id="try-h">People are searching for</Label>
             <ChipRow className="mt-4">
               {trending.map((t) => (
@@ -241,8 +243,8 @@ async function Results({ edition, result, audio }: { edition: Edition; result: S
   const hasAside = franchises.length + collections.length + people.length > 0;
 
   return (
-    <div className="mt-8 md:mt-10">
-      <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-hairline-strong pt-4">
+    <div>
+      <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 px-1.5 md:px-0">
         <p className="tnum text-sm text-text-2">
           <span className="sr-only">
             Results for “{shown}”{audioLabel ? ` with ${audioLabel}` : ""} ·{" "}
@@ -267,27 +269,27 @@ async function Results({ edition, result, audio }: { edition: Edition; result: S
       </div>
 
       {suggestion ? (
-        <div className="mt-6">
+        <div className="mt-4 px-1.5 md:px-0">
           <DidYouMean edition={edition} suggestion={suggestion} audio={audio} />
         </div>
       ) : null}
 
-      <div className={`mt-6 grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-10 md:mt-8 ${hasAside ? "lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]" : ""}`}>
-        <div className="min-w-0">
+      <div className={`mt-2.5 grid grid-cols-[minmax(0,1fr)] gap-2.5 md:mt-4 md:gap-4 ${hasAside ? "lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]" : ""}`}>
+        <div className="flex min-w-0 flex-col gap-2.5 md:gap-4">
           {top ? <TopResult edition={edition} card={top} offer={topOffer} label={result.strong ? "Top result" : "Closest match"} /> : null}
 
           {rest.length ? (
-            <section aria-labelledby="more-h" className={top ? "mt-10 md:mt-16" : ""}>
-              <SectionHeader id="more-h" title="More matches" />
+            <section aria-labelledby="more-h" className="bento px-3 py-4 md:p-7">
+              <BentoHead id="more-h" title="More" bold="matches" className="mb-4 px-1 md:mb-5 md:px-0" />
               <PosterGrid cards={rest} edition={edition} dense={hasAside} />
             </section>
           ) : null}
         </div>
 
         {hasAside ? (
-          <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3 md:gap-4 lg:sticky lg:top-36 lg:self-start" aria-label="Related results">
+          <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2.5 md:gap-4 lg:sticky lg:top-36 lg:self-start" aria-label="Related results">
             {franchises.length ? (
-              <section aria-labelledby="fr-h" className="panel p-2">
+              <section aria-labelledby="fr-h" className="bento p-2">
                 <GroupHead id="fr-h" title="Franchises" sub="Watch order" />
                 <ul>
                   {franchises.map((f) => (
@@ -300,7 +302,7 @@ async function Results({ edition, result, audio }: { edition: Edition; result: S
             ) : null}
 
             {collections.length ? (
-              <section aria-labelledby="col-h" className="panel p-2">
+              <section aria-labelledby="col-h" className="bento p-2">
                 <GroupHead id="col-h" title="Collections" />
                 <ul>
                   {collections.map((c) => (
@@ -313,7 +315,7 @@ async function Results({ edition, result, audio }: { edition: Edition; result: S
             ) : null}
 
             {people.length ? (
-              <section aria-labelledby="ppl-h" className="panel p-2">
+              <section aria-labelledby="ppl-h" className="bento p-2">
                 <GroupHead id="ppl-h" title="People" />
                 <ul>
                   {people.map((p) => (
@@ -334,10 +336,10 @@ async function Results({ edition, result, audio }: { edition: Edition; result: S
         ) : null}
       </div>
 
-      <section className="panel mt-12 grid gap-6 p-6 md:mt-20 md:grid-cols-2 md:items-center md:gap-12 md:p-10" aria-labelledby="req-h">
+      <section className="bento mt-2.5 grid gap-6 bg-[#fff1eb] px-4 py-6 md:mt-4 md:grid-cols-2 md:items-center md:gap-12 md:p-10" aria-labelledby="req-h">
         <div>
-          <h2 id="req-h" className="text-h2">
-            Can&apos;t find what you&apos;re looking for?
+          <h2 id="req-h" className="text-split text-[24px] md:text-[32px]">
+            Can&apos;t find <b>what you&apos;re looking for?</b>
           </h2>
           <p className="mt-2 max-w-md text-[15px] text-text-2">
             Tell us the title — we&apos;ll add it once it&apos;s on a legal service in {edition.countryName}.
@@ -392,11 +394,13 @@ function DidYouMean({ edition, suggestion, audio }: { edition: Edition; suggesti
 
 function NoResults({ edition, q }: { edition: Edition; q: string }) {
   return (
-    <div className="panel p-6 md:p-10">
+    <div className="bento p-6 md:p-10">
       <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-text/6 text-text-2">
         <SearchIcon />
       </span>
-      <h2 className="text-h2 mt-5 break-words">No title called “{q}”</h2>
+      <h2 className="text-split mt-5 text-[28px] break-words md:text-[40px]">
+        No legal stream for <b>“{q}”</b>
+      </h2>
       <p className="mt-2 mb-6 max-w-lg text-[15px] text-text-2">
         Check the spelling, try the original title, or ask us to add it. We only list titles on legal services in {edition.countryName}.
       </p>
@@ -414,7 +418,7 @@ function TopResult({ edition, card, offer, label }: { edition: Edition; card: Ti
   const TypeIcon = card.type === "movie" ? FilmIcon : TvIcon;
 
   return (
-    <article className="panel relative isolate overflow-hidden" aria-labelledby="top-h">
+    <article className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-[#0d0e11] md:rounded-bento" aria-labelledby="top-h">
       {backdrop ? (
         <div aria-hidden="true" className="absolute inset-0 -z-10">
           <Image src={backdrop} alt="" fill priority sizes="(max-width: 1024px) 100vw, 980px" className="object-cover object-[70%_20%] opacity-40 md:opacity-60" />
@@ -427,11 +431,11 @@ function TopResult({ edition, card, offer, label }: { edition: Edition; card: Ti
           <PosterImage path={card.posterPath} alt="" priority sizes="176px" />
         </Link>
         <div className="min-w-0 self-center sm:self-start">
-          <p lang="en" className="overline flex items-center gap-2 text-text-3">
+          <p lang="en" className="overline flex items-center gap-2 text-[#ff7a47]">
             <TypeIcon className="size-3.5" />
             {label}
           </p>
-          <h2 id="top-h" className="mt-2 text-[22px] leading-[1.1] font-medium tracking-[-0.03em] md:mt-3 md:text-[40px]">
+          <h2 id="top-h" className="mt-2 text-[24px] leading-[1.02] font-extrabold tracking-[-0.04em] md:mt-3 md:text-[42px]">
             <Link href={href}>{card.name}</Link>
           </h2>
           <p className="tnum mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-text-2 md:mt-3 md:text-sm">

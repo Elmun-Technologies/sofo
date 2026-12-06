@@ -12,7 +12,7 @@ export function Pagination({ page, pages, href }: { page: number; pages: number;
   const off = `${cell} gap-1.5 text-text-3 opacity-40 ring-1 ring-inset ring-hairline-strong sm:px-4`;
 
   return (
-    <nav aria-label="Pagination" className="mt-12 flex flex-col items-center gap-4 md:mt-16">
+    <nav aria-label="Pagination" className="mt-8 flex flex-col items-center gap-4 md:mt-10">
       <div className="flex items-center gap-1 sm:gap-1.5">
         {page > 1 ? (
           <Link href={href(page - 1)} rel="prev" className={`${step} mr-1 sm:mr-2`}>
