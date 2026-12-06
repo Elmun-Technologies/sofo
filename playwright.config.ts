@@ -24,9 +24,9 @@ export default defineConfig({
       : undefined,
   },
   projects: [
-    { name: "desktop-chromium", testIgnore: ["**/api.e2e.ts", "**/mcp.e2e.ts", "**/pd.e2e.ts"], use: { ...devices["Desktop Chrome"], viewport: { width: 1365, height: 900 } } },
-    { name: "mobile-chromium", testIgnore: ["**/api.e2e.ts", "**/mcp.e2e.ts", "**/pd.e2e.ts"], use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
-    { name: "api", testMatch: ["**/api.e2e.ts", "**/mcp.e2e.ts", "**/pd.e2e.ts"] },
+    { name: "desktop-chromium", testIgnore: ["**/api.e2e.ts", "**/mcp.e2e.ts", "**/pd.e2e.ts", "**/us.e2e.ts"], use: { ...devices["Desktop Chrome"], viewport: { width: 1365, height: 900 } } },
+    { name: "mobile-chromium", testIgnore: ["**/api.e2e.ts", "**/mcp.e2e.ts", "**/pd.e2e.ts", "**/us.e2e.ts"], use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
+    { name: "api", testMatch: ["**/api.e2e.ts", "**/mcp.e2e.ts", "**/pd.e2e.ts", "**/us.e2e.ts"] },
   ],
   // Build first. Tests get an isolated sample database, never the production SQLite file.
   webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {

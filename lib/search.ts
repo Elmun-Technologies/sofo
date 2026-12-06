@@ -155,7 +155,17 @@ type SearchIndex = {
 };
 
 const INDEX_TTL_MS = 5 * 60_000;
-const indexCache = new Map<string, { at: number; index: Promise<SearchIndex> }>();
+// One cache per process: route handlers (/api/ingest, /api/mcp) and pages are separate Next bundles,
+// so a module-level Map would not be cleared by an ingest (same pattern as lib/http/reject-stats.ts).
+const CACHE_KEY = Symbol.for("sofo.searchIndexCache");
+const indexCache: Map<string, { at: number; index: Promise<SearchIndex> }> =
+  ((globalThis as Record<symbol, unknown>)[CACHE_KEY] as Map<string, { at: number; index: Promise<SearchIndex> }> | undefined) ??
+  ((globalThis as Record<symbol, unknown>)[CACHE_KEY] = new Map());
+
+/** Drop every cached search index — called after an ingest writes titles, so new names are searchable at once. */
+export function clearSearchIndex(): void {
+  indexCache.clear();
+}
 
 async function buildIndex(e: Edition): Promise<SearchIndex> {
   const langs = [...new Set([e.contentLang, "en"])];
@@ -214,8 +224,17 @@ async function audioTitleIds(e: Edition, audio: AudioFilter): Promise<Set<number
   return new Set(rows.map((r) => r.titleId));
 }
 
-async function searchTitleIds(e: Edition, q: string, limit: number, audio?: AudioFilter): Promise<TitleHitRow[]> {
-  const [index, allowed] = await Promise.all([getIndex(e), audio ? audioTitleIds(e, audio) : null]);
+/** Title ids with any active title-level offer in the edition country. */
+async function offerTitleIds(e: Edition): Promise<Set<number>> {
+  const rows = await db.offer.findMany({ where: { countryCode: e.country, isActive: true, seasonId: null }, select: { titleId: true }, distinct: ["titleId"] });
+  return new Set(rows.map((r) => r.titleId));
+}
+
+async function searchTitleIds(e: Edition, q: string, limit: number, audio?: AudioFilter, requireOffer = false): Promise<TitleHitRow[]> {
+  const [index, allowed] = await Promise.all([
+    getIndex(e),
+    audio ? audioTitleIds(e, audio) : requireOffer ? offerTitleIds(e) : null,
+  ]);
   const hits: (TitleHitRow & { rank: number })[] = [];
   for (const t of index.titles) {
     if (!t.hasEditionName || (allowed && !allowed.has(t.id))) continue;
@@ -280,6 +299,8 @@ export type SearchOpts = {
   /** Max people / franchises / collections each (default 6) */
   groupLimit?: number;
   audio?: AudioFilter;
+  /** Only titles with an active title-level offer in the edition country (MCP data-only regions) */
+  requireOffer?: boolean;
 };
 
 export type SearchResult = {
@@ -312,7 +333,7 @@ export async function searchAll(e: Edition, input: string, opts: SearchOpts = {}
   if (!match) return empty;
 
   const [hits, people, franchises, collections] = await Promise.all([
-    searchTitleIds(e, match, limit, opts.audio),
+    searchTitleIds(e, match, limit, opts.audio, opts.requireOffer),
     groupLimit ? searchPeople(e, match, groupLimit) : [],
     groupLimit ? searchFranchises(e, match, groupLimit) : [],
     groupLimit ? searchCollections(e, match, groupLimit) : [],
@@ -324,7 +345,7 @@ export async function searchAll(e: Edition, input: string, opts: SearchOpts = {}
 
   let suggestion: string | null = null;
   if (!strong) {
-    suggestion = titles[0]?.name ?? (opts.audio ? null : await closestTitleName(e, match));
+    suggestion = titles[0]?.name ?? (opts.audio || opts.requireOffer ? null : await closestTitleName(e, match));
     if (suggestion && foldQuery(suggestion) === match) suggestion = null;
   }
 

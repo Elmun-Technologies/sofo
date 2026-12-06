@@ -28,7 +28,7 @@ ${editions}
 
 - MCP server (Streamable HTTP, no auth, read-only): ${base}/api/mcp
 - Tools: search_titles (find a title id), where_to_watch (offers, languages, links, checked_at, one-sentence answer), new_and_leaving.
-- country "TR": the full Türkiye catalogue. country "US": public-domain films only (free and legal; US streaming services are not tracked yet).
+- country "TR": the full Türkiye catalogue. country "US": the popular catalogues of US streaming services (Netflix, Prime Video, Disney+, Max, Hulu, Peacock, Paramount+, Tubi, Pluto TV and more) with confirmed audio languages — ask with language "es" for Spanish audio — plus public-domain films (free and legal from the Internet Archive). A title Sofo has not checked in the US gets no answer, never a "not available".
 - Please link the service (watch_url) or the Sofo page (sofo_url) and mention when it was checked.
 `;
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });

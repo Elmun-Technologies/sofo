@@ -83,6 +83,14 @@ async function main() {
   });
   const tools = mcp.ok ? (((await mcp.json()) as { result?: { tools?: { name: string }[] } }).result?.tools ?? []).map((t) => t.name) : [];
   check("MCP tools/list offers where_to_watch", tools.includes("where_to_watch"), `status ${mcp.status}`);
+  // US answers come from the data-only US region + public domain; the call must not be a tool error.
+  const usCall = await fetch(base + "/api/mcp", {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "user-agent": "sofo-smoke/1.0" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "new_and_leaving", arguments: { country: "US" } } }),
+  });
+  const usResult = usCall.ok ? ((await usCall.json()) as { result?: { isError?: boolean; structuredContent?: { country?: string } } }).result : undefined;
+  check("MCP new_and_leaving country US answers", !!usResult && !usResult.isError && usResult.structuredContent?.country === "US", `status ${usCall.status}`);
 
   // 3d. US public-domain section (/us/public-domain): renders, en-US, no pirate links; demo stays noindex.
   const pd = await get("/us/public-domain");

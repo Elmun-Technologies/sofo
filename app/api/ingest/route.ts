@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { ingestTitleAvailability, upsertTitleMetadata } from "@/lib/ingest/apply";
 import { parseIngestBatch, PayloadError } from "@/lib/ingest/payload";
 import { runtimeEnv } from "@/lib/runtime";
+import { clearSearchIndex } from "@/lib/search";
 import { JsonBodyError, JSON_BODY_LIMITS, readJsonBody } from "@/lib/http/json-body";
 
 export const dynamic = "force-dynamic";
@@ -56,7 +57,10 @@ export async function POST(req: Request) {
         errors.push({ tmdbId: meta.tmdbId, error: err instanceof Error ? err.message.slice(0, 300) : String(err) });
       }
     }
-    if (created + updated > 0) revalidatePath("/", "layout");
+    if (created + updated > 0) {
+      revalidatePath("/", "layout");
+      clearSearchIndex();
+    }
     return Response.json({ kind: "metadata", created, updated, errors }, { status: errors.length ? 207 : 200 });
   }
 

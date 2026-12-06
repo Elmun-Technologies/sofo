@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { checkBearerAuth } from "@/lib/admin/auth";
 import { recordRejection } from "@/lib/http/reject-stats";
 import { runtimeEnv } from "@/lib/runtime";
+import { clearSearchIndex } from "@/lib/search";
 
 export const dynamic = "force-dynamic";
 
@@ -19,5 +20,6 @@ export async function POST(req: Request) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
   revalidatePath("/", "layout");
+  clearSearchIndex(); // the daily refresh writes from another process
   return Response.json({ revalidated: true });
 }

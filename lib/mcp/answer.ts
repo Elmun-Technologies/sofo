@@ -29,5 +29,5 @@ export function answerSentence(name: string, answer: ShortAnswer, lang: string, 
 export function pdAnswerSentence(name: string, year: number, playable: boolean, pdSince: Date): string {
   return playable
     ? `${name} (${year}) is in the public domain in the United States: it can be watched free and legally, streamed from the Internet Archive.`
-    : `${name} (${year}) enters the public domain in the United States on ${pdSince.toISOString().slice(0, 10)}; until then it is under copyright, and Sofo does not track US streaming services yet.`;
+    : `${name} (${year}) enters the public domain in the United States on ${pdSince.toISOString().slice(0, 10)}; until then it is under copyright.`;
 }

@@ -133,14 +133,16 @@ test("MCP country US: public-domain search, where_to_watch answer, new_and_leavi
   expect(upcomingData.best_option).toBeNull();
 
   const news = (await (await mcp(request, "new_and_leaving", { country: "US" })).json()) as Call;
-  const next = (news.result.structuredContent.next as { items: { name: string }[] }).items.map((i) => i.name);
-  expect(next).toContain("Sofo Drill Upcoming");
+  const pd = news.result.structuredContent.public_domain as { next: { items: { name: string }[] } };
+  expect(pd.next.items.map((i) => i.name)).toContain("Sofo Drill Upcoming");
 
+  // Public-domain films never leave; "leaving" in the US lists streaming offers (none for these fixtures).
   const leaving = (await (await mcp(request, "new_and_leaving", { country: "US", kind: "leaving" })).json()) as Call;
-  expect(leaving.result.isError).toBe(true);
+  expect(leaving.result.isError).toBeFalsy();
+  expect(leaving.result.structuredContent.public_domain).toBeUndefined();
 
-  // A TR catalogue title id is not a US public-domain film: a tool error the model can act on.
-  const tr = (await (await mcp(request, "where_to_watch", { title_id: 1, country: "US" })).json()) as Call;
-  expect(tr.result.isError).toBe(true);
-  expect(tr.result.content[0]!.text).toContain("public-domain films only");
+  // An unknown title id is a tool error the model can act on.
+  const missing = (await (await mcp(request, "where_to_watch", { title_id: 2 ** 31 - 2, country: "US" })).json()) as Call;
+  expect(missing.result.isError).toBe(true);
+  expect(missing.result.content[0]!.text).toContain('search_titles with country "US"');
 });

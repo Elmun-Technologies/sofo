@@ -3,7 +3,7 @@
  * pages); "us" is a data-only region (no pages yet) that feeds the MCP server for country US.
  * Service slugs here must exist in the `service` table (migrations 0002 TR, 0005 US).
  */
-import { EDITIONS } from "../editions";
+import { EDITIONS, type Edition } from "../editions";
 
 export type IngestRegion = {
   /** CLI code and cache directory prefix, e.g. "tr", "us" */
@@ -60,3 +60,23 @@ export const REGIONS: IngestRegion[] = [...fromEditions, US_REGION];
 export const regionCodes = () => REGIONS.map((r) => r.code);
 export const getRegion = (code: string): IngestRegion | undefined => REGIONS.find((r) => r.code === code.toLowerCase());
 export const regionByCountry = (country: string): IngestRegion | undefined => REGIONS.find((r) => r.country === country.toUpperCase());
+
+/**
+ * An Edition-shaped view of a data-only region, so the catalogue/search helpers (which take an Edition)
+ * can read its offers. It has no pages: never build URLs from its routes or segments.
+ */
+export function dataEdition(region: IngestRegion): Edition {
+  const base = `/${region.code}`;
+  const routes = Object.fromEntries(Object.keys(EDITIONS.tr!.routes).map((k) => [k, base])) as Edition["routes"];
+  return {
+    code: region.code,
+    country: region.country,
+    countryName: region.countryName,
+    contentLang: "en",
+    hreflang: `en-${region.country}`,
+    switcherLabel: region.country,
+    routes,
+    segments: { movie: "movie", tv: "tv", season: "season", list: "list", franchise: "franchise", person: "person" },
+    coreServices: region.services,
+  };
+}
