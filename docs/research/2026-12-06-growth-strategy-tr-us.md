@@ -86,7 +86,7 @@ Ehtimoliy xaridorlar (gipoteza, tekshirilmagan): JustWatch, Reelgood, Fandango/R
 | 2–6 | US crawl (kvota bo'linadi) → title sahifalarda "Spanish audio" + `/us/spanish-audio` hubi — **kod ✅ (2026-12-06)**, crawl kutilmoqda | US long-tail klasteri |
 | 4–8 | "Turkish series in Spanish / with English subtitles" hubi (US) — **kod ✅ (2026-12-06, `/us/turkish-series`)**, US crawl kutilmoqda | TR↔US ko'prigi |
 | 6–10 | FAST qatlami: "Free" filtri US'da (SA ma'lumotidagi free/ads takliflari) — **kod ✅ (2026-12-06, `/us/free`)**, US crawl kutilmoqda | "watch free legally" klasteri |
-| 8–12 | Saytda "Ask Sofo" (LLM'siz v1) + oylik data-PR hisobot ("Dub report": qaysi servis qancha turkcha/ispancha dublaj beradi) | Backlink, brend |
+| 8–12 | Saytda "Ask Sofo" (LLM'siz v1) — **kod ✅ (2026-12-06, `/us/search`, US)**; oylik data-PR hisobot ("Dub report": qaysi servis qancha turkcha/ispancha dublaj beradi) — **founder qarori kerak**: servis bo'yicha sonlar "No counts in the UI" qoidasiga zid | Backlink, brend |
 
 **90-kun darvozasi (exit narrativi uchun):**
 - TR + US'da indekslangan sahifalar soni;

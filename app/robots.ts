@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
   // Sample data must not be indexed as real availability.
   if (DEMO_DATA) return { rules: [{ userAgent: "*", disallow: "/" }] };
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/*/ara", "/*/listem"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/*/ara", "/us/search", "/*/listem"] }],
     sitemap: new URL("/sitemap.xml", base).toString(),
   };
 }

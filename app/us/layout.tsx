@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { SearchIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { Analytics } from "@/components/retention/analytics";
 import { CookieBanner } from "@/components/retention/cookie-banner";
@@ -48,6 +49,9 @@ export default function UsLayout({ children }: { children: React.ReactNode }) {
               {/* Mobile: the free hub links the classics; no room for a fifth item. */}
               <Link href={pdPaths.hub} className="hidden rounded-full px-3 py-2 text-white/90 hover:bg-white/10 hover:text-white md:inline">
                 Free classics
+              </Link>
+              <Link href={usPaths.search} aria-label="Ask sofo" title="Ask sofo" className="flex size-9 items-center justify-center rounded-full text-white/90 hover:bg-white/10 hover:text-white">
+                <SearchIcon className="size-[18px]" />
               </Link>
               <Link href="/" className="rounded-full px-2.5 py-2 text-white/60 hover:bg-white/10 hover:text-white sm:px-3">
                 <span className="hidden sm:inline">United States · </span>US<span className="sr-only"> — change country</span>

@@ -122,6 +122,14 @@ async function main() {
     check(`${usTitle} outbound links are noopener nofollow`, outbound.length > 0 && outbound.every((a) => /rel="[^"]*noopener[^"]*nofollow|rel="[^"]*nofollow[^"]*noopener/.test(a)));
   }
 
+  // 3f. Ask sofo (/us/search): a question page renders and is never indexable (also in production).
+  for (const q of ["", "spanish movies", "where to watch arcane on netflix"]) {
+    const path = `/us/search${q ? `?q=${encodeURIComponent(q)}` : ""}`;
+    const r = await get(path);
+    check(`${path} → 200, one <h1>, noindex`, r.status === 200 && (r.body.match(/<h1[\s>]/g) ?? []).length === 1 && /<meta name="robots" content="noindex/.test(r.body), `status ${r.status}`);
+    check(`${path} has no pirate links`, !/torrent|dizibox|hdfilmcehennemi/i.test(r.body));
+  }
+
   // 4. Pick a movie and a series from the catalogue.
   const titles: string[] = [];
   for (const [list, kind] of [[`/${edition}/filmler`, "film"], [`/${edition}/diziler`, "dizi"]] as const) {

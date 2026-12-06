@@ -272,6 +272,45 @@ test("Free hub: free/ads offers only; type, service and Spanish-audio filters", 
   expect(home).toContain('href="/us/free"');
 });
 
+test("Ask sofo: one title's answer under service / free / language, list questions, noindex", async ({ request }) => {
+  const ask = async (q: string) => {
+    const html = await (await request.get(`/us/search?q=${encodeURIComponent(q)}`)).text();
+    return { html, text: html.replace(/<!-- -->/g, "").replace(/&#x27;/g, "'") };
+  };
+  const yes = await ask(`Is ${NAME} on Hulu in Spanish?`);
+  expect(yes.text).toContain(`Yes — ${NAME} is on Hulu in the United States, with Spanish audio.`);
+  expect(yes.html).toContain('data-answer="yes"');
+  expect(yes.html).toContain('<meta name="robots" content="noindex, follow"/>');
+  expect(yes.html).toMatch(/Understood as/);
+  expect(yes.text).toMatch(/<a[^>]+rel="noopener nofollow"[^>]*>Watch on Hulu/);
+
+  // Free asked: Peacock (ads) has the title, but only Hulu confirms Spanish audio — never "not available".
+  const free = await ask(`is ${NAME.toLowerCase()} free in spanish`);
+  expect(free.text).toContain(`${NAME} is on Peacock in the United States, but Peacock doesn't confirm Spanish audio for it. Hulu does.`);
+  expect(free.html).toContain('data-answer="no"');
+  expect(free.text).toMatch(/>Watch on Peacock/);
+  expect(free.text).toMatch(/>Watch on Hulu/);
+
+  const netflix = await ask(`${NAME} on netflix`);
+  expect(netflix.text).toContain(`We don't see ${NAME} on Netflix in the United States. It's on Peacock and Hulu.`);
+
+  // A list question: filters only, a hub link with the same filters.
+  const list = await ask("turkish series with english subtitles");
+  expect(list.text).toContain(SERIES_EN);
+  expect(list.text).not.toContain(NAME);
+  expect(list.html).toContain('href="/us/turkish-series?language=english-subtitles"');
+
+  const empty = await ask("");
+  expect(empty.html).toContain("Try asking");
+  expect(empty.html).toContain('<meta name="robots" content="noindex, follow"/>');
+  expect((await ask("qqzzxxw")).text).toContain("We don't have “qqzzxxw” on the US services we check");
+
+  // Entry points: the /us hero form and the header link.
+  const home = await (await request.get("/us")).text();
+  expect(home).toMatch(/<form role="search"[^>]*action="\/us\/search"/);
+  expect(home).toContain('href="/us/search"');
+});
+
 test("hreflang links the TR and US pages of the same title", async ({ request }) => {
   const en = await slugOf(BRIDGE_ID, "en");
   const tr = await slugOf(BRIDGE_ID, "tr");

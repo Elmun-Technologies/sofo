@@ -1,7 +1,21 @@
 import { ArrowRightIcon, SearchIcon } from "@/components/icons";
 
 /** Plain GET form into the search page — works without JS. */
-export function HeroSearch({ action, placeholder, label, audio, className = "" }: { action: string; placeholder: string; label: string; audio?: "dub" | "sub"; className?: string }) {
+export function HeroSearch({
+  action,
+  placeholder,
+  label,
+  audio,
+  defaultValue,
+  className = "",
+}: {
+  action: string;
+  placeholder: string;
+  label: string;
+  audio?: "dub" | "sub";
+  defaultValue?: string;
+  className?: string;
+}) {
   return (
     <form action={action} role="search" className={`group/hs relative ${className}`}>
       {audio ? <input type="hidden" name="audio" value={audio} /> : null}
@@ -9,6 +23,8 @@ export function HeroSearch({ action, placeholder, label, audio, className = "" }
       <input
         type="search"
         name="q"
+        defaultValue={defaultValue}
+        maxLength={100}
         autoComplete="off"
         enterKeyHint="search"
         aria-label={label}

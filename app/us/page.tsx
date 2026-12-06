@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HeroSearch } from "@/components/catalog/hero-search";
 import { PdGrid, shortDate } from "@/components/pd/pd-card";
 import { BentoHead } from "@/components/ui/bento-head";
 import { buttonClass } from "@/components/ui/button";
@@ -36,7 +37,8 @@ export default async function UsHome() {
           The legal way to watch a movie or series in the United States, and whether it comes with Spanish audio or subtitles — as each streaming service confirms it. No
           piracy, no guesses.
         </p>
-        <div className="mt-6 flex flex-wrap gap-2.5">
+        <HeroSearch action={usPaths.search} label="Ask sofo" placeholder="Encanto on Disney+ in Spanish?" className="mt-6 max-w-[620px]" />
+        <div className="mt-4 flex flex-wrap gap-2.5">
           <Link href={usPaths.spanish} className={buttonClass("accent", "lg")}>
             Spanish audio
           </Link>
