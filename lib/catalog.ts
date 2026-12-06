@@ -4,7 +4,7 @@
  */
 import type { Prisma } from "@prisma/client";
 import { db } from "./db";
-import type { Edition } from "./editions";
+import { dubLangOf, type Edition } from "./editions";
 
 export type ServiceRef = { slug: string; name: string; logoPath: string | null };
 
@@ -34,7 +34,7 @@ export const cardInclude = (e: Edition) =>
     localizations: { where: { lang: e.contentLang } },
     offers: {
       where: { countryCode: e.country, isActive: true, seasonId: null },
-      include: { service: true, languages: { where: { lang: e.contentLang } } },
+      include: { service: true, languages: { where: { lang: dubLangOf(e) } } },
     },
   }) satisfies Prisma.TitleInclude;
 
@@ -65,7 +65,7 @@ export function toCard(row: CardRow): TitleCard | null {
     slug: loc.slug,
     name: loc.name,
     year: row.year,
-    posterPath: row.posterPath,
+    posterPath: loc.posterPath ?? row.posterPath,
     backdropPath: row.backdropPath,
     score: row.tmdbScore ? Number(row.tmdbScore) : null,
     genres: row.genres,
@@ -118,7 +118,7 @@ export function langWhere(e: Edition, kind: "audio" | "subtitle"): Prisma.TitleW
         countryCode: e.country,
         isActive: true,
         seasonId: null,
-        languages: { some: { lang: e.contentLang, kind, status: "confirmed_yes" } },
+        languages: { some: { lang: dubLangOf(e), kind, status: "confirmed_yes" } },
       },
     },
   };

@@ -22,6 +22,12 @@ describe("mapMovie", () => {
     expect(meta.localizations[1]?.name).toBe("The Wild Robot");
   });
 
+  it("keeps each language's own key art (en-US poster for US pages)", () => {
+    const m = mapMovie({ ...movieTr, poster_path: "/vahsi-robot-tr.jpg" }, { ...movieEn, poster_path: "/wild-robot-en.jpg" });
+    expect(m.posterPath).toBe("/vahsi-robot-tr.jpg");
+    expect(m.localizations.map((l) => l.posterPath)).toEqual(["/vahsi-robot-tr.jpg", "/wild-robot-en.jpg"]);
+  });
+
   it("uses English genre names as the canonical vocabulary", () => {
     expect(meta.genres).toEqual(["Animation", "Family"]);
     expect(meta.isAnimation).toBe(true);

@@ -21,8 +21,8 @@ export const metadata: Metadata = {
 
 /** Planned editions (board Editions) — shown as "soon", not routable. */
 const PLANNED: { code: string; name: string; langs: string; href?: string; open?: string }[] = [
-  // US: the full edition is planned; its public-domain section is already live.
-  { code: "US", name: "United States", langs: "Free classics now · edition soon", href: "/us/public-domain", open: "Free classics" },
+  // US edition v0 (2026-12-06): US streaming + Spanish audio + public domain under /us.
+  { code: "US", name: "United States", langs: "EN · Spanish audio", href: "/us", open: "Open" },
   { code: "DE", name: "Deutschland", langs: "Deutsch · English" },
   { code: "FR", name: "France", langs: "Français" },
   { code: "ES", name: "España", langs: "Español" },

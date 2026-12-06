@@ -1,0 +1,143 @@
+/**
+ * US edition v0 queries (lib/us/edition.ts): title pages, the Spanish-audio hub, the /us home and the
+ * sitemap inventory. Everything reads offers with countryCode "US" only, so TR data never leaks in.
+ */
+import type { Prisma } from "@prisma/client";
+import { cache } from "react";
+import { getCards, getCardsByIds, langWhere, type TitleCard } from "../catalog";
+import { db } from "../db";
+import { MAX_CHECK_AGE_DAYS, qualityGate } from "../quality-gate";
+import { computeShortAnswer, type AnswerOffer } from "../short-answer";
+import { US_REGION } from "../ingest/regions";
+import { US_DUB_LANG, US_EDITION, usPaths } from "../us/edition";
+import { getPdHub } from "./public-domain";
+import { getTitlePage } from "./title";
+
+const US = US_EDITION.country;
+const DAY = 86_400_000;
+const activeUs = { countryCode: US, isActive: true, seasonId: null } as const;
+const spanishAudio = { languages: { some: { lang: US_DUB_LANG, kind: "audio", status: "confirmed_yes" } } } as const;
+
+/**
+ * A US title page exists once Sofo has checked the title in the US (an active offer, or a removal event).
+ * A title never checked there has no page: no answer is better than a wrong "not available".
+ */
+export const getUsTitlePage = cache(async (type: "movie" | "tv", slug: string) => {
+  const data = await getTitlePage(US_EDITION, type, slug);
+  if (!data || (data.offers.length === 0 && data.events.length === 0)) return null;
+  const spanishOffers: AnswerOffer[] = data.offers.map((o) => ({
+    serviceSlug: o.service.slug,
+    serviceName: o.service.name,
+    type: o.type,
+    price: o.price ?? o.planPrice,
+    currency: o.currency,
+    url: o.url,
+    audio: o.audio[US_DUB_LANG] ?? "unknown",
+    subtitle: o.subtitle[US_DUB_LANG] ?? "unknown",
+  }));
+  return { ...data, spanishAnswer: computeShortAnswer(spanishOffers) };
+});
+
+export type UsTitlePageData = NonNullable<Awaited<ReturnType<typeof getUsTitlePage>>>;
+
+// ───────────────────────── Spanish-audio hub ─────────────────────────
+
+export const SPANISH_PAGE_SIZE = 42;
+
+export type SpanishHubFilter = { type?: "movie" | "tv"; service?: string; page: number };
+
+/** Titles with Spanish audio confirmed on an active US offer (optionally one service / one type). */
+export async function getSpanishHub(f: SpanishHubFilter) {
+  const offerWhere: Prisma.OfferWhereInput = { ...activeUs, ...spanishAudio, ...(f.service ? { service: { slug: f.service } } : {}) };
+  const where: Prisma.TitleWhereInput = { ...(f.type ? { type: f.type } : {}), offers: { some: offerWhere } };
+  const [cards, services, checked] = await Promise.all([
+    getCards(US_EDITION, where, { take: SPANISH_PAGE_SIZE + 1, skip: (f.page - 1) * SPANISH_PAGE_SIZE }),
+    db.service.findMany({ where: { offers: { some: { ...activeUs, ...spanishAudio } } }, select: { slug: true, name: true, logoPath: true } }),
+    db.offer.aggregate({ _max: { checkedAt: true }, where: { ...activeUs, ...spanishAudio } }),
+  ]);
+  const order = (slug: string) => US_REGION.services.indexOf(slug);
+  return {
+    cards: cards.slice(0, SPANISH_PAGE_SIZE),
+    hasMore: cards.length > SPANISH_PAGE_SIZE,
+    services: services.sort((a, b) => order(a.slug) - order(b.slug)),
+    lastChecked: checked._max.checkedAt,
+  };
+}
+
+// ───────────────────────── /us home ─────────────────────────
+
+export async function getUsHome(now = new Date()) {
+  const [spanish, free, added, pd] = await Promise.all([
+    getCards(US_EDITION, langWhere(US_EDITION, "audio"), { take: 14 }),
+    getCards(US_EDITION, { offers: { some: { ...activeUs, type: { in: ["free", "ads"] } } } }, { take: 14 }),
+    db.availabilityEvent.findMany({
+      where: { countryCode: US, type: "added", occurredAt: { gte: new Date(now.getTime() - 14 * DAY), lte: now } },
+      orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
+      select: { titleId: true },
+      take: 60,
+    }),
+    getPdHub(now),
+  ]);
+  const newIds = [...new Set(added.map((e) => e.titleId))].slice(0, 14);
+  return {
+    spanish,
+    free,
+    fresh: await getCardsByIds(US_EDITION, newIds),
+    pd: pd.features.slice(0, 6),
+    pdNext: pd.upcoming.slice(0, 6),
+    pdNextDate: pd.nextDate,
+  };
+}
+
+// ───────────────────────── index rule ─────────────────────────
+
+/**
+ * Whether any US title page passes the quality gate (optionally: one with Spanish audio). The same rule
+ * as qualityGate, as one SQL count: /us and /us/spanish-audio are indexable only when they link at least
+ * one indexable title page — the sitemap (getUsInventory) applies the same condition.
+ */
+export async function hasIndexableUsTitle(opts: { spanish?: boolean } = {}, now = new Date()): Promise<boolean> {
+  const en = US_EDITION.contentLang;
+  const n = await db.title.count({
+    where: {
+      year: { not: null },
+      OR: [{ posterPath: { not: null } }, { localizations: { some: { lang: en, posterPath: { not: null } } } }],
+      localizations: { some: { lang: en, name: { not: "" }, AND: [{ overview: { not: null } }, { overview: { not: "" } }] } },
+      offers: { some: { ...activeUs, checkedAt: { gte: new Date(now.getTime() - MAX_CHECK_AGE_DAYS * DAY) } } },
+      ...(opts.spanish ? { AND: [{ offers: { some: { ...activeUs, ...spanishAudio } } }] } : {}),
+    },
+  });
+  return n > 0;
+}
+
+// ───────────────────────── sitemap ─────────────────────────
+
+/** US title pages (quality gate), the Spanish-audio hub and the /us home. PD films come from getPdInventory. */
+export async function getUsInventory(now = new Date()): Promise<{ path: string; index: boolean; lastModified?: Date }[]> {
+  const titles = await db.title.findMany({
+    where: { offers: { some: activeUs }, localizations: { some: { lang: US_EDITION.contentLang } } },
+    select: {
+      type: true,
+      year: true,
+      posterPath: true,
+      localizations: { where: { lang: US_EDITION.contentLang }, select: { name: true, overview: true, slug: true, posterPath: true } },
+      offers: { where: activeUs, select: { checkedAt: true, languages: { where: spanishAudio.languages.some, select: { lang: true } } } },
+    },
+  });
+  const pages = titles.flatMap((t) => {
+    const loc = t.localizations[0];
+    if (!loc) return [];
+    const checked = t.offers.map((o) => o.checkedAt);
+    const gate = qualityGate({ name: loc.name, overview: loc.overview, posterPath: loc.posterPath ?? t.posterPath, year: t.year, activeOfferCheckedAt: checked }, now);
+    return [{ path: usPaths.title(t.type, loc.slug), index: gate.index, lastModified: new Date(Math.max(...checked.map((d) => d.getTime()))), spanish: t.offers.some((o) => o.languages.length > 0) }];
+  });
+  const indexed = pages.filter((p) => p.index);
+  return [
+    { path: usPaths.home, index: indexed.length > 0 },
+    { path: usPaths.spanish, index: indexed.some((p) => p.spanish) },
+    ...pages.map(({ path, index, lastModified }) => ({ path, index, lastModified })),
+  ];
+}
+
+
+export type { TitleCard };

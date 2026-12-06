@@ -56,7 +56,7 @@ export default async function PublicDomainHub({ searchParams }: Props) {
   const base = siteUrl().origin;
 
   return (
-    <div className="wrap grid gap-3 py-3 md:gap-4 md:py-5">
+    <div className="wrap grid grid-cols-1 gap-3 py-3 md:gap-4 md:py-5">
       <JsonLd
         data={[
           {

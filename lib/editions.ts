@@ -18,7 +18,15 @@ export type Edition = {
   segments: EditionSegments;
   /** Service slugs every title is compared against ("not on …") */
   coreServices: string[];
+  /**
+   * Language the cards and badges report audio/subtitles for, when it differs from `contentLang`.
+   * US: names are English but the wedge is Spanish audio ("es"). Default: `contentLang`.
+   */
+  dubLang?: string;
 };
+
+/** The language poster badges and catalogue language filters use (lib/catalog.ts, PosterCard). */
+export const dubLangOf = (e: Edition): string => e.dubLang ?? e.contentLang;
 
 export type EditionRoutes = {
   home: string;

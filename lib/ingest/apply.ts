@@ -335,8 +335,9 @@ export async function upsertTitleMetadata(meta: TitleMetadata, opts: { dryRun?: 
         const slug = await uniqueLocalizationSlug(tx, loc.lang, desired, title.id, meta.tmdbId);
         await tx.titleLocalization.upsert({
           where: { titleId_lang: { titleId: title.id, lang: loc.lang } },
-          create: { titleId: title.id, lang: loc.lang, name: loc.name, altNames: toList(loc.altNames), overview: loc.overview, slug },
-          update: { name: loc.name, altNames: toList(loc.altNames), overview: loc.overview, slug },
+          create: { titleId: title.id, lang: loc.lang, name: loc.name, altNames: toList(loc.altNames), overview: loc.overview, slug, posterPath: loc.posterPath ?? null },
+          // A payload without a poster (older pusher) keeps the stored one.
+          update: { name: loc.name, altNames: toList(loc.altNames), overview: loc.overview, slug, ...(loc.posterPath ? { posterPath: loc.posterPath } : {}) },
         });
       }
 

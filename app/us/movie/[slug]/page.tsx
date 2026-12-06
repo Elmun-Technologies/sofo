@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { ArchivePlayer } from "@/components/pd/archive-player";
+import { UsTitlePage, usTitleMetadata } from "@/components/us/us-title-page";
 import { PdGrid, shortDate } from "@/components/pd/pd-card";
 import { ArrowUpRightIcon, ShieldCheckIcon } from "@/components/icons";
 import { FreeBadge, LeavingBadge } from "@/components/ui/badges";
@@ -17,9 +17,12 @@ export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
+// One URL space for US movies: a public-domain film gets the PD page (archive player), any other movie the
+// US edition title page (US streaming offers, Spanish audio).
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const film = await getPdFilm((await params).slug);
-  if (!film) return { title: "Not found", robots: { index: false, follow: false } };
+  const slug = (await params).slug;
+  const film = await getPdFilm(slug);
+  if (!film) return usTitleMetadata("movie", slug);
   const path = pdPaths.film(film.slug);
   const status = film.playable ? "Watch free and legally" : `Free from ${shortDate(film.pdSince)}`;
   return {
@@ -34,9 +37,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function PdFilmPage({ params }: Props) {
-  const film = await getPdFilm((await params).slug);
-  if (!film) notFound();
+export default async function UsMoviePage({ params }: Props) {
+  const slug = (await params).slug;
+  const film = await getPdFilm(slug);
+  if (!film) return <UsTitlePage type="movie" slug={slug} />;
   const base = siteUrl().origin;
   const archive = iaDetailsUrl(film.ia);
   const facts = [
@@ -48,7 +52,7 @@ export default async function PdFilmPage({ params }: Props) {
   ].filter((f): f is { k: string; v: string } => f !== null);
 
   return (
-    <div className="wrap grid gap-3 py-3 md:gap-4 md:py-5">
+    <div className="wrap grid grid-cols-1 gap-3 py-3 md:gap-4 md:py-5">
       <JsonLd
         data={{
           "@context": "https://schema.org",

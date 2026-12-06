@@ -7,7 +7,14 @@ import type { VideoKind } from "@prisma/client";
 import type { TmdbEpisode, TmdbMovieDetails, TmdbTvDetails, TmdbVideo } from "../sources/tmdb";
 import { pickAgeRating, type CountryRating } from "./age-rating";
 
-export type MetadataLocalization = { lang: string; name: string; altNames: string[]; overview: string | null };
+export type MetadataLocalization = {
+  lang: string;
+  name: string;
+  altNames: string[];
+  overview: string | null;
+  /** Key art in this language (TMDB picks it per `language`); older pushers omit it. */
+  posterPath?: string | null;
+};
 
 export type MetadataSeason = {
   number: number;
@@ -67,6 +74,7 @@ export type TitleMetadata = {
 };
 
 type TmdbCommon = {
+  poster_path?: string | null;
   genres?: { id: number; name: string }[];
   videos?: { results?: TmdbVideo[] };
   alternative_titles?: { titles?: { iso_3166_1: string; title: string }[] };
@@ -131,7 +139,7 @@ function localization(lang: string, data: TmdbCommon, primary: string, overview:
     altNames.push(name);
     if (altNames.length >= 10) break;
   }
-  return { lang, name: primary, altNames, overview: text(overview) };
+  return { lang, name: primary, altNames, overview: text(overview), posterPath: text(data.poster_path) };
 }
 
 const VIDEO_KINDS: Record<string, VideoKind> = {

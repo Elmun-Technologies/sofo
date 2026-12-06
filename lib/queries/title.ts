@@ -41,7 +41,7 @@ export const getTitlePage = cache(async (e: Edition, type: "movie" | "tv", slug:
   });
   if (!loc) return null;
 
-  const title = await db.title.findUnique({
+  const row = await db.title.findUnique({
     where: { id: loc.titleId },
     include: {
       localizations: true,
@@ -57,9 +57,11 @@ export const getTitlePage = cache(async (e: Edition, type: "movie" | "tv", slug:
       franchise: { include: { items: { orderBy: { releaseOrder: "asc" }, include: { title: { include: cardInclude(e) } } } } },
     },
   });
-  if (!title || title.type !== type) return null;
+  if (!row || row.type !== type) return null;
 
-  const local = title.localizations.find((l) => l.lang === e.contentLang)!;
+  const local = row.localizations.find((l) => l.lang === e.contentLang)!;
+  // The edition language's key art (en-US poster on US pages), else the title's own.
+  const title = { ...row, posterPath: local.posterPath ?? row.posterPath };
   const en = title.localizations.find((l) => l.lang === "en");
 
   const offers: OfferView[] = title.offers

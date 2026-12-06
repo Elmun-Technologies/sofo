@@ -11,6 +11,10 @@ test.describe.configure({ mode: "serial" });
 const dbPath = resolve(".cache/e2e/sofo.db");
 const TMDB_ID = 990_000_123;
 const NAME = "Sofo Drill Streamer";
+// On both editions: TR name + TR offer, English name + US offer → hreflang between the two pages.
+const BRIDGE_ID = 990_000_124;
+const BRIDGE_EN = "Sofo Drill Bridge";
+const BRIDGE_TR = "Sofo Tatbikat Köprü";
 const DAY = 86_400_000;
 
 async function sql<T>(text: string, ...params: unknown[]): Promise<T[]> {
@@ -52,7 +56,7 @@ type Call = { result: { structuredContent: Record<string, unknown>; isError?: bo
 const call = async (request: APIRequestContext, name: string, args: Record<string, unknown>) => (await (await mcp(request, name, args)).json()) as Call;
 
 async function cleanup() {
-  const ids = (await sql<{ id: number }>("SELECT id FROM title WHERE tmdb_id = ? AND type = 'movie'", TMDB_ID)).map((r) => r.id);
+  const ids = (await sql<{ id: number }>("SELECT id FROM title WHERE tmdb_id IN (?, ?) AND type = 'movie'", TMDB_ID, BRIDGE_ID)).map((r) => r.id);
   for (const id of ids) {
     await exec("DELETE FROM offer_language WHERE offer_id IN (SELECT id FROM offer WHERE title_id = ?)", id);
     await exec("DELETE FROM availability_event WHERE title_id = ?", id);
@@ -80,7 +84,24 @@ test.beforeAll(async ({ request }) => {
   }]);
   expect(res.errors).toEqual([]);
   titleId = (await sql<{ id: number }>("SELECT id FROM title WHERE tmdb_id = ? AND type = 'movie'", TMDB_ID))[0]!.id;
+
+  await ingest(request, "metadata", [{
+    tmdbId: BRIDGE_ID, type: "movie", originalTitle: BRIDGE_EN, originalLang: "tr", year: 2024, runtimeMin: 95, tmdbScore: 7.4, popularity: 40,
+    posterPath: "/sample/p1011985.jpg", backdropPath: null, genres: ["Drama"], isAnimation: false, isKids: false, collection: null,
+    localizations: [
+      { lang: "tr", name: BRIDGE_TR, altNames: [], overview: "Bir tatbikat filmi." },
+      { lang: "en", name: BRIDGE_EN, altNames: [], overview: "A drill film on both editions.", posterPath: "/sample/p1022789.jpg" },
+    ],
+    seasons: [], videos: [],
+  }]);
+  const bridge = (countryCode: string, serviceSlug: string, audio: string[]) => ({ ...offer(serviceSlug, "subscription", audio, ["en"]), countryCode });
+  for (const [countryCode, o] of [["TR", bridge("TR", "netflix", ["tr", "en"])], ["US", bridge("US", "netflix", ["en", "es"])]] as const) {
+    expect((await ingest(request, "availability", [{ tmdbId: BRIDGE_ID, type: "movie", countryCode, offers: [o] }])).errors).toEqual([]);
+  }
 });
+
+const slugOf = async (tmdbId: number, lang: string) =>
+  (await sql<{ slug: string }>("SELECT l.slug FROM title_localization l JOIN title t ON t.id = l.title_id WHERE t.tmdb_id = ? AND l.lang = ?", tmdbId, lang))[0]!.slug;
 
 test.afterAll(cleanup);
 
@@ -90,11 +111,11 @@ test("search_titles US: streaming services and confirmed audio languages", async
   expect(hit).toMatchObject({ title_id: titleId, name: NAME, type: "movie", free_option: true });
   expect(hit.services).toEqual(expect.arrayContaining(["Hulu", "Peacock"]));
   expect(hit.audio_languages_confirmed).toEqual(["en", "es"]);
-  expect(hit.sofo_url).toBeUndefined(); // no US title pages
+  expect(hit.sofo_url).toMatch(/\/us\/movie\/sofo-drill-streamer\?utm_source=mcp$/);
 
   // The title never reaches the TR edition (English metadata only, no TR offers).
   const tr = await call(request, "search_titles", { query: "sofo drill streamer", country: "TR" });
-  expect((tr.result.structuredContent.results as unknown[]).length).toBe(0);
+  expect((tr.result.structuredContent.results as { title_id: number }[]).some((x) => x.title_id === titleId)).toBe(false);
 });
 
 test("where_to_watch US: Spanish audio answer, checked_at, not_found_on", async ({ request }) => {
@@ -147,4 +168,66 @@ test("new_and_leaving US: dated additions, leaving offers, service filter", asyn
   // US service names resolve ("Paramount+" → paramount-plus); a TR-only slug does not exist in the US list.
   expect((await call(request, "new_and_leaving", { country: "US", service: "Paramount+" })).result.isError).toBeFalsy();
   expect((await call(request, "new_and_leaving", { country: "US", service: "tod" })).result.isError).toBe(true);
+});
+
+test("US title page: hero short answer, Spanish audio, offers, JSON-LD, demo noindex", async ({ request }) => {
+  const slug = await slugOf(TMDB_ID, "en");
+  const res = await request.get(`/us/movie/${slug}`);
+  expect(res.status()).toBe(200);
+  const html = await res.text();
+  expect(html.match(/<h1[\s>]/g)?.length).toBe(1);
+  expect(html).toContain('lang="en-US"');
+  // Cheapest way first (free with ads beats a subscription); the Spanish-audio way gets its own button.
+  expect(html).toMatch(/is <!-- -->free with ads<!-- --> on <!-- -->Peacock/);
+  expect(html).toContain("Spanish audio on Hulu.");
+  expect(html).toMatch(/>Spanish audio on Hulu<svg/);
+  expect(html).toMatch(/Checked [A-Z][a-z]{2} \d{1,2}, \d{4}/);
+  expect(html).toContain('"@type":"Movie"');
+  expect(html).toContain('"@type":"WatchAction"');
+  expect(html).toMatch(/href="https:\/\/example\.com\/hulu\/[^"]*"[^>]*rel="noopener nofollow/);
+  expect(html).toMatch(/<meta name="robots" content="noindex/);
+  expect(html).not.toMatch(/torrent|dizibox|\bizle\b/i);
+
+  // A movie slug under /us/tv and a title never checked in the US have no page.
+  expect((await request.get(`/us/tv/${slug}`)).status()).toBe(404);
+  const [unchecked] = await sql<{ slug: string }>(
+    "SELECT l.slug FROM title_localization l JOIN title t ON t.id = l.title_id WHERE l.lang = 'en' AND t.type = 'movie' AND NOT EXISTS (SELECT 1 FROM offer o WHERE o.title_id = t.id AND o.country_code = 'US') AND NOT EXISTS (SELECT 1 FROM availability_event v WHERE v.title_id = t.id AND v.country_code = 'US') LIMIT 1",
+  );
+  if (unchecked) expect((await request.get(`/us/movie/${unchecked.slug}`)).status()).toBe(404);
+});
+
+test("Spanish-audio hub and /us home list the US title; filters narrow and are noindex", async ({ request }) => {
+  const hub = await (await request.get("/us/spanish-audio")).text();
+  expect(hub.match(/<h1[\s>]/g)?.length).toBe(1);
+  expect(hub).toContain(NAME);
+  expect(hub).toContain('"@type":"FAQPage"');
+  const hulu = await (await request.get("/us/spanish-audio?service=hulu")).text();
+  expect(hulu).toContain(NAME);
+  // Peacock carries the title with English audio only.
+  const peacock = await (await request.get("/us/spanish-audio?service=peacock")).text();
+  expect(peacock).not.toContain(NAME);
+  expect(await (await request.get("/us/spanish-audio?type=series")).text()).not.toContain(NAME);
+
+  const home = await (await request.get("/us")).text();
+  expect(home).toContain(NAME);
+  expect(home).toContain('href="/us/spanish-audio"');
+});
+
+test("hreflang links the TR and US pages of the same title", async ({ request }) => {
+  const en = await slugOf(BRIDGE_ID, "en");
+  const tr = await slugOf(BRIDGE_ID, "tr");
+  const usHtml = await (await request.get(`/us/movie/${en}`)).text();
+  expect(usHtml).toMatch(new RegExp(`hrefLang="tr" href="[^"]*/tr/film/${tr}"`, "i"));
+  expect(usHtml).toMatch(/Where to watch in (<!-- -->)?Türkiye/);
+  const trHtml = await (await request.get(`/tr/film/${tr}`)).text();
+  expect(trHtml).toMatch(new RegExp(`hrefLang="en-US" href="[^"]*/us/movie/${en}"`, "i"));
+
+  // Each edition shows its own language's key art: the English poster in the US, the title's own in TR.
+  expect(usHtml).toContain("p1022789.jpg");
+  expect(trHtml).not.toContain("p1022789.jpg");
+  expect(trHtml).toContain("p1011985.jpg");
+
+  // MCP links the US page.
+  const r = (await call(request, "where_to_watch", { title_id: titleId, country: "US" })).result.structuredContent as { title: { sofo_url?: string } };
+  expect(r.title.sofo_url).toContain(`/us/movie/${await slugOf(TMDB_ID, "en")}`);
 });

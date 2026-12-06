@@ -155,6 +155,8 @@ model TitleLocalization {
   altNames String  @default("[]") @map("alt_names") /// JSON string[]
   overview String?
   slug     String
+  /// TMDB poster in this language (en-US key art for US pages); null → Title.posterPath
+  posterPath String? @map("poster_path")
   title    Title   @relation(fields: [titleId], references: [id], onDelete: Cascade)
 
   @@unique([titleId, lang])

@@ -101,7 +101,8 @@ Strategiya: `docs/research/2026-12-06-growth-strategy-tr-us.md`.
 AQSh uchun ingest kodi tayyor (`lib/ingest/regions.ts`, `--region=us`). U 24 ta AQSh servisini o'z ichiga oladi: Netflix, Prime Video, Disney+, HBO Max, Hulu, Apple TV, Peacock, Paramount+, Tubi, Pluto TV, Roku Channel va boshqalar.
 
 Bu ma'lumot ikki xil ishlatiladi:
-- **Saytda:** AQSh sahifalari yo'q. AQShda yangi chiqqan nomlar faqat inglizcha metadata bilan saqlanadi, shuning uchun TR editionga kirmaydi.
+- **Saytda (2026-12-06, US edition v0):** `/us` bosh sahifa, `/us/spanish-audio` hubi, `/us/movie|tv/{slug}` title sahifalari. Sahifa faqat nom AQShda tekshirilgan bo'lsa bor (aks holda 404); indeksatsiya — sifat darvozasi (inglizcha tavsif + poster + yil + 7 kun ichida tekshirilgan taklif). AQShda yangi chiqqan nomlar faqat inglizcha metadata bilan saqlanadi, shuning uchun TR editionga kirmaydi.
+- **Inglizcha posterlar:** `0006_localization_poster.sql` har tilga o'z posterini saqlaydi (US sahifalarida en-US key art). Mavjud nomlar `--refresh-days=7` aylanishida bir hafta ichida to'ladi; darhol kerak bo'lsa bir marta `pnpm ingest:metadata` (refresh-days'siz). Ungacha title posteri (TR) ko'rinadi.
 - **MCP'da:** `country: "US"` so'rovida AI assistentlar AQSh servislari va tasdiqlangan audio tillarini oladi, ispancha dublaj ham shunga kiradi.
 
 1. **Migratsiya.** Deploy'dan keyin migratsiya o'zi ishlaydi: `0005_us_services.sql` (Coolify start'dagi `scripts/selfhost/migrate.ts` yoki Freebuff'da `/api/setup migrate`).
@@ -109,4 +110,4 @@ Bu ma'lumot ikki xil ishlatiladi:
    - **Kvota ichida qolish.** TR rotatsiyasini 8 dan 4 ga, kids sahifalarini 3 dan 2 ga tushirish: `--pages=12 --kids-pages=2 --rotate=4`, kuniga taxminan 23 so'rov. Bo'shagan joyga AQSh uchun `pnpm selfhost:refresh:us` (6 sahifa) qo'shiladi. Jami kuniga taxminan 29, oyiga taxminan 870 so'rov.
    - **Kattaroq SA tarifi.** AQSh katalogi katta. 6 sahifa (120 ta mashhur nom) faqat boshlanish uchun yetadi.
 3. **Scheduled task.** Coolify'da `pnpm selfhost:refresh:us` ni TR'dan keyin qo'ying, masalan `47 3 * * *`. Bu buyruq faqat ichki bazaga yozadi. Tashqi deploy'ga `pnpm ingest:push -- --region=us --target=<domen>` bilan yuboriladi.
-4. **Tekshirish.** `/api/mcp` ga `where_to_watch` so'rovini `country: "US"` bilan yuboring. Javobda AQSh servislari va `checked_at` bo'lishi kerak.
+4. **Tekshirish.** `/api/mcp` ga `where_to_watch` so'rovini `country: "US"` bilan yuboring. Javobda AQSh servislari va `checked_at` bo'lishi kerak. Saytda: `/us/spanish-audio` ro'yxati to'ladi, `sitemap.xml` da `/us/movie/…` URL'lari chiqadi, `pnpm smoke -- --base=<domen>` US tekshiruvlari yashil.

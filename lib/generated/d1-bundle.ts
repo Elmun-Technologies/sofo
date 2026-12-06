@@ -112,6 +112,12 @@ export const MIGRATIONS: { name: string; statements: string[] }[] = [
    "INSERT OR IGNORE INTO \"service\" (\"slug\", \"name\") VALUES ('zee5', 'Zee5');",
    "INSERT OR IGNORE INTO \"service_country\" (\"service_id\", \"country_code\", \"has_ads_tier\") SELECT \"id\", 'US', false FROM \"service\" WHERE \"slug\" IN ('netflix', 'prime-video', 'disney-plus', 'hbo-max', 'hulu', 'apple-tv', 'peacock', 'paramount-plus', 'tubi', 'pluto-tv', 'roku-channel', 'crunchyroll', 'starz', 'amc-plus', 'shudder', 'britbox', 'acorn-tv', 'criterion-channel', 'mubi', 'kanopy', 'curiosity-stream', 'discovery-plus', 'globoplay', 'zee5');"
   ]
+ },
+ {
+  "name": "0006_localization_poster.sql",
+  "statements": [
+   "ALTER TABLE \"title_localization\" ADD COLUMN \"poster_path\" TEXT;"
+  ]
  }
 ];
 

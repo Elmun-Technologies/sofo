@@ -4,12 +4,13 @@
  * unlisted languages are "not confirmed" (never "not available"), sample data is flagged.
  *
  * Countries: every live edition (TR: full catalogue with pages) and US, a data-only region
- * (lib/ingest/regions.ts): US streaming offers crawled for the MCP server, plus the US public-domain films.
+ * (lib/ingest/regions.ts, pages under /us — lib/us/edition.ts): US streaming offers, plus the US public-domain films.
  */
 import { getCardsByIds, type TitleCard } from "../catalog";
 import { db } from "../db";
 import { EDITIONS, paths, type Edition } from "../editions";
-import { dataEdition, US_REGION } from "../ingest/regions";
+import { US_REGION } from "../ingest/regions";
+import { US_EDITION, usPaths } from "../us/edition";
 import { langName } from "../lang";
 import { searchAll } from "../search";
 import { computeShortAnswer, notOn, type AnswerOffer, type LangState } from "../short-answer";
@@ -21,8 +22,6 @@ import { recordAgentCall } from "./stats";
 import { argEnum, argInt, argString, jsonResult, ToolInputError, type McpServer, type Tool } from "./protocol";
 
 const US = US_REGION.country;
-/** Edition-shaped view of the US data-only region: no pages, so never build Sofo URLs from it. */
-const US_EDITION = dataEdition(US_REGION);
 const US_NAME = "the United States";
 const COUNTRIES = [...Object.values(EDITIONS).map((e) => e.country), US];
 const LANG_RE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/;
@@ -202,6 +201,8 @@ async function searchUs(query: string, limit: number) {
       audio_languages_confirmed: [...(l?.audio ?? [])].sort(),
       subtitle_languages_confirmed: [...(l?.subtitle ?? [])].sort(),
       free_option: t.hasFree || !!p?.playable,
+      // /us/movie/{slug} is the PD page for a PD film, the US title page otherwise (same URL).
+      sofo_url: sofoUrl(usPaths.title(t.type, t.slug)),
     };
   });
   const inStream = new Set(stream.titles.map((t) => t.id));
@@ -359,7 +360,9 @@ async function whereToWatchUs(args: Record<string, unknown>) {
   }
 
   const name = card?.name ?? pd!.name;
-  const title = { title_id: titleId, name, year: card?.year ?? pd?.year ?? null, type: card ? kindOf(card.type) : "movie", ...(pd ? { sofo_url: sofoUrl(pdPaths.film(pd.slug)) } : {}) };
+  // A US title page exists once the title was checked in the US (lib/queries/us.ts#getUsTitlePage).
+  const page = pd ? pdPaths.film(pd.slug) : card && rows.length ? usPaths.title(card.type, card.slug) : null;
+  const title = { title_id: titleId, name, year: card?.year ?? pd?.year ?? null, type: card ? kindOf(card.type) : "movie", ...(page ? { sofo_url: sofoUrl(page) } : {}) };
   if (!rows.length) {
     // Never checked in the US: no answer, and no claim that it is missing.
     await recordAgentCall("mcp", "where_to_watch", US, false);
@@ -477,8 +480,7 @@ const newAndLeaving: Tool = {
         title_id: c.id, name: c.name, year: c.year, type: kindOf(c.type), service: r.service,
         [kind === "new" ? "added_on" : "leaving_on"]: r.date.toISOString().slice(0, 10),
         ...(r.url ? { watch_url: r.url } : {}),
-        // The US region has no title pages.
-        ...(isUs ? {} : { sofo_url: sofoUrl(paths.title(e, c.type, c.slug)) }),
+        sofo_url: sofoUrl(paths.title(e, c.type, c.slug)),
       }];
     });
 

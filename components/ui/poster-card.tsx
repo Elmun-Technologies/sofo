@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { TitleCard } from "@/lib/catalog";
-import { paths, type Edition } from "@/lib/editions";
+import { dubLangOf, paths, type Edition } from "@/lib/editions";
 import { dubTerm, subTerm } from "@/lib/lang";
 import { StarIcon } from "../icons";
 import { DubBadge, NewBadge, SubBadge } from "./badges";
@@ -26,7 +26,7 @@ type Props = {
  */
 export function PosterCard({ card, edition, badge, meta, rank, priority, sizes }: Props) {
   const href = paths.title(edition, card.type, card.slug);
-  const lang = edition.contentLang;
+  const lang = dubLangOf(edition);
   const defaultBadge = card.dub ? <DubBadge>{dubTerm(lang)}</DubBadge> : card.sub ? <SubBadge>{subTerm(lang)}</SubBadge> : null;
   const shownBadge = badge === "none" ? null : badge === "new-dub" ? <NewBadge /> : (badge ?? defaultBadge);
   const metaLine = meta ?? [card.services[0]?.name, card.year].filter(Boolean).join(" · ");

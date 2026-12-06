@@ -105,6 +105,23 @@ async function main() {
     check(`${pdFilm} has Movie JSON-LD`, /"@type":"Movie"/.test(r.body));
   }
 
+  // 3e. US edition v0: /us home and the Spanish-audio hub render (en-US, one H1, no pirate links);
+  // a US streaming title page, when the hub lists one, has one H1, JSON-LD and safe outbound links.
+  for (const path of ["/us", "/us/spanish-audio"]) {
+    const r = await get(path);
+    check(`${path} → 200, one <h1>, lang=en-US`, r.status === 200 && (r.body.match(/<h1[\s>]/g) ?? []).length === 1 && /<html[^>]*lang="en-US"/.test(r.body), `status ${r.status}`);
+    check(`${path} has no pirate links`, !/torrent|dizibox|hdfilmcehennemi/i.test(r.body));
+    if (demo) check(`${path} demo is noindex`, /<meta name="robots" content="[^"]*noindex/.test(r.body));
+    if (path !== "/us/spanish-audio") continue;
+    const usTitle = /href="(\/us\/(?:movie|tv)\/[a-z0-9-]+)"/.exec(r.body)?.[1];
+    if (!usTitle) continue;
+    const t = await get(usTitle);
+    check(`${usTitle} → 200 with one <h1>`, t.status === 200 && (t.body.match(/<h1[\s>]/g) ?? []).length === 1, `status ${t.status}`);
+    check(`${usTitle} has Movie/TVSeries JSON-LD + WatchAction`, /"@type":"(Movie|TVSeries)"/.test(t.body) && /"WatchAction"/.test(t.body));
+    const outbound = [...t.body.matchAll(/<a [^>]*href="https?:\/\/(?!image\.tmdb)[^"]*"[^>]*>/g)].map((m) => m[0]).filter((a) => /target="_blank"/.test(a));
+    check(`${usTitle} outbound links are noopener nofollow`, outbound.length > 0 && outbound.every((a) => /rel="[^"]*noopener[^"]*nofollow|rel="[^"]*nofollow[^"]*noopener/.test(a)));
+  }
+
   // 4. Pick a movie and a series from the catalogue.
   const titles: string[] = [];
   for (const [list, kind] of [[`/${edition}/filmler`, "film"], [`/${edition}/diziler`, "dizi"]] as const) {

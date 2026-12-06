@@ -100,11 +100,13 @@ test("upcoming film: countdown, no player", async ({ request }) => {
   expect(html).not.toContain('"isAccessibleForFree":true');
 });
 
-test("unknown slug is 404, /us redirects to the hub, PD films stay out of the TR edition", async ({ request }) => {
+test("unknown slug is 404, /us home links the hub, PD films stay out of the TR edition", async ({ request }) => {
   expect((await request.get("/us/movie/no-such-film-xyz")).status()).toBe(404);
-  const us = await request.get("/us", { maxRedirects: 0 });
-  expect([307, 308]).toContain(us.status());
-  expect(us.headers().location).toContain("/us/public-domain");
+  const us = await request.get("/us");
+  expect(us.status()).toBe(200);
+  const home = await us.text();
+  expect(home).toContain('href="/us/public-domain"');
+  expect(home).toContain("Sofo Drill Classic");
   const slug = await slugOf(playable!.tmdbId);
   expect((await request.get(`/tr/film/${slug}`)).status()).toBe(404);
 });
