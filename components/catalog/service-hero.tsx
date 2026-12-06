@@ -31,17 +31,18 @@ export function ServiceHero({ edition: e, data }: { edition: Edition; data: Serv
       : null;
 
   return (
-    <header className="wrap pt-6 pb-4 md:pt-12 md:pb-6">
+    <header className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-[#0d0e11] px-4 py-6 md:rounded-bento md:p-8">
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(70%_120%_at_85%_0%,rgb(255_90_31/0.16),transparent_65%)]" />
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
         <div className="flex min-w-0 items-center gap-4 md:gap-7">
           <ServiceLogo slug={s.slug} name={s.name} logoPath={s.logoPath} size={64} className="md:hidden" />
           <ServiceLogo slug={s.slug} name={s.name} logoPath={s.logoPath} size={112} className="max-md:hidden" />
           <div className="min-w-0">
-            <p lang="en" className="overline text-text-3">
+            <p lang="en" className="overline text-[#9aa0ab]">
               Streaming service
             </p>
-            <h1 className="mt-1.5 text-[30px] leading-[1.05] font-medium tracking-[-0.04em] md:mt-3 md:text-[56px] xl:text-[68px]">
-              {s.name} <span className="text-text-3">in {e.countryName}</span>
+            <h1 className="text-split mt-1.5 text-[32px] md:mt-3 md:text-[56px] xl:text-[64px]">
+              {s.name} <b>in {e.countryName}</b>
             </h1>
           </div>
         </div>

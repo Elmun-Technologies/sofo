@@ -66,7 +66,8 @@ export default async function CollectionPage({ params, searchParams }: PageProps
   const base = siteUrl();
 
   return (
-    <>
+    <div className="bento-page pb-6 md:pb-10">
+      <div className="bento-stack">
       <Breadcrumbs
         items={[
           { name: "Home", href: e.routes.home },
@@ -197,6 +198,7 @@ export default async function CollectionPage({ params, searchParams }: PageProps
           </ul>
         </section>
       ) : null}
-    </>
+      </div>
+    </div>
   );
 }

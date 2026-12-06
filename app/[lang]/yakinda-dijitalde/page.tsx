@@ -50,7 +50,8 @@ export default async function ReleasesPage({ params, searchParams }: PageProps<"
   const site = siteUrl();
 
   return (
-    <>
+    <div className="bento-page pb-6 md:pb-10">
+      <div className="bento-stack">
       <ValueHero
         tags={
           <>
@@ -176,7 +177,8 @@ export default async function ReleasesPage({ params, searchParams }: PageProps<"
             })),
         }}
       />
-    </>
+      </div>
+    </div>
   );
 }
 

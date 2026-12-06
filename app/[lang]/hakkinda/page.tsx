@@ -43,7 +43,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/hakkinda"
   ];
 
   return (
-    <>
+    <div className="bento-page pb-6 md:pb-10">
+      <div className="bento-stack">
       <EditorialHero
         eyebrow="About sofo"
         title={
@@ -157,7 +158,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/hakkinda"
           </ul>
         </EditorialSection>
       </EditorialBody>
-    </>
+      </div>
+    </div>
   );
 }
 

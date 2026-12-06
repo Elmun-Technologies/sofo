@@ -75,7 +75,8 @@ export default async function NewLeavingPage({ params, searchParams }: PageProps
   const weekName = week === "onceki" ? "Last week" : week === "sonraki" ? "Next week" : "This week";
 
   return (
-    <>
+    <div className="bento-page pb-6 md:pb-10">
+      <div className="bento-stack">
       <ValueHero
         tags={
           <>
@@ -265,7 +266,8 @@ export default async function NewLeavingPage({ params, searchParams }: PageProps
           <p className="mt-4 text-xs text-text-3">Max 3 Telegram messages a day. Unsubscribe any time.</p>
         </aside>
       </div>
-    </>
+      </div>
+    </div>
   );
 }
 

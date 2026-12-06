@@ -21,11 +21,11 @@ export function ValueHero({
   size?: "display" | "h1";
 }) {
   return (
-    <header className="wrap pt-7 md:pt-14">
+    <header className="wrap pt-6 pb-6 md:pt-8 md:pb-8">
       <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
         <div className="max-w-3xl min-w-0">
           {tags ? <div className="mb-4 flex flex-wrap gap-2 md:mb-6">{tags}</div> : null}
-          <h1 className={size === "display" ? "text-display" : "text-h1"}>{title}</h1>
+          <h1 className={`text-split [&_span.text-text-3]:font-extrabold [&_span.text-text-3]:text-text ${size === "display" ? "text-[32px] md:text-[52px]" : "text-[28px] md:text-[44px]"}`}>{title}</h1>
           {intro ? <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-text-2 md:mt-5 md:text-[17px]">{intro}</p> : null}
         </div>
         {aside}

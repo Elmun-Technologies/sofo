@@ -129,6 +129,9 @@
     scroll-padding-top: 188px;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+    /* Sub-pixel overflow (rounded panels, scrollers) must never scroll the page sideways on phones.
+       clip (not hidden) keeps position: sticky working. */
+    overflow-x: clip;
   }
   @media (prefers-reduced-motion: no-preference) {
     html {
@@ -291,6 +294,55 @@
 /** Page backdrop for bento pages: grey field, panels stacked with an even gap. */
 @utility bento-page {
   background: var(--color-page);
+}
+/**
+ * v3 page stack: grey page column (max 1376) whose direct children are panels. Legacy full-width
+ * sections (`wrap` + `section-y`) placed directly inside become white bento panels, so older page
+ * bodies adopt the v3 look without rewriting every block. Dark islands keep their own fill.
+ */
+@utility bento-stack {
+  margin-inline: auto;
+  display: flex;
+  width: 100%;
+  max-width: 1376px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 10px 0;
+  @media (width >= 768px) {
+    gap: 16px;
+    padding: 16px 32px 0;
+  }
+  & > .wrap {
+    max-width: none;
+    margin-inline: 0;
+    border-radius: 24px;
+    padding-inline: 16px;
+    @media (width >= 768px) {
+      border-radius: var(--radius-bento);
+      padding-inline: 28px;
+    }
+  }
+  & > .wrap:not(.theme-dark, [class*="bg-"]) {
+    background: #ffffff;
+  }
+  /* A hairline that used to separate full-width sections is redundant on top of a panel. */
+  & > .wrap > .rule:first-child,
+  & > .wrap > div > .rule:first-child {
+    display: none;
+  }
+  & > nav[aria-label="Breadcrumb"] {
+    background: transparent;
+    padding: 2px 6px 0;
+    @media (width >= 768px) {
+      padding-inline: 0;
+    }
+  }
+  & > .section-y {
+    padding-block: 20px;
+    @media (width >= 768px) {
+      padding-block: 28px;
+    }
+  }
 }
 /** QClay-style heading: light display type with one bold word (<b>). */
 @utility text-split {

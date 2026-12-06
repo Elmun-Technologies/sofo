@@ -29,7 +29,7 @@ export function KidsRow({ id, title, sub, cards, edition, href }: { id?: string;
   const shown = cards.filter((c) => (!settings.onlyDub || c.dub) && (!mine || c.services.some((s) => mine.has(s.slug))));
   return (
     <div id={id} className="scroll-mt-24">
-      <PosterRow title={title} sub={sub} cards={shown} edition={edition} href={href} />
+      <PosterRow bento title={title} sub={sub} cards={shown} edition={edition} href={href} />
     </div>
   );
 }

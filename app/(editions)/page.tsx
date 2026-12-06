@@ -47,7 +47,7 @@ export default function EditionPicker() {
   const live = Object.values(EDITIONS);
   const first = live[0];
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="bento-page flex min-h-dvh flex-col">
       <header className="wrap flex h-16 items-center justify-between md:h-20">
         <Link href="/">
           <Logo className="text-[26px] md:text-[28px]" />
@@ -59,14 +59,15 @@ export default function EditionPicker() {
       </header>
 
       <main className="grow">
-        <div className="wrap">
+        <div className="bento-stack pb-6 md:pb-10">
+        <div className="wrap bg-transparent empty:hidden">
           <EditionSuggest
             editions={live.map((e) => ({ code: e.code, country: e.country, countryName: e.countryName, home: e.routes.home, langs: [e.contentLang] }))}
           />
         </div>
 
         {/* The promise */}
-        <section className="wrap pt-12 pb-14 md:pt-24 md:pb-24">
+        <section className="wrap pt-8 pb-10 md:pt-14 md:pb-16">
           <ul className="flex flex-wrap gap-2">
             <li className="tag">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-available" />
@@ -99,7 +100,7 @@ export default function EditionPicker() {
         </section>
 
         {/* 01 — editions */}
-        <section id="editions" aria-labelledby="editions-h" className="wrap scroll-mt-6 pb-14 md:pb-24">
+        <section id="editions" aria-labelledby="editions-h" className="wrap section-y scroll-mt-6">
           <div className="rule" />
           <div className="grid gap-x-10 gap-y-3 pt-6 pb-8 md:grid-cols-[160px_minmax(0,1fr)] md:pt-8 md:pb-12 lg:grid-cols-[240px_minmax(0,1fr)_minmax(0,360px)]">
             <span aria-hidden="true" className="tnum text-sm text-text-3">
@@ -184,7 +185,7 @@ export default function EditionPicker() {
         </section>
 
         {/* 02 — what we promise */}
-        <section aria-labelledby="promise-h" className="wrap pb-16 md:pb-28">
+        <section aria-labelledby="promise-h" className="wrap section-y">
           <div className="rule" />
           <div className="grid gap-x-10 gap-y-3 pt-6 pb-8 md:grid-cols-[160px_minmax(0,1fr)] md:pt-8 md:pb-12 lg:grid-cols-[240px_minmax(0,1fr)]">
             <span aria-hidden="true" className="tnum text-sm text-text-3">
@@ -208,6 +209,7 @@ export default function EditionPicker() {
             ))}
           </ol>
         </section>
+        </div>
       </main>
 
       {first ? (

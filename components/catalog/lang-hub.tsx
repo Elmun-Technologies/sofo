@@ -95,7 +95,8 @@ export async function LangHub({ edition: e, kind: k }: { edition: Edition; kind:
   ];
 
   return (
-    <>
+    <div className="bento-page pb-6 md:pb-10">
+      <div className="bento-stack">
       <header className="wrap pt-6 pb-8 md:pt-12 md:pb-14">
         <div className="flex items-end justify-between gap-12">
           <div className="min-w-0 flex-1">
@@ -154,7 +155,7 @@ export async function LangHub({ edition: e, kind: k }: { edition: Edition; kind:
         </ul>
       </section>
 
-      <PosterRow
+      <PosterRow bento
         title={c.newTitle}
         sub="Last 30 days"
         cards={hub.recent}
@@ -162,10 +163,10 @@ export async function LangHub({ edition: e, kind: k }: { edition: Edition; kind:
         badge={k === "dub" ? () => "new-dub" : undefined}
         href={e.routes.newLeaving}
       />
-      <PosterRow title={`Movies — ${c.short}`} cards={hub.movies} edition={e} href={catalogHref(e.routes.movies, { audio })} />
-      <PosterRow title={`Series — ${c.short}`} cards={hub.series} edition={e} href={catalogHref(e.routes.series, { audio })} />
-      <PosterRow title={`Anime — ${c.short}`} cards={hub.anime} edition={e} href={catalogHref(e.routes.anime, { audio })} />
-      <PosterRow title={`For kids — ${c.short}`} cards={hub.kids} edition={e} href={e.routes.kids} />
+      <PosterRow bento title={`Movies — ${c.short}`} cards={hub.movies} edition={e} href={catalogHref(e.routes.movies, { audio })} />
+      <PosterRow bento title={`Series — ${c.short}`} cards={hub.series} edition={e} href={catalogHref(e.routes.series, { audio })} />
+      <PosterRow bento title={`Anime — ${c.short}`} cards={hub.anime} edition={e} href={catalogHref(e.routes.anime, { audio })} />
+      <PosterRow bento title={`For kids — ${c.short}`} cards={hub.kids} edition={e} href={e.routes.kids} />
 
       {lists.length ? (
         <section id="collections" className="wrap scroll-mt-24 py-6 md:py-10" aria-labelledby="collections-title">
@@ -236,6 +237,7 @@ export async function LangHub({ edition: e, kind: k }: { edition: Edition; kind:
           </p>
         </aside>
       </section>
-    </>
+      </div>
+    </div>
   );
 }

@@ -44,7 +44,8 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/gizlili
   ];
 
   return (
-    <>
+    <div className="bento-page pb-6 md:pb-10">
+      <div className="bento-stack">
       <EditorialHero eyebrow="Legal" title={<>Privacy, cookies &amp; terms</>} intro="What sofo stores, why, and the rules for using the guide — in plain language.">
         <div role="note" className="mt-8 flex max-w-3xl items-start gap-3 rounded-card border border-leaving/35 px-4 py-3.5 text-sm text-leaving md:mt-12 md:px-5 md:py-4">
           <InfoIcon className="mt-0.5 size-4 shrink-0" />
@@ -145,6 +146,7 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/gizlili
           </div>
         </EditorialSection>
       </EditorialBody>
-    </>
+      </div>
+    </div>
   );
 }

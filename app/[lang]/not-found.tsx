@@ -22,7 +22,9 @@ export function NotFoundContent() {
     { href: r.myList, label: "My list" },
   ];
   return (
-    <section className="wrap relative overflow-hidden py-14 md:py-28">
+    <div className="bento-page pb-6 md:pb-10">
+      <div className="bento-stack">
+    <section className="wrap relative overflow-hidden py-12 md:py-20">
       <p aria-hidden="true" className="tnum pointer-events-none absolute top-6 right-4 text-[clamp(7rem,30vw,22rem)] leading-[0.8] font-normal tracking-[-0.07em] text-text/[0.05] select-none md:top-16 md:right-7">
         404
       </p>
@@ -80,5 +82,7 @@ export function NotFoundContent() {
         </div>
       </div>
     </section>
+      </div>
+    </div>
   );
 }

@@ -98,7 +98,8 @@ export default async function FranchisePage({ params, searchParams }: PageProps<
   ];
 
   return (
-    <>
+    <div className="bento-page pb-6 md:pb-10">
+      <div className="bento-stack">
       {/* ── Hero ── */}
       <header className="wrap pt-4 md:pt-6">
         <div className="relative isolate overflow-hidden rounded-panel bg-ink md:rounded-hero">
@@ -270,7 +271,8 @@ export default async function FranchisePage({ params, searchParams }: PageProps<
           })),
         }}
       />
-    </>
+      </div>
+    </div>
   );
 }
 

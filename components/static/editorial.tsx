@@ -10,12 +10,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 export function EditorialHero({ eyebrow, title, intro, children }: { eyebrow: string; title: React.ReactNode; intro?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <header className="wrap pt-10 pb-10 md:pt-20 md:pb-16">
+    <header className="wrap pt-6 pb-6 md:pt-10 md:pb-10">
       <p lang="en" className="overline text-text-3">
         {eyebrow}
       </p>
       <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-end lg:gap-16">
-        <h1 className="text-display">{title}</h1>
+        <h1 className="text-split text-[32px] md:text-[52px] [&_span.text-text-3]:font-extrabold [&_span.text-text-3]:text-text">{title}</h1>
         {intro ? <p className="max-w-xl text-base text-text-2 md:text-lg md:leading-relaxed">{intro}</p> : null}
       </div>
       {children}
