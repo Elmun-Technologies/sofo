@@ -33,6 +33,24 @@ Why sofo pills → orange alerts panel + TR SEO copy. Hero CTA "Watch on <servic
 answer's cheapest streaming offer (`computeShortAnswer`), tracked through `OutboundLink`.
 Only the first hero backdrop is in the HTML; the next one warms after it loads, the rest on demand.
 
+## Rollout status (2026-12-06)
+
+All pages are on v3 (founder approved the full canvas, 72 boards). Patterns:
+
+- **Title pages** (`components/title/title-page.tsx`, season page): black hero island (poster, split facts,
+  short answer in a glass card, "Where to watch" offer cards — cheapest highlighted orange), white sticky tab bar
+  (`TitleTabs` with the outbound CTA on lg+), bento rows 7/5: audio & subtitles + follow · seasons · history +
+  change log · about + cast · dark trailers · questions · watch order · more like this.
+- **Catalogue** (`components/catalog/catalog-page.tsx`): split H1 + type switcher, dark picture genre tiles,
+  white filter panel (dark checkboxes), toolbar panel (active pills or quick picks + sort), grid panel, about panel.
+- **Search** (`app/[lang]/ara/page.tsx`): header panel, black top-result island, "More matches" panel.
+- **Everything else**: `bento-page` + `bento-stack`. Direct `wrap` children of `bento-stack` render as white
+  panels (24/28 radius, 16/28 gutters); `section-y` padding shrinks to 20/28; breadcrumbs stay bare; a leading
+  `rule` is hidden; blocks with their own `bg-*` or `theme-dark` keep their fill. New pages should compose
+  panels explicitly (`bento` + `BentoHead`) rather than rely on the legacy mapping.
+- Headings: `BentoHead` (light words + one `<b>`); `ValueHero`/`EditorialHero` render the grey second half
+  of a title as the bold word.
+
 ## Header / footer
 
 Utility strip is dark (`#0D0E11`, links hover `#FF7A47`); main bar white; footer is a dark island
