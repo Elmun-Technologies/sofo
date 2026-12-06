@@ -1,5 +1,6 @@
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
+import { SECURITY_HEADERS, STATIC_CACHE_RULES } from "./lib/http/security-headers";
 
 const nextConfig: NextConfig = {
   images: {
@@ -16,6 +17,12 @@ const nextConfig: NextConfig = {
   // Dev only: allow opening the dev server via 127.0.0.1 and an optional preview host (comma-separated).
   allowedDevOrigins: ["127.0.0.1", ...(process.env.DEV_ALLOWED_ORIGINS?.split(",").filter(Boolean) ?? [])],
   poweredByHeader: false,
+  async headers() {
+    return [
+      { source: "/:path*", headers: [...SECURITY_HEADERS] },
+      ...STATIC_CACHE_RULES.map(({ source, value }) => ({ source, headers: [{ key: "Cache-Control", value }] })),
+    ];
+  },
   experimental: {
     // Multiple root layouts ((editions), [lang], admin) → one 404 for unmatched URLs.
     globalNotFound: true,
