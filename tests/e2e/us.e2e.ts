@@ -253,6 +253,25 @@ test("Turkish-series hub: Turkish originals only, language and type filters, bre
   expect(home).toContain('href="/us/turkish-series"');
 });
 
+test("Free hub: free/ads offers only; type, service and Spanish-audio filters", async ({ request }) => {
+  const page = async (q = "") => (await request.get(`/us/free${q}`)).text();
+  const all = await page();
+  expect(all.match(/<h1[\s>]/g)?.length).toBe(1);
+  expect(all).toContain('"@type":"FAQPage"');
+  expect(all).toContain(NAME); // free with ads on Peacock
+  expect(all).not.toContain(SERIES_EN); // Netflix subscription only
+  expect(all).not.toContain(BRIDGE_EN);
+  expect(all).toMatch(/href="\/us\/free\?service=peacock"/);
+  expect(await page("?service=peacock")).toContain(NAME);
+  expect(await page("?service=hulu")).not.toContain(NAME); // Hulu is a subscription offer
+  expect(await page("?type=series")).not.toContain(NAME);
+  // Spanish audio must be confirmed on the free offer itself: Peacock lists English only.
+  expect(await page("?audio=spanish")).not.toContain(NAME);
+
+  const home = await (await request.get("/us")).text();
+  expect(home).toContain('href="/us/free"');
+});
+
 test("hreflang links the TR and US pages of the same title", async ({ request }) => {
   const en = await slugOf(BRIDGE_ID, "en");
   const tr = await slugOf(BRIDGE_ID, "tr");

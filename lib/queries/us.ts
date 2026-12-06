@@ -17,6 +17,8 @@ const US = US_EDITION.country;
 const DAY = 86_400_000;
 const activeUs = { countryCode: US, isActive: true, seasonId: null } as const;
 const spanishAudio = { languages: { some: { lang: US_DUB_LANG, kind: "audio", status: "confirmed_yes" } } } as const;
+/** Free to watch: no subscription, no payment (free, or free with ads — Tubi, Pluto TV, The Roku Channel …). */
+const freeOffer = { type: { in: ["free", "ads"] } } as const satisfies Prisma.OfferWhereInput;
 
 /**
  * A US title page exists once Sofo has checked the title in the US (an active offer, or a removal event).
@@ -94,13 +96,55 @@ export async function getTurkishHub(f: TurkishHubFilter) {
   return { cards: cards.slice(0, SPANISH_PAGE_SIZE), hasMore: cards.length > SPANISH_PAGE_SIZE, lastChecked: checked._max.checkedAt };
 }
 
+// ───────────────────────── Free hub (FAST layer, strategy §2.2) ─────────────────────────
+
+/** Title condition of the free hub: an active US offer that is free or free with ads — also its index rule. */
+export const freeWhere = { offers: { some: { ...activeUs, ...freeOffer } } } as const satisfies Prisma.TitleWhereInput;
+
+export type FreeHubFilter = { type?: "movie" | "tv"; service?: string; spanish: boolean; page: number };
+
+/** Titles free to watch in the US (optionally one service / one type / Spanish audio on the free offer itself). */
+export async function getFreeHub(f: FreeHubFilter) {
+  const offerWhere: Prisma.OfferWhereInput = {
+    ...activeUs,
+    ...freeOffer,
+    ...(f.service ? { service: { slug: f.service } } : {}),
+    ...(f.spanish ? spanishAudio : {}),
+  };
+  const [cards, services, checked] = await Promise.all([
+    getCards(US_EDITION, { ...(f.type ? { type: f.type } : {}), offers: { some: offerWhere } }, { take: SPANISH_PAGE_SIZE + 1, skip: (f.page - 1) * SPANISH_PAGE_SIZE }),
+    db.service.findMany({ where: { offers: { some: { ...activeUs, ...freeOffer } } }, select: { slug: true, name: true } }),
+    db.offer.aggregate({ _max: { checkedAt: true }, where: { ...activeUs, ...freeOffer } }),
+  ]);
+  const order = (slug: string) => US_REGION.services.indexOf(slug);
+  const page = await freeServicesFirst(cards.slice(0, SPANISH_PAGE_SIZE), offerWhere);
+  return {
+    cards: page,
+    hasMore: cards.length > SPANISH_PAGE_SIZE,
+    services: services.sort((a, b) => order(a.slug) - order(b.slug)),
+    lastChecked: checked._max.checkedAt,
+  };
+}
+
+/** A card names its first service: on the free hub that must be the free one, not a subscription. */
+async function freeServicesFirst(cards: TitleCard[], offerWhere: Prisma.OfferWhereInput): Promise<TitleCard[]> {
+  if (!cards.length) return cards;
+  const rows = await db.offer.findMany({ where: { ...offerWhere, titleId: { in: cards.map((c) => c.id) } }, select: { titleId: true, service: { select: { slug: true } } } });
+  const free = new Map<number, Set<string>>();
+  for (const r of rows) free.set(r.titleId, (free.get(r.titleId) ?? new Set()).add(r.service.slug));
+  return cards.map((c) => {
+    const f = free.get(c.id);
+    return f ? { ...c, services: [...c.services.filter((s) => f.has(s.slug)), ...c.services.filter((s) => !f.has(s.slug))] } : c;
+  });
+}
+
 // ───────────────────────── /us home ─────────────────────────
 
 export async function getUsHome(now = new Date()) {
   const [spanish, turkish, free, added, pd] = await Promise.all([
     getCards(US_EDITION, langWhere(US_EDITION, "audio"), { take: 14 }),
     getCards(US_EDITION, { ...turkishSeriesWhere, offers: { some: activeUs } }, { take: 14 }),
-    getCards(US_EDITION, { offers: { some: { ...activeUs, type: { in: ["free", "ads"] } } } }, { take: 14 }),
+    getCards(US_EDITION, freeWhere, { take: 14 }).then((cards) => freeServicesFirst(cards, { ...activeUs, ...freeOffer })),
     db.availabilityEvent.findMany({
       where: { countryCode: US, type: "added", occurredAt: { gte: new Date(now.getTime() - 14 * DAY), lte: now } },
       orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
@@ -130,14 +174,17 @@ export async function getUsHome(now = new Date()) {
  */
 export async function hasIndexableUsTitle(opts: { spanish?: boolean; where?: Prisma.TitleWhereInput } = {}, now = new Date()): Promise<boolean> {
   const en = US_EDITION.contentLang;
+  const extra: Prisma.TitleWhereInput[] = [
+    ...(opts.where ? [opts.where] : []),
+    ...(opts.spanish ? [{ offers: { some: { ...activeUs, ...spanishAudio } } }] : []),
+  ];
   const n = await db.title.count({
     where: {
-      ...opts.where,
+      AND: extra,
       year: { not: null },
       OR: [{ posterPath: { not: null } }, { localizations: { some: { lang: en, posterPath: { not: null } } } }],
       localizations: { some: { lang: en, name: { not: "" }, AND: [{ overview: { not: null } }, { overview: { not: "" } }] } },
       offers: { some: { ...activeUs, checkedAt: { gte: new Date(now.getTime() - MAX_CHECK_AGE_DAYS * DAY) } } },
-      ...(opts.spanish ? { AND: [{ offers: { some: { ...activeUs, ...spanishAudio } } }] } : {}),
     },
   });
   return n > 0;
@@ -145,7 +192,7 @@ export async function hasIndexableUsTitle(opts: { spanish?: boolean; where?: Pri
 
 // ───────────────────────── sitemap ─────────────────────────
 
-/** US title pages (quality gate), the Spanish-audio and Turkish-series hubs and the /us home. PD films come from getPdInventory. */
+/** US title pages (quality gate), the Spanish-audio, Turkish-series and free hubs and the /us home. PD films come from getPdInventory. */
 export async function getUsInventory(now = new Date()): Promise<{ path: string; index: boolean; lastModified?: Date }[]> {
   const titles = await db.title.findMany({
     where: { offers: { some: activeUs }, localizations: { some: { lang: US_EDITION.contentLang } } },
@@ -155,7 +202,7 @@ export async function getUsInventory(now = new Date()): Promise<{ path: string; 
       year: true,
       posterPath: true,
       localizations: { where: { lang: US_EDITION.contentLang }, select: { name: true, overview: true, slug: true, posterPath: true } },
-      offers: { where: activeUs, select: { checkedAt: true, languages: { where: spanishAudio.languages.some, select: { lang: true } } } },
+      offers: { where: activeUs, select: { checkedAt: true, type: true, languages: { where: spanishAudio.languages.some, select: { lang: true } } } },
     },
   });
   const pages = titles.flatMap((t) => {
@@ -163,13 +210,14 @@ export async function getUsInventory(now = new Date()): Promise<{ path: string; 
     if (!loc) return [];
     const checked = t.offers.map((o) => o.checkedAt);
     const gate = qualityGate({ name: loc.name, overview: loc.overview, posterPath: loc.posterPath ?? t.posterPath, year: t.year, activeOfferCheckedAt: checked }, now);
-    return [{ path: usPaths.title(t.type, loc.slug), index: gate.index, lastModified: new Date(Math.max(...checked.map((d) => d.getTime()))), spanish: t.offers.some((o) => o.languages.length > 0), turkish: t.originalLang === turkishSeriesWhere.originalLang && t.type === turkishSeriesWhere.type }];
+    return [{ path: usPaths.title(t.type, loc.slug), index: gate.index, lastModified: new Date(Math.max(...checked.map((d) => d.getTime()))), spanish: t.offers.some((o) => o.languages.length > 0), free: t.offers.some((o) => o.type === "free" || o.type === "ads"), turkish: t.originalLang === turkishSeriesWhere.originalLang && t.type === turkishSeriesWhere.type }];
   });
   const indexed = pages.filter((p) => p.index);
   return [
     { path: usPaths.home, index: indexed.length > 0 },
     { path: usPaths.spanish, index: indexed.some((p) => p.spanish) },
     { path: usPaths.turkish, index: indexed.some((p) => p.turkish) },
+    { path: usPaths.free, index: indexed.some((p) => p.free) },
     ...pages.map(({ path, index, lastModified }) => ({ path, index, lastModified })),
   ];
 }

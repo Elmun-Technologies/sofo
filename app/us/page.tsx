@@ -40,15 +40,15 @@ export default async function UsHome() {
           <Link href={usPaths.spanish} className={buttonClass("accent", "lg")}>
             Spanish audio
           </Link>
-          <Link href={pdPaths.hub} className={buttonClass("glass", "lg")}>
-            Free classics
+          <Link href={usPaths.free} className={buttonClass("glass", "lg")}>
+            Watch free
           </Link>
         </div>
       </section>
 
       {home.spanish.length ? <PosterRow bento title="Watch it in" bold="Spanish" sub="Spanish audio confirmed by the service" cards={home.spanish} edition={US_EDITION} href={usPaths.spanish} /> : null}
       {home.turkish.length ? <PosterRow bento title="Turkish series" bold="in Spanish & English" sub="Turkish dramas on US services, with the languages each service confirms" cards={home.turkish} edition={US_EDITION} href={usPaths.turkish} /> : null}
-      {home.free.length ? <PosterRow bento title="Free" bold="with ads" sub="Legal and free on Tubi, Pluto TV, The Roku Channel and more" cards={home.free} edition={US_EDITION} /> : null}
+      {home.free.length ? <PosterRow bento title="Free" bold="with ads" sub="Legal and free on Tubi, Pluto TV, The Roku Channel and more" cards={home.free} edition={US_EDITION} href={usPaths.free} /> : null}
       {home.fresh.length ? <PosterRow bento title="New on" bold="US streaming" sub="Added in the last two weeks" cards={home.fresh} edition={US_EDITION} /> : null}
 
       {home.pd.length || home.pdNext.length ? (

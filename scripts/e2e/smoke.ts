@@ -107,7 +107,7 @@ async function main() {
 
   // 3e. US edition v0: /us home and the Spanish-audio hub render (en-US, one H1, no pirate links);
   // a US streaming title page, when the hub lists one, has one H1, JSON-LD and safe outbound links.
-  for (const path of ["/us", "/us/turkish-series", "/us/spanish-audio"]) {
+  for (const path of ["/us", "/us/free", "/us/turkish-series", "/us/spanish-audio"]) {
     const r = await get(path);
     check(`${path} → 200, one <h1>, lang=en-US`, r.status === 200 && (r.body.match(/<h1[\s>]/g) ?? []).length === 1 && /<html[^>]*lang="en-US"/.test(r.body), `status ${r.status}`);
     check(`${path} has no pirate links`, !/torrent|dizibox|hdfilmcehennemi/i.test(r.body));

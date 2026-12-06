@@ -42,8 +42,12 @@ export default function UsLayout({ children }: { children: React.ReactNode }) {
               <Link href={usPaths.turkish} className="rounded-full px-2.5 py-2 text-white/90 hover:bg-white/10 hover:text-white sm:px-3">
                 Turkish<span className="hidden sm:inline"> series</span>
               </Link>
-              <Link href={pdPaths.hub} className="rounded-full px-2.5 py-2 text-white/90 hover:bg-white/10 hover:text-white sm:px-3">
-                <span className="hidden sm:inline">Free </span>classics
+              <Link href={usPaths.free} className="rounded-full px-2.5 py-2 text-white/90 hover:bg-white/10 hover:text-white sm:px-3">
+                Free
+              </Link>
+              {/* Mobile: the free hub links the classics; no room for a fifth item. */}
+              <Link href={pdPaths.hub} className="hidden rounded-full px-3 py-2 text-white/90 hover:bg-white/10 hover:text-white md:inline">
+                Free classics
               </Link>
               <Link href="/" className="rounded-full px-2.5 py-2 text-white/60 hover:bg-white/10 hover:text-white sm:px-3">
                 <span className="hidden sm:inline">United States · </span>US<span className="sr-only"> — change country</span>

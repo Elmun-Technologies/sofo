@@ -22,7 +22,7 @@ ${DEMO_DATA ? "Note: this deployment currently serves SAMPLE data, not verified 
 ## Editions
 
 ${editions}
-- [United States](${base}/us): where to watch a movie or series on US streaming services, with the audio and subtitle languages each service confirms. [Movies and series with Spanish audio](${base}/us/spanish-audio); [Turkish series in Spanish and with English subtitles](${base}/us/turkish-series); title pages at ${base}/us/movie/{slug} and ${base}/us/tv/{slug}.
+- [United States](${base}/us): where to watch a movie or series on US streaming services, with the audio and subtitle languages each service confirms. [Movies and series with Spanish audio](${base}/us/spanish-audio); [Turkish series in Spanish and with English subtitles](${base}/us/turkish-series); [Free movies and series, legally](${base}/us/free) (free and ad-supported services such as Tubi, Pluto TV, The Roku Channel); title pages at ${base}/us/movie/{slug} and ${base}/us/tv/{slug}.
 - [Public domain movies (United States)](${base}/us/public-domain): films whose US copyright has ended (published 95+ years ago), playable free from the Internet Archive; films at ${base}/us/movie/{slug}. Each 1 January a new year's films join.
 
 ## For AI assistants (MCP)

@@ -15,6 +15,7 @@ export const usPaths = {
   home: "/us",
   spanish: "/us/spanish-audio",
   turkish: "/us/turkish-series",
+  free: "/us/free",
   title: (type: "movie" | "tv", slug: string) => paths.title(US_EDITION, type, slug),
 };
 
