@@ -17,7 +17,7 @@ import { formatPrice, formatRuntime } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
 import { langName } from "@/lib/lang";
 import { getSimilar, type OfferView } from "@/lib/queries/title";
-import { getUsTitlePage, type UsTitlePageData } from "@/lib/queries/us";
+import { getUsTitlePage, TURKISH_ORIGINAL, type UsTitlePageData } from "@/lib/queries/us";
 import { buildAlternates } from "@/lib/seo/hreflang";
 import { robotsForPage } from "@/lib/seo/robots";
 import { hreflangPaths, titleEditionLinks } from "@/lib/seo/title-alternates";
@@ -135,7 +135,14 @@ export async function UsTitlePage({ type, slug }: { type: "movie" | "tv"; slug: 
           United States
         </Link>
         <span aria-hidden="true"> / </span>
-        {spanish.length ? (
+        {title.originalLang === TURKISH_ORIGINAL ? (
+          <>
+            <Link href={type === "tv" ? usPaths.turkish : `${usPaths.turkish}?type=movies`} className="hover:text-text">
+              Turkish {type === "tv" ? "series" : "movies"}
+            </Link>
+            <span aria-hidden="true"> / </span>
+          </>
+        ) : spanish.length ? (
           <>
             <Link href={usPaths.spanish} className="hover:text-text">
               {SPANISH} audio

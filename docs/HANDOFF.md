@@ -101,7 +101,7 @@ Strategiya: `docs/research/2026-12-06-growth-strategy-tr-us.md`.
 AQSh uchun ingest kodi tayyor (`lib/ingest/regions.ts`, `--region=us`). U 24 ta AQSh servisini o'z ichiga oladi: Netflix, Prime Video, Disney+, HBO Max, Hulu, Apple TV, Peacock, Paramount+, Tubi, Pluto TV, Roku Channel va boshqalar.
 
 Bu ma'lumot ikki xil ishlatiladi:
-- **Saytda (2026-12-06, US edition v0):** `/us` bosh sahifa, `/us/spanish-audio` hubi, `/us/movie|tv/{slug}` title sahifalari. Sahifa faqat nom AQShda tekshirilgan bo'lsa bor (aks holda 404); indeksatsiya — sifat darvozasi (inglizcha tavsif + poster + yil + 7 kun ichida tekshirilgan taklif). AQShda yangi chiqqan nomlar faqat inglizcha metadata bilan saqlanadi, shuning uchun TR editionga kirmaydi.
+- **Saytda (2026-12-06, US edition v0):** `/us` bosh sahifa, `/us/spanish-audio` hubi, `/us/turkish-series` hubi (AQSh servislaridagi turk seriallari: ispancha audio, inglizcha subtitr va h.k.; US rotatsiyasining "originals" bo'lagi aynan turk originallarini olib keladi), `/us/movie|tv/{slug}` title sahifalari. Sahifa faqat nom AQShda tekshirilgan bo'lsa bor (aks holda 404); indeksatsiya — sifat darvozasi (inglizcha tavsif + poster + yil + 7 kun ichida tekshirilgan taklif). AQShda yangi chiqqan nomlar faqat inglizcha metadata bilan saqlanadi, shuning uchun TR editionga kirmaydi.
 - **Inglizcha posterlar:** `0006_localization_poster.sql` har tilga o'z posterini saqlaydi (US sahifalarida en-US key art). Mavjud nomlar `--refresh-days=7` aylanishida bir hafta ichida to'ladi; darhol kerak bo'lsa bir marta `pnpm ingest:metadata` (refresh-days'siz). Ungacha title posteri (TR) ko'rinadi.
 - **MCP'da:** `country: "US"` so'rovida AI assistentlar AQSh servislari va tasdiqlangan audio tillarini oladi, ispancha dublaj ham shunga kiradi.
 

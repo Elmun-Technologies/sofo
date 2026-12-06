@@ -64,11 +64,42 @@ export async function getSpanishHub(f: SpanishHubFilter) {
   };
 }
 
+// ───────────────────────── Turkish series hub (TR ↔ US bridge) ─────────────────────────
+
+/** Turkish originals (TMDB original language) on US services — growth strategy §2.3. */
+export const TURKISH_ORIGINAL = "tr";
+
+/** Language filters of the Turkish-series hub: each one is a language the service confirms. */
+export const TURKISH_LANGUAGES = {
+  "spanish-audio": { lang: "es", kind: "audio", label: "Spanish audio" },
+  "english-audio": { lang: "en", kind: "audio", label: "English audio" },
+  "english-subtitles": { lang: "en", kind: "subtitle", label: "English subtitles" },
+  "spanish-subtitles": { lang: "es", kind: "subtitle", label: "Spanish subtitles" },
+} as const;
+export type TurkishLanguage = keyof typeof TURKISH_LANGUAGES;
+
+export type TurkishHubFilter = { type: "movie" | "tv"; language?: TurkishLanguage; page: number };
+
+/** Title condition of the hub's default view (Turkish series on an active US offer) — also the index rule. */
+export const turkishSeriesWhere = { originalLang: TURKISH_ORIGINAL, type: "tv" } as const satisfies Prisma.TitleWhereInput;
+
+export async function getTurkishHub(f: TurkishHubFilter) {
+  const l = f.language ? TURKISH_LANGUAGES[f.language] : null;
+  const confirmed = l ? { languages: { some: { lang: l.lang, kind: l.kind, status: "confirmed_yes" as const } } } : {};
+  const where: Prisma.TitleWhereInput = { originalLang: TURKISH_ORIGINAL, type: f.type, offers: { some: { ...activeUs, ...confirmed } } };
+  const [cards, checked] = await Promise.all([
+    getCards(US_EDITION, where, { take: SPANISH_PAGE_SIZE + 1, skip: (f.page - 1) * SPANISH_PAGE_SIZE }),
+    db.offer.aggregate({ _max: { checkedAt: true }, where: { ...activeUs, title: { originalLang: TURKISH_ORIGINAL } } }),
+  ]);
+  return { cards: cards.slice(0, SPANISH_PAGE_SIZE), hasMore: cards.length > SPANISH_PAGE_SIZE, lastChecked: checked._max.checkedAt };
+}
+
 // ───────────────────────── /us home ─────────────────────────
 
 export async function getUsHome(now = new Date()) {
-  const [spanish, free, added, pd] = await Promise.all([
+  const [spanish, turkish, free, added, pd] = await Promise.all([
     getCards(US_EDITION, langWhere(US_EDITION, "audio"), { take: 14 }),
+    getCards(US_EDITION, { ...turkishSeriesWhere, offers: { some: activeUs } }, { take: 14 }),
     getCards(US_EDITION, { offers: { some: { ...activeUs, type: { in: ["free", "ads"] } } } }, { take: 14 }),
     db.availabilityEvent.findMany({
       where: { countryCode: US, type: "added", occurredAt: { gte: new Date(now.getTime() - 14 * DAY), lte: now } },
@@ -81,6 +112,7 @@ export async function getUsHome(now = new Date()) {
   const newIds = [...new Set(added.map((e) => e.titleId))].slice(0, 14);
   return {
     spanish,
+    turkish,
     free,
     fresh: await getCardsByIds(US_EDITION, newIds),
     pd: pd.features.slice(0, 6),
@@ -96,10 +128,11 @@ export async function getUsHome(now = new Date()) {
  * as qualityGate, as one SQL count: /us and /us/spanish-audio are indexable only when they link at least
  * one indexable title page — the sitemap (getUsInventory) applies the same condition.
  */
-export async function hasIndexableUsTitle(opts: { spanish?: boolean } = {}, now = new Date()): Promise<boolean> {
+export async function hasIndexableUsTitle(opts: { spanish?: boolean; where?: Prisma.TitleWhereInput } = {}, now = new Date()): Promise<boolean> {
   const en = US_EDITION.contentLang;
   const n = await db.title.count({
     where: {
+      ...opts.where,
       year: { not: null },
       OR: [{ posterPath: { not: null } }, { localizations: { some: { lang: en, posterPath: { not: null } } } }],
       localizations: { some: { lang: en, name: { not: "" }, AND: [{ overview: { not: null } }, { overview: { not: "" } }] } },
@@ -112,12 +145,13 @@ export async function hasIndexableUsTitle(opts: { spanish?: boolean } = {}, now 
 
 // ───────────────────────── sitemap ─────────────────────────
 
-/** US title pages (quality gate), the Spanish-audio hub and the /us home. PD films come from getPdInventory. */
+/** US title pages (quality gate), the Spanish-audio and Turkish-series hubs and the /us home. PD films come from getPdInventory. */
 export async function getUsInventory(now = new Date()): Promise<{ path: string; index: boolean; lastModified?: Date }[]> {
   const titles = await db.title.findMany({
     where: { offers: { some: activeUs }, localizations: { some: { lang: US_EDITION.contentLang } } },
     select: {
       type: true,
+      originalLang: true,
       year: true,
       posterPath: true,
       localizations: { where: { lang: US_EDITION.contentLang }, select: { name: true, overview: true, slug: true, posterPath: true } },
@@ -129,12 +163,13 @@ export async function getUsInventory(now = new Date()): Promise<{ path: string; 
     if (!loc) return [];
     const checked = t.offers.map((o) => o.checkedAt);
     const gate = qualityGate({ name: loc.name, overview: loc.overview, posterPath: loc.posterPath ?? t.posterPath, year: t.year, activeOfferCheckedAt: checked }, now);
-    return [{ path: usPaths.title(t.type, loc.slug), index: gate.index, lastModified: new Date(Math.max(...checked.map((d) => d.getTime()))), spanish: t.offers.some((o) => o.languages.length > 0) }];
+    return [{ path: usPaths.title(t.type, loc.slug), index: gate.index, lastModified: new Date(Math.max(...checked.map((d) => d.getTime()))), spanish: t.offers.some((o) => o.languages.length > 0), turkish: t.originalLang === turkishSeriesWhere.originalLang && t.type === turkishSeriesWhere.type }];
   });
   const indexed = pages.filter((p) => p.index);
   return [
     { path: usPaths.home, index: indexed.length > 0 },
     { path: usPaths.spanish, index: indexed.some((p) => p.spanish) },
+    { path: usPaths.turkish, index: indexed.some((p) => p.turkish) },
     ...pages.map(({ path, index, lastModified }) => ({ path, index, lastModified })),
   ];
 }

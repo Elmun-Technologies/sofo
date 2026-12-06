@@ -15,6 +15,9 @@ const NAME = "Sofo Drill Streamer";
 const BRIDGE_ID = 990_000_124;
 const BRIDGE_EN = "Sofo Drill Bridge";
 const BRIDGE_TR = "Sofo Tatbikat Köprü";
+// A Turkish series on a US service (Turkish + English audio, English + Spanish subtitles): the Turkish-series hub.
+const SERIES_ID = 990_000_125;
+const SERIES_EN = "Sofo Drill Dizi";
 const DAY = 86_400_000;
 
 async function sql<T>(text: string, ...params: unknown[]): Promise<T[]> {
@@ -56,7 +59,9 @@ type Call = { result: { structuredContent: Record<string, unknown>; isError?: bo
 const call = async (request: APIRequestContext, name: string, args: Record<string, unknown>) => (await (await mcp(request, name, args)).json()) as Call;
 
 async function cleanup() {
-  const ids = (await sql<{ id: number }>("SELECT id FROM title WHERE tmdb_id IN (?, ?) AND type = 'movie'", TMDB_ID, BRIDGE_ID)).map((r) => r.id);
+  const ids = (
+    await sql<{ id: number }>("SELECT id FROM title WHERE (tmdb_id IN (?, ?) AND type = 'movie') OR (tmdb_id = ? AND type = 'tv')", TMDB_ID, BRIDGE_ID, SERIES_ID)
+  ).map((r) => r.id);
   for (const id of ids) {
     await exec("DELETE FROM offer_language WHERE offer_id IN (SELECT id FROM offer WHERE title_id = ?)", id);
     await exec("DELETE FROM availability_event WHERE title_id = ?", id);
@@ -98,10 +103,17 @@ test.beforeAll(async ({ request }) => {
   for (const [countryCode, o] of [["TR", bridge("TR", "netflix", ["tr", "en"])], ["US", bridge("US", "netflix", ["en", "es"])]] as const) {
     expect((await ingest(request, "availability", [{ tmdbId: BRIDGE_ID, type: "movie", countryCode, offers: [o] }])).errors).toEqual([]);
   }
+
+  await ingest(request, "metadata", [{
+    tmdbId: SERIES_ID, type: "tv", originalTitle: "Sofo Tatbikat Dizisi", originalLang: "tr", year: 2023, runtimeMin: 120, tmdbScore: 7.9, popularity: 30,
+    posterPath: "/sample/p1011985.jpg", backdropPath: null, genres: ["Drama"], isAnimation: false, isKids: false, collection: null,
+    localizations: [{ lang: "en", name: SERIES_EN, altNames: [], overview: "A Turkish drama drill." }], seasons: [], videos: [],
+  }]);
+  expect((await ingest(request, "availability", [{ tmdbId: SERIES_ID, type: "tv", countryCode: "US", offers: [offer("netflix", "subscription", ["tr", "en"], ["en", "es"])] }])).errors).toEqual([]);
 });
 
-const slugOf = async (tmdbId: number, lang: string) =>
-  (await sql<{ slug: string }>("SELECT l.slug FROM title_localization l JOIN title t ON t.id = l.title_id WHERE t.tmdb_id = ? AND l.lang = ?", tmdbId, lang))[0]!.slug;
+const slugOf = async (tmdbId: number, lang: string, type: "movie" | "tv" = "movie") =>
+  (await sql<{ slug: string }>("SELECT l.slug FROM title_localization l JOIN title t ON t.id = l.title_id WHERE t.tmdb_id = ? AND t.type = ? AND l.lang = ?", tmdbId, type, lang))[0]!.slug;
 
 test.afterAll(cleanup);
 
@@ -211,6 +223,34 @@ test("Spanish-audio hub and /us home list the US title; filters narrow and are n
   const home = await (await request.get("/us")).text();
   expect(home).toContain(NAME);
   expect(home).toContain('href="/us/spanish-audio"');
+});
+
+test("Turkish-series hub: Turkish originals only, language and type filters, breadcrumbs, /us home row", async ({ request }) => {
+  const page = async (q = "") => (await request.get(`/us/turkish-series${q}`)).text();
+  const series = await page();
+  expect(series.match(/<h1[\s>]/g)?.length).toBe(1);
+  expect(series).toContain(SERIES_EN);
+  expect(series).not.toContain(BRIDGE_EN); // a movie
+  expect(series).not.toContain(NAME); // not a Turkish original
+  expect(series).toContain('"@type":"FAQPage"');
+  expect(await page("?language=english-subtitles")).toContain(SERIES_EN);
+  expect(await page("?language=spanish-subtitles")).toContain(SERIES_EN);
+  expect(await page("?language=spanish-audio")).not.toContain(SERIES_EN); // Turkish + English audio only
+
+  const movies = await page("?type=movies");
+  expect(movies).toContain(BRIDGE_EN);
+  expect(movies).not.toContain(SERIES_EN);
+  expect(await page("?type=movies&language=spanish-audio")).toContain(BRIDGE_EN);
+  expect(await page("?type=movies&language=spanish-subtitles")).not.toContain(BRIDGE_EN); // English subtitles only
+
+  const tv = await (await request.get(`/us/tv/${await slugOf(SERIES_ID, "en", "tv")}`)).text();
+  expect(tv).toMatch(/<a [^>]*href="\/us\/turkish-series">Turkish (<!-- -->)?series/);
+  const movie = await (await request.get(`/us/movie/${await slugOf(BRIDGE_ID, "en")}`)).text();
+  expect(movie).toContain('href="/us/turkish-series?type=movies"');
+
+  const home = await (await request.get("/us")).text();
+  expect(home).toContain(SERIES_EN);
+  expect(home).toContain('href="/us/turkish-series"');
 });
 
 test("hreflang links the TR and US pages of the same title", async ({ request }) => {

@@ -39,6 +39,9 @@ export default function UsLayout({ children }: { children: React.ReactNode }) {
               <Link href={usPaths.spanish} className="rounded-full px-2.5 py-2 text-white/90 hover:bg-white/10 hover:text-white sm:px-3">
                 Spanish<span className="hidden sm:inline"> audio</span>
               </Link>
+              <Link href={usPaths.turkish} className="rounded-full px-2.5 py-2 text-white/90 hover:bg-white/10 hover:text-white sm:px-3">
+                Turkish<span className="hidden sm:inline"> series</span>
+              </Link>
               <Link href={pdPaths.hub} className="rounded-full px-2.5 py-2 text-white/90 hover:bg-white/10 hover:text-white sm:px-3">
                 <span className="hidden sm:inline">Free </span>classics
               </Link>

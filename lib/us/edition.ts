@@ -14,6 +14,7 @@ export const US_DUB_LANG = "es";
 export const usPaths = {
   home: "/us",
   spanish: "/us/spanish-audio",
+  turkish: "/us/turkish-series",
   title: (type: "movie" | "tv", slug: string) => paths.title(US_EDITION, type, slug),
 };
 
