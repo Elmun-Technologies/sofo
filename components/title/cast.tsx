@@ -13,13 +13,13 @@ export function Cast({ data, edition }: { data: TitlePageData; edition: Edition 
   }
   if (people.size === 0) return null;
   return (
-    <ul className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-3 md:overflow-visible md:px-0 xl:grid-cols-4">
-      {[...people.values()].slice(0, 12).map((p) => (
-        <li key={p.slug} className="w-[200px] shrink-0 md:w-auto">
-          <Link href={paths.person(edition, p.slug)} className="card card-hover flex items-center gap-3 p-3">
+    <ul className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
+      {[...people.values()].slice(0, 10).map((p) => (
+        <li key={p.slug} className="min-w-0">
+          <Link href={paths.person(edition, p.slug)} className="flex items-center gap-3 rounded-[14px] p-2 text-text transition-colors hover:bg-[#f1f2f4] hover:text-text">
             <PersonAvatar name={p.name} photoPath={p.photoPath} size={48} />
             <span className="min-w-0">
-              <span className="block truncate text-sm font-semibold">{p.name}</span>
+              <span className="block truncate text-sm font-bold">{p.name}</span>
               <span className="block truncate text-xs text-text-3 capitalize">{p.roles.join(", ")}</span>
             </span>
           </Link>

@@ -19,13 +19,13 @@ export function History({ data, editionLang, countryName }: { data: TitlePageDat
   const ticks = Array.from({ length: 5 }, (_, i) => new Date(start.getTime() + (total * i) / 4));
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[1.45fr_1fr]">
-      <section aria-labelledby="history" className="panel p-5 md:p-6">
-        <div className="mb-5 flex flex-wrap items-baseline gap-x-3">
-          <h2 id="history" className="text-h2">
-            Availability history
+    <div className="grid grid-cols-1 gap-2.5 md:gap-4 xl:grid-cols-[1.45fr_1fr]">
+      <section aria-labelledby="history" className="bento min-w-0 px-4 py-5 md:p-7">
+        <div className="mb-5">
+          <h2 id="history" className="text-split scroll-mt-44 text-[22px] md:text-[30px]">
+            Availability <b>history</b>
           </h2>
-          <span className="text-sm text-text-2">Where it has been in {countryName}</span>
+          <p className="mt-1.5 text-[13px] text-text-3 md:text-sm">Where it has been in {countryName} — every change we detect, logged daily.</p>
         </div>
         <ul className="space-y-4">
           {lanes.map((l) => (
@@ -57,9 +57,9 @@ export function History({ data, editionLang, countryName }: { data: TitlePageDat
         <p className="mt-5 text-[13px] text-text-3">We record every change since launch. Titles often move between services every 6–12 months.</p>
       </section>
 
-      <section aria-labelledby="changelog" className="panel p-5 md:p-6">
-        <h2 id="changelog" className="text-h2 mb-5">
-          Change log
+      <section aria-labelledby="changelog" className="bento min-w-0 px-4 py-5 md:p-7">
+        <h2 id="changelog" className="text-split mb-5 text-[22px] md:text-[30px]">
+          Change <b>log</b>
         </h2>
         <ol className="space-y-4">
           {log.map((e) => {

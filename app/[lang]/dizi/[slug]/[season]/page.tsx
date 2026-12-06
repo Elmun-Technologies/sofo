@@ -5,13 +5,13 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ArrowLeftIcon, ArrowRightIcon, CaptionsIcon, ChevronLeftIcon, StarIcon, VolumeIcon } from "@/components/icons";
 import { LangMark, Pill } from "@/components/ui/badges";
+import { BentoHead } from "@/components/ui/bento-head";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { CheckedAt } from "@/components/ui/checked-at";
 import { ChipLink, ChipRow } from "@/components/ui/chip";
 import { PosterImage } from "@/components/ui/poster-image";
 import { ServiceLogo } from "@/components/ui/service-logo";
 import { AlertButton } from "@/components/value/alert-button";
-import { SectionHead } from "@/components/value/layout";
 import { TrailerPlayer } from "@/components/value/trailer-player";
 import { LangBadges, RatingBar, ServiceLine, WatchButton, formatDuration } from "@/components/value/watch";
 import { getEdition, paths, type Edition } from "@/lib/editions";
@@ -88,18 +88,10 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
   );
 
   return (
-    <div className={best ? "max-md:pb-16" : undefined}>
-      {/* ── Header: series, season, language status, where to watch ── */}
-      <div className="relative isolate">
-        {backdrop ? (
-          <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
-            <Image src={backdrop} alt="" fill priority sizes="100vw" className="object-cover object-[50%_20%] opacity-40" />
-            <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/75 to-ink/40" />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/60" />
-          </div>
-        ) : null}
-
+    <div className={`bento-page pb-6 md:pb-10 ${best ? "max-md:pb-24" : ""}`}>
+      <div className="mx-auto flex max-w-[1376px] flex-col gap-2.5 px-2.5 md:gap-4 md:px-8">
         <Breadcrumbs
+          className="px-1.5 pt-3 md:px-0 md:pt-4"
           items={[
             { name: "Home", href: edition.routes.home },
             { name: "Series", href: edition.routes.series },
@@ -108,15 +100,25 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
           ]}
         />
 
-        <header className="wrap grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-7 pt-6 pb-8 md:pt-10 md:pb-14 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,1fr)_420px]">
+      {/* ── Header (cinema island): series, season, language status, where to watch ── */}
+      <div className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-[#0d0e11] md:rounded-bento">
+        {backdrop ? (
+          <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
+            <Image src={backdrop} alt="" fill priority sizes="(max-width: 1376px) 100vw, 1376px" className="object-cover object-[50%_20%] opacity-45" />
+            <div className="absolute inset-0 bg-[linear-gradient(90deg,#0d0e11_20%,rgb(13_14_17/0.7)_60%,rgb(13_14_17/0.3))]" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,#0d0e11)]" />
+          </div>
+        ) : null}
+
+        <header className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 p-3.5 sm:p-5 md:p-7 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,1fr)_420px]">
           <div className="flex min-w-0 gap-4 md:gap-8">
-            <PosterImage path={season.posterPath} alt={`${title.name} season ${season.number} poster`} priority sizes="(max-width: 768px) 92px, 168px" className="w-[92px] shrink-0 self-start md:w-[168px]" />
+            <PosterImage path={season.posterPath} alt={`${title.name} season ${season.number} poster`} priority sizes="(max-width: 768px) 92px, 168px" className="w-[92px] shrink-0 self-start !rounded-[14px] shadow-[0_20px_50px_rgb(0_0_0/0.5)] md:w-[200px] md:!rounded-[20px]" />
             <div className="min-w-0 flex-1">
               <Link href={seriesHref} className="-ml-1 inline-flex max-w-full items-center gap-1 text-sm text-text-2 hover:text-text md:text-base">
                 <ChevronLeftIcon className="size-4 shrink-0" />
                 <span className="truncate">{title.name}</span>
               </Link>
-              <h1 className="text-display mt-1.5 md:mt-2">
+              <h1 className="mt-1.5 text-[30px] leading-[0.98] font-extrabold tracking-[-0.045em] md:mt-2 md:text-[52px]">
                 <span className="sr-only">{title.name} — </span>Season {season.number}
               </h1>
               <ul className="tnum mt-4 flex flex-wrap gap-1.5 md:mt-6 md:gap-2">
@@ -147,7 +149,7 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
             <div className="mt-5">{seasonTabs}</div>
           </div>
 
-          <section aria-labelledby="where" className="panel h-fit bg-surface/85 p-5 backdrop-blur-xl md:p-6">
+          <section aria-labelledby="where" className="h-fit rounded-[20px] bg-[#0d0e11]/85 p-4 ring-1 ring-[#25262c] backdrop-blur-xl ring-inset md:rounded-[22px] md:p-5">
             <h2 id="where" className="text-h3">
               Where to watch season {season.number}
             </h2>
@@ -179,12 +181,14 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
       </div>
 
       {/* ── Episodes + side panels ── */}
-      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 pt-6 md:pt-10 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,1fr)_420px]">
-        <section aria-labelledby="episodes" className="min-w-0">
-          <SectionHead
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 md:gap-4 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,1fr)_440px]">
+        <section aria-labelledby="episodes" className="bento min-w-0 px-4 py-5 md:p-7">
+<BentoHead
             id="episodes"
-            title={epCount ? `${epCount} ${epCount === 1 ? "episode" : "episodes"}` : "Episodes"}
+            title={epCount ? `${epCount}` : "All"}
+            bold={epCount === 1 ? "episode" : "episodes"}
             sub={season.airDate ? `From ${formatDate(season.airDate, { day: "numeric", month: "short", year: "numeric" })}` : undefined}
+            className="mb-4 md:mb-5"
           />
           {episodes.length === 0 ? (
             <p className="rounded-card border border-dashed border-hairline-strong px-5 py-8 text-sm text-text-2">
@@ -237,9 +241,9 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
           )}
         </section>
 
-        <aside className="flex min-w-0 flex-col gap-2 md:gap-3 lg:sticky lg:top-36 lg:self-start">
+        <aside className="flex min-w-0 flex-col gap-2.5 md:gap-4 lg:sticky lg:top-36 lg:self-start">
           {video ? (
-            <section aria-label="Trailer" className="panel p-3 md:p-4">
+            <section aria-label="Trailer" className="theme-dark rounded-[24px] bg-[#0d0e11] p-3 md:rounded-bento md:p-4">
               <TrailerPlayer
                 videoKey={video.key}
                 title={`${title.name} — ${video.name}`}
@@ -257,9 +261,9 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
           ) : null}
 
           {services.length > 0 ? (
-            <section aria-labelledby="langs" className="panel p-5 md:p-6">
-              <h2 id="langs" className="text-h3">
-                Languages this season
+            <section aria-labelledby="langs" className="bento px-4 py-5 md:p-7">
+              <h2 id="langs" className="text-split text-[22px] md:text-[28px]">
+                Languages <b>this season</b>
               </h2>
               <p className="mt-1.5 text-xs leading-5 text-text-3">As reported by each service. “not confirmed” = the service hasn&apos;t said — we don&apos;t guess.</p>
               <div className="-mx-1 mt-4 overflow-x-auto px-1">
@@ -311,9 +315,8 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
       </div>
 
       {/* ── Previous / next season ── */}
-      <nav aria-label="Seasons" className="wrap pt-12 pb-14 md:pt-20 md:pb-24">
-        <div aria-hidden="true" className="rule" />
-        <div className="flex flex-col gap-5 pt-5 md:flex-row md:items-center md:justify-between md:pt-6">
+      <nav aria-label="Seasons" className="bento px-4 py-5 md:p-7">
+        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <p className="max-w-xl text-[15px] leading-relaxed text-text-2">
             {isFinal ? (
               <>
@@ -332,7 +335,7 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
         </div>
         <div className="mt-6 grid grid-cols-2 gap-2 md:mt-8 md:gap-3">
           {prev ? (
-            <Link href={paths.season(edition, title.slug, prev.number)} className="card card-hover group flex min-h-[112px] flex-col justify-between p-4 md:min-h-[148px] md:p-6">
+            <Link href={paths.season(edition, title.slug, prev.number)} className="group flex min-h-[112px] rounded-[20px] bg-[#f6f7f9] text-text ring-1 ring-[#eceef1] ring-inset transition-colors hover:bg-[#eef0f3] hover:text-text flex-col justify-between p-4 md:min-h-[148px] md:p-6">
               <span className="flex items-center gap-2 text-[13px] text-text-2">
                 <ArrowLeftIcon className="size-4 transition-transform duration-200 group-hover:-translate-x-1" />
                 Previous
@@ -340,7 +343,7 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
               <span className="text-h2">Season {prev.number}</span>
             </Link>
           ) : (
-            <Link href={seriesHref} className="card card-hover group flex min-h-[112px] min-w-0 flex-col justify-between p-4 md:min-h-[148px] md:p-6">
+            <Link href={seriesHref} className="group flex min-h-[112px] rounded-[20px] bg-[#f6f7f9] text-text ring-1 ring-[#eceef1] ring-inset transition-colors hover:bg-[#eef0f3] hover:text-text min-w-0 flex-col justify-between p-4 md:min-h-[148px] md:p-6">
               <span className="flex items-center gap-2 text-[13px] text-text-2">
                 <ArrowLeftIcon className="size-4 transition-transform duration-200 group-hover:-translate-x-1" />
                 All seasons
@@ -349,7 +352,7 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
             </Link>
           )}
           {isFinal ? (
-            <div className={`card flex min-h-[112px] flex-col justify-between gap-4 p-4 md:min-h-[148px] md:p-6 `}>
+            <div className={`theme-dark flex min-h-[112px] rounded-[20px] bg-[#111317] text-white flex-col justify-between gap-4 p-4 md:min-h-[148px] md:p-6 `}>
               <span className="text-[13px] text-text-2">New season or {code} dub</span>
               <AlertButton title={savedTitle} alert="new_episode" label="Notify me" activeLabel="Notifying" variant="primary" className="self-start max-sm:w-full" />
             </div>
@@ -367,6 +370,8 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
           ) : null}
         </div>
       </nav>
+
+      </div>
 
       {/* Phones: the season's action stays one thumb away, above the tab bar. */}
       {best ? (

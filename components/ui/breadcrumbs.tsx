@@ -5,11 +5,11 @@ import { JsonLd } from "./json-ld";
 export type Crumb = { name: string; href?: string };
 
 /** Visible breadcrumbs + BreadcrumbList structured data. */
-export function Breadcrumbs({ items }: { items: Crumb[] }) {
+export function Breadcrumbs({ items, className = "wrap pt-4 md:pt-5" }: { items: Crumb[]; className?: string }) {
   const base = siteUrl();
   return (
     <>
-      <nav aria-label="Breadcrumb" className="wrap pt-4 text-[13px] font-semibold text-text-3 md:pt-5">
+      <nav aria-label="Breadcrumb" className={`text-[13px] font-semibold text-text-3 ${className}`}>
         <ol className="no-scrollbar flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
           {items.map((c, i) => (
             <li key={i} className="flex items-center gap-1.5">
