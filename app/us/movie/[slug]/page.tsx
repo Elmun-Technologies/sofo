@@ -42,7 +42,7 @@ export default async function PdFilmPage({ params }: Props) {
   const facts = [
     { k: "Year", v: String(film.year) },
     film.runtime ? { k: "Runtime", v: `${film.runtime} min` } : null,
-    film.sound ? { k: "Sound", v: film.sound === "silent" ? "Silent" : "Sound" } : null,
+    film.sound ? { k: "Format", v: film.sound === "silent" ? "Silent film" : "Sound film" } : null,
     film.directors.length ? { k: film.directors.length > 1 ? "Directors" : "Director", v: film.directors.join(", ") } : null,
     film.genres.length ? { k: "Genre", v: film.genres.slice(0, 3).join(", ") } : null,
   ].filter((f): f is { k: string; v: string } => f !== null);

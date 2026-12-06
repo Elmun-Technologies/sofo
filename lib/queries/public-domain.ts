@@ -70,7 +70,8 @@ export const getPdHub = cache(async (now: Date = new Date()) => {
     daysToNext: Math.max(0, Math.ceil((usPdSince(nextYear).getTime() - now.getTime()) / 86_400_000)),
     upcoming,
     features: playable.filter((c) => (c.runtime ?? 0) >= FEATURE_MIN).sort(byPopularity),
-    shorts: playable.filter((c) => c.runtime !== null && c.runtime < FEATURE_MIN).sort(byPopularity),
+    // Unknown runtime (mostly early cinema without TMDB runtime) goes with the shorts, never dropped.
+    shorts: playable.filter((c) => (c.runtime ?? 0) < FEATURE_MIN).sort(byPopularity),
     lastChecked: cards.reduce<string | null>((m, c) => (!m || c.checkedAt > m ? c.checkedAt : m), null),
   };
 });
@@ -89,7 +90,8 @@ export const getPdFilm = cache(async (slug: string, now: Date = new Date()) => {
   const directors = credits.filter((c) => c.job === "Director").map((c) => c.person.name);
   const cast = credits.filter((c) => c.job === "Actor").slice(0, 6).map((c) => c.person.name);
   // More from the same year band (±3 years), playable, for the "More free classics" row.
-  const related = (await getPdHub(now)).features.filter((c) => c.tmdbId !== card.tmdbId && Math.abs(c.year - card.year) <= 3).slice(0, 6);
+  const hub = await getPdHub(now);
+  const related = [...hub.features, ...hub.shorts].filter((c) => c.tmdbId !== card.tmdbId && Math.abs(c.year - card.year) <= 3).slice(0, 6);
   return { ...card, directors, cast, related };
 });
 

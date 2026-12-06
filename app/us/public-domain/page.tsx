@@ -145,7 +145,7 @@ export default async function PublicDomainHub({ searchParams }: Props) {
               </div>
             ))}
           </dl>
-          {hub.lastChecked ? <p className="mt-5 text-xs text-text-3">Archive copies checked {shortDate(new Date(hub.lastChecked))} or later.</p> : null}
+          {hub.lastChecked ? <p className="mt-5 text-xs text-text-3">Every archive copy is re-checked at least monthly · last check {shortDate(new Date(hub.lastChecked))}.</p> : null}
         </section>
       ) : null}
     </div>

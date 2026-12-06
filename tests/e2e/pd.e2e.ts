@@ -26,6 +26,15 @@ const meta = (tmdbId: number, name: string, overview: string, year: number) => (
   localizations: [{ lang: "en", name, altNames: [], overview }], seasons: [], videos: [],
 });
 
+async function exec(text: string, ...params: unknown[]) {
+  const file = openSqliteFile(dbPath);
+  try {
+    await file.db.prepare(text).bind(...params).run();
+  } finally {
+    file.close();
+  }
+}
+
 async function sql<T>(text: string, ...params: unknown[]): Promise<T[]> {
   const file = openSqliteFile(dbPath);
   try {
@@ -50,7 +59,7 @@ test.beforeAll(async ({ request }) => {
 });
 
 test.afterAll(async () => {
-  for (const f of fixtures) if (f.film) await sql("DELETE FROM title WHERE tmdb_id = ? AND type = 'movie'", f.film.tmdbId);
+  for (const f of fixtures) if (f.film) await exec("DELETE FROM title WHERE tmdb_id = ? AND type = 'movie'", f.film.tmdbId);
 });
 
 test("hub lists free films and next January's class", async ({ request }) => {
@@ -73,7 +82,7 @@ test("playable film: short answer, archive player facade, WatchAction JSON-LD", 
   const html = await res.text();
   expect(html.match(/<h1[\s>]/g)?.length).toBe(1);
   expect(html).toContain("Yes — free and legal in the United States.");
-  expect(html).toMatch(/aria-label="Play “Sofo Drill Classic” free"|Play “Sofo Drill Classic” free/);
+  expect(html).toContain("Play “Sofo Drill Classic” free");
   // Click-to-load: no archive iframe before the visitor asks for it.
   expect(html).not.toContain("archive.org/embed/");
   expect(html).toContain(`https://archive.org/details/${playable!.ia}`);

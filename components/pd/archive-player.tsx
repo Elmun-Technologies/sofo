@@ -48,7 +48,7 @@ export function ArchivePlayer({ identifier, title, backdropPath, posterPath }: P
         </span>
       </span>
       <span className="absolute right-4 bottom-4 left-4 flex flex-wrap items-end justify-between gap-2 text-white">
-        <span className="text-[15px] font-bold md:text-lg">Play “{title}” free</span>
+        <span className="text-[15px] font-bold md:text-lg">{`Play “${title}” free`}</span>
         <span className="rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium ring-1 ring-white/20 ring-inset">from the Internet Archive</span>
       </span>
     </button>

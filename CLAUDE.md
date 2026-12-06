@@ -182,6 +182,7 @@ Katalog hajmini ko'rsatuvchi sonlar saytda **yo'q** (sarlavha yonidagi son, plat
 - Data: `pnpm pd:build` → Wikidata SPARQL (films with IA id P724 + TMDB id P4947, earliest P577) → archive.org metadata check (mediatype movies, not dark/restricted, has a video file; a "sound" copy of a pre-1927 film is excluded as a likely later score) → `data/public-domain/us.csv` (reviewed source of truth) → `pnpm pd:module` → `lib/generated/pd-us.ts` (bundled). Editorial exclusions: `data/public-domain/exclude.txt`. Network: `query.wikidata.org`, `archive.org` (sandbox: `NODE_USE_ENV_PROXY=1`).
 - Metadata: `pnpm ingest:push -- --target=<site> --source=pd` posts English-only TMDB metadata (no TR localization → the films never enter the TR edition; no offers). A film without metadata is hidden; indexable = poster + overview. Sitemap adds `getPdInventory()`.
 - Tests: `lib/pd/*.test.ts`, `tests/e2e/pd.e2e.ts` (api project; ingests two fixture films and deletes them), smoke checks `/us/public-domain`.
+- First dataset (2026-12-06): 1 183 Wikidata candidates → 998 playable, 65 upcoming (1931), 120 excluded (83 sound copies of silent-era films, 22 missing archive items, 11 without TMDB id). Archive runtime is often missing → unknown runtime is listed with the shorts until TMDB metadata arrives. Verified: unit 376, E2E 93/93, demo smoke 81/81, indexed smoke 120/120 (PD URLs in the sitemap).
 
 ## Value features (TASK-051, 2026-11-03)
 
