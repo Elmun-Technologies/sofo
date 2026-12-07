@@ -7,7 +7,7 @@ import { api, img } from "@/api/client";
 import type { AppChange } from "@/api/types";
 import { TopBar } from "@/components/header";
 import { titleHref } from "@/components/poster";
-import { Empty, ErrorState, Loading, Pill, SampleNote } from "@/components/ui";
+import { Empty, ErrorState, Loading, Pill, OfflineNote, SampleNote } from "@/components/ui";
 import { ago, changeWords } from "@/lib/format";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
@@ -51,6 +51,7 @@ export default function Alerts() {
       ) : (
         <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + 20, gap: 22 }} refreshControl={<RefreshControl refreshing={list.loading} onRefresh={list.reload} tintColor={color.orange} />}>
           <SampleNote show={list.data.sample} />
+          <OfflineNote savedAt={list.savedAt} onRetry={list.reload} />
           {groups.map((g) => (
             <View key={g.label} style={{ gap: 10, paddingHorizontal: 20 }}>
               <Text style={{ fontFamily: font.heavy, fontSize: 11.5, letterSpacing: 1, color: color.text3 }}>{g.label.toUpperCase()}</Text>

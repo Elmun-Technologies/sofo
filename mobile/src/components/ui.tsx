@@ -3,6 +3,7 @@ import { Image } from "expo-image";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import { img } from "@/api/client";
+import { ago } from "@/lib/format";
 import type { AppService } from "@/api/types";
 import { color, font, radius } from "@/theme";
 
@@ -152,13 +153,27 @@ export function Empty({ light, bold, body, action, onAction }: { light: string; 
 }
 
 /** Demo deployments: say so on every screen that shows availability. */
-export function SampleNote({ show }: { show: boolean }) {
+/** `flush`: inside a container that already has the page padding. */
+export function SampleNote({ show, flush = false }: { show: boolean; flush?: boolean }) {
   if (!show) return null;
   return (
-    <View style={{ marginHorizontal: 20, marginBottom: 12, padding: 12, borderRadius: 14, backgroundColor: "rgba(251,191,36,0.12)", borderWidth: 1, borderColor: "rgba(251,191,36,0.35)" }}>
+    <View style={{ marginHorizontal: flush ? 0 : 20, marginBottom: flush ? 0 : 12, padding: 12, borderRadius: 14, backgroundColor: "rgba(251,191,36,0.12)", borderWidth: 1, borderColor: "rgba(251,191,36,0.35)" }}>
       <T size={12.5} c="leaving" w="bold">
         Sample data — this server shows demo titles, not real availability.
       </T>
+    </View>
+  );
+}
+
+/** Offline fallback: the screen shows the copy saved on the phone; per-offer "Checked" dates stay as they were. */
+export function OfflineNote({ savedAt, onRetry, flush = false }: { savedAt: string | null; onRetry?: () => void; flush?: boolean }) {
+  if (!savedAt) return null;
+  return (
+    <View accessibilityRole="alert" style={{ marginHorizontal: flush ? 0 : 20, marginBottom: flush ? 0 : 12, padding: 12, borderRadius: 14, backgroundColor: color.surface, borderWidth: 1, borderColor: color.lineStrong, flexDirection: "row", alignItems: "center", gap: 12 }}>
+      <T size={12.5} c="text2" style={{ flex: 1, lineHeight: 18 }}>
+        <T size={12.5} w="heavy">You’re offline.</T> Showing what Sofo had {ago(savedAt)}. Availability may have changed since.
+      </T>
+      {onRetry ? <Pill kind="graphite" compact label="Retry" onPress={onRetry} /> : null}
     </View>
   );
 }

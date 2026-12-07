@@ -7,7 +7,7 @@ import { api, img } from "@/api/client";
 import type { AppChanges } from "@/api/types";
 import { titleHref } from "@/components/poster";
 import { StackHeader } from "@/components/stack-header";
-import { Badge, Chip, Empty, ErrorState, Loading, SampleNote } from "@/components/ui";
+import { Badge, Chip, Empty, ErrorState, Loading, OfflineNote, SampleNote } from "@/components/ui";
 import { changeWords, daysUntil, shortDate } from "@/lib/format";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
@@ -44,6 +44,7 @@ export default function Changes() {
       ) : (
         <ScrollView contentContainerStyle={{ paddingBottom: 40, gap: 20 }}>
           <SampleNote show={q.data.sample} />
+          <OfflineNote savedAt={q.savedAt} onRetry={q.reload} />
           {[...days].map(([day, items]) => (
             <View key={day} style={{ paddingHorizontal: 20, gap: 10 }}>
               <Text style={{ fontFamily: font.heavy, fontSize: 13, letterSpacing: 0.6, color: kind === "leaving" ? color.leaving : color.available }}>{day.toUpperCase()}</Text>

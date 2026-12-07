@@ -5,7 +5,7 @@ import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { api } from "@/api/client";
 import { PosterGrid, PosterRow } from "@/components/poster";
 import { StackHeader } from "@/components/stack-header";
-import { Chip, Empty, ErrorState, Loading, Pill, SampleNote, SectionHead } from "@/components/ui";
+import { Chip, Empty, ErrorState, Loading, Pill, OfflineNote, SampleNote, SectionHead } from "@/components/ui";
 import { daysUntil, shortDate } from "@/lib/format";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
@@ -35,6 +35,7 @@ export default function DubHub() {
               Only titles where the service itself lists {e.lensLabel.toLowerCase()}. If a service doesn’t list it, the title isn’t here — that doesn’t mean the dub doesn’t exist.
             </Text>
             <SampleNote show={grid.data.sample} />
+            <OfflineNote savedAt={grid.savedAt ?? home.savedAt ?? leaving.savedAt} onRetry={grid.reload} />
           </View>
           {home.data?.justDubbed.length ? (
             <View>

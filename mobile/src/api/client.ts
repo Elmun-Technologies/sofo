@@ -13,6 +13,8 @@ export class ApiError extends Error {
   }
 }
 
+const TIMEOUT_MS = 15_000;
+
 async function get<T>(path: string, params: Record<string, string | number | boolean | null | undefined>): Promise<T> {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
@@ -21,10 +23,15 @@ async function get<T>(path: string, params: Record<string, string | number | boo
   }
   const url = `${API_ORIGIN}/api/app/v1/${path}${qs.size ? `?${qs}` : ""}`;
   let res: Response;
+  // A request that hangs on a bad connection counts as offline, so the saved copy can take over.
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {
-    res = await fetch(url, { headers: { accept: "application/json" } });
+    res = await fetch(url, { headers: { accept: "application/json" }, signal: ctl.signal });
   } catch {
     throw new ApiError(0, "offline");
+  } finally {
+    clearTimeout(timer);
   }
   if (!res.ok) throw new ApiError(res.status, res.status === 404 ? "not_found" : "server");
   return (await res.json()) as T;

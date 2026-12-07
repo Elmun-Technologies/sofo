@@ -3,6 +3,7 @@
  * seen alerts. Nothing is sent to Sofo except the public filters a request needs (edition, services, ids).
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { clearCache } from "@/lib/cache";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export type EditionCode = "tr" | "us";
@@ -122,7 +123,10 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     (id: number) => update((p) => ({ ...p, saved: p.saved.includes(id) ? p.saved.filter((x) => x !== id) : [id, ...p.saved].slice(0, MAX_SAVED) })),
     [update],
   );
-  const reset = useCallback(() => update(() => DEFAULTS), [update]);
+  const reset = useCallback(() => {
+    void clearCache();
+    update(() => DEFAULTS);
+  }, [update]);
 
   const value = useMemo<Ctx>(() => ({ prefs, ready, set, toggleSaved, isSaved: (id) => prefs.saved.includes(id), reset }), [prefs, ready, set, toggleSaved, reset]);
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>;

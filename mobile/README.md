@@ -42,6 +42,10 @@ Checks (run before calling a change done): `npm run typecheck`, `npm run lint`,
   requests carry only public filters.
 - Demo servers (`sample: true`) show a "Sample data" note on every data screen.
 - Reduce Motion turns off the hero drift, the live strip scroll and the poster lift.
+- Offline: every good API response is saved on the phone (`src/lib/cache.ts`, AsyncStorage, 20 most recent,
+  14 days at most). While a request runs the saved copy shows; if it fails for lack of a connection (or hangs
+  15 s), the saved copy stays with "You’re offline. Showing what Sofo had N min ago" + Retry. Offers keep their
+  own "Checked" dates. A screen never opened before shows the offline state. "Reset app" clears the copies.
 
 ## Not built yet
 

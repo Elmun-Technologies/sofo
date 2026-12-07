@@ -4,7 +4,7 @@ import { ScrollView, View, useWindowDimensions } from "react-native";
 import { api } from "@/api/client";
 import { PosterGrid } from "@/components/poster";
 import { StackHeader } from "@/components/stack-header";
-import { Empty, ErrorState, Loading, SampleNote } from "@/components/ui";
+import { Empty, ErrorState, Loading, OfflineNote, SampleNote } from "@/components/ui";
 import { usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
 import { color } from "@/theme";
@@ -25,6 +25,7 @@ export default function MyList() {
       ) : (
         <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
           <SampleNote show={q.data.sample} />
+          <OfflineNote savedAt={q.savedAt} onRetry={q.reload} />
           {q.data.titles.length ? (
             <PosterGrid cards={q.data.titles} pageWidth={Math.min(width, 700)} />
           ) : (

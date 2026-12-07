@@ -10,7 +10,7 @@ import { AnswerCard } from "@/components/answer";
 import { IconBack, IconCheck, IconPlay, IconSave, IconShare } from "@/components/icons";
 import { PosterRow } from "@/components/poster";
 import { Seasons } from "@/components/seasons";
-import { Badge, Empty, ErrorState, Loading, Pill, SampleNote, ServiceMark, Split } from "@/components/ui";
+import { Badge, Empty, ErrorState, Loading, Pill, OfflineNote, SampleNote, ServiceMark, Split } from "@/components/ui";
 import { changeWords, checkedLabel, langName, offerLabel, price, runtime, shortDate } from "@/lib/format";
 import { openInApp, openService, shareLink } from "@/lib/open";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
@@ -131,7 +131,8 @@ export default function TitleScreen() {
         </View>
 
         <View style={{ paddingHorizontal: 20, gap: 26, marginTop: 8 }}>
-          <SampleNote show={t.sample} />
+          <SampleNote show={t.sample} flush />
+          <OfflineNote savedAt={q.savedAt} onRetry={q.reload} flush />
           <AnswerCard t={t} />
 
           <View style={{ gap: 12 }}>

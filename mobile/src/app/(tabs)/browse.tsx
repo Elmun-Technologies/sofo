@@ -6,7 +6,7 @@ import { api } from "@/api/client";
 import type { AppBrowseFilters, AppCard } from "@/api/types";
 import { TopBar } from "@/components/header";
 import { PosterGrid } from "@/components/poster";
-import { Chip, Empty, ErrorState, Loading, Pill, SampleNote, ServiceMark, Split } from "@/components/ui";
+import { Chip, Empty, ErrorState, Loading, Pill, OfflineNote, SampleNote, ServiceMark, Split } from "@/components/ui";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
 import { color, TAB_BAR_SPACE } from "@/theme";
@@ -76,6 +76,7 @@ export default function Browse() {
         ) : (
           <View style={{ gap: 20 }}>
             <SampleNote show={d.sample} />
+            <OfflineNote savedAt={first.savedAt} onRetry={first.reload} />
             <PosterGrid cards={cards} pageWidth={Math.min(width, 700)} />
             {hasMore ? <Pill kind="graphite" label="Show more" onPress={loadMore} style={{ marginHorizontal: 20 }} /> : null}
           </View>

@@ -6,7 +6,7 @@ import { TopBar } from "@/components/header";
 import { HeroCarousel } from "@/components/hero";
 import { LiveStrip } from "@/components/live-strip";
 import { PosterRow } from "@/components/poster";
-import { Empty, ErrorState, Loading, Pill, SampleNote, SectionHead } from "@/components/ui";
+import { Empty, ErrorState, Loading, Pill, OfflineNote, SampleNote, SectionHead } from "@/components/ui";
 import { daysUntil, shortDate } from "@/lib/format";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
@@ -29,6 +29,7 @@ export default function Tonight() {
         <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + 20, gap: 30 }} refreshControl={<RefreshControl refreshing={home.loading} onRefresh={home.reload} tintColor={color.orange} />}>
           <View>
             <SampleNote show={d.sample} />
+            <OfflineNote savedAt={home.savedAt} onRetry={home.reload} />
             <HeroCarousel items={d.hero} />
           </View>
           <LiveStrip items={d.live} />
