@@ -9,6 +9,7 @@ import { answerSentence } from "../mcp/answer";
 import { getHomeData } from "../queries/home";
 import { getSimilar, getTitlePage } from "../queries/title";
 import { searchAll } from "../search";
+import { computeShortAnswer } from "../short-answer";
 import { DEMO_DATA, siteUrl } from "../site";
 import { US_EDITION } from "../us/edition";
 import { cardOut, editionInfo, eventOut, offerOut, rankForTonight, seasonsOut, serviceOut } from "./serialize";
@@ -51,11 +52,26 @@ export async function getAppHome(e: Edition, services: string[]): Promise<AppHom
 export async function getAppTitle(e: Edition, type: "movie" | "tv", slug: string): Promise<AppTitle | null> {
   const d = await getTitlePage(e, type, slug);
   if (!d) return null;
+  // US: a title never checked there has no answer at all (same rule as the site's getUsTitlePage).
+  if (e === US_EDITION && d.offers.length === 0 && d.events.length === 0) return null;
   const t = d.title;
   const lang = dubLangOf(e);
   const similar = await getSimilar(e, { id: t.id, genres: t.genres, type: t.type, isKids: t.isKids });
   const offers = d.offers.map(offerOut);
-  const sa = d.shortAnswer;
+  // The answer is about the edition's audio language (TR: Turkish, US: Spanish), not the page language:
+  // d.shortAnswer reads contentLang, which is English on the US edition.
+  const sa = computeShortAnswer(
+    d.offers.map((o) => ({
+      serviceSlug: o.service.slug,
+      serviceName: o.service.name,
+      type: o.type,
+      price: o.price ?? o.planPrice,
+      currency: o.currency,
+      url: o.url,
+      audio: o.audio[lang] ?? "unknown",
+      subtitle: o.subtitle[lang] ?? "unknown",
+    })),
+  );
   const best = sa.kind === "none" ? null : (offers.find((o) => o.url === sa.offer.url && o.service.slug === sa.offer.serviceSlug) ?? null);
   const trailer = [...t.videos].sort((a, b) => Number(b.lang === e.contentLang) - Number(a.lang === e.contentLang)).find((v) => v.kind === "trailer" || v.kind === "teaser");
   const web = new URL(paths.title(e, t.type, d.local.slug), siteUrl());
@@ -76,7 +92,7 @@ export async function getAppTitle(e: Edition, type: "movie" | "tv", slug: string
     overview: d.local.overview,
     poster: imageUrl(t.posterPath, "w500"),
     backdrop: imageUrl(t.backdropPath, "w1280"),
-    answer: { kind: d.shortAnswer.kind, text: answerSentence(d.local.name, d.shortAnswer, langName(lang), e.countryName), best },
+    answer: { kind: sa.kind, text: answerSentence(d.local.name, sa, langName(lang), e.countryName), best },
     offers,
     notOn: d.notOn.map((s) => ({ slug: s.slug, name: s.name })),
     checkedAt: d.checkedAt?.toISOString() ?? null,

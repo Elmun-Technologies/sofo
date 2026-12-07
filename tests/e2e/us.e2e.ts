@@ -331,3 +331,18 @@ test("hreflang links the TR and US pages of the same title", async ({ request })
   const r = (await call(request, "where_to_watch", { title_id: titleId, country: "US" })).result.structuredContent as { title: { sofo_url?: string } };
   expect(r.title.sofo_url).toContain(`/us/movie/${await slugOf(TMDB_ID, "en")}`);
 });
+
+test("app API US title: the answer is about Spanish audio, never English; unchecked in the US → 404", async ({ request }) => {
+  const app = async (type: "movie" | "tv", slug: string) => request.get(`/api/app/v1/title/${type}/${slug}?edition=us`);
+  // Hulu lists Spanish audio; Peacock (cheaper, with ads) lists English only → the Spanish answer names Hulu.
+  const streamer = await (await app("movie", await slugOf(TMDB_ID, "en"))).json();
+  expect(streamer.answer.kind).toBe("yes_audio");
+  expect(streamer.answer.best.service.slug).toBe("hulu");
+  expect(streamer.answer.text).toBe(`${NAME} is on Hulu (subscription) in the United States with Spanish audio.`);
+  // English + Turkish audio, Spanish subtitles: must not be sold as Spanish audio.
+  const series = await (await app("tv", await slugOf(SERIES_ID, "en", "tv"))).json();
+  expect(series.answer.kind).toBe("yes_subtitle");
+  expect(series.answer.text).toContain("Spanish subtitles; Spanish audio is not confirmed by the service");
+  // A demo title with no US offer and no US event: no answer at all.
+  expect((await app("movie", "the-wild-robot")).status()).toBe(404);
+});

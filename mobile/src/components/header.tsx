@@ -14,7 +14,7 @@ export function LensPill() {
     <Pressable
       onPress={() => set({ lens: !prefs.lens })}
       accessibilityRole="switch"
-      accessibilityState={{ checked: prefs.lens }}
+      aria-checked={prefs.lens}
       accessibilityLabel={`${e.lensLabel} first`}
       style={{ height: 34, paddingHorizontal: 12, borderRadius: radius.pill, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: prefs.lens ? color.dub : color.surface, borderWidth: 1, borderColor: prefs.lens ? color.dub : color.line }}
     >

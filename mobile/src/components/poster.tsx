@@ -31,6 +31,12 @@ export function PosterCard({ card, width = 124, extra }: { card: AppCard; width?
   const to = (v: number) => (reduced ? undefined : Animated.spring(lift, { toValue: v, useNativeDriver: true, speed: 40, bounciness: 6 }).start());
   const uri = img(card.poster);
   const height = Math.round(width * 1.5);
+  const subShort = prefs.edition === "tr" ? "TR SUB" : "ES SUB";
+  const meta = [card.year, card.services[0]?.name].filter(Boolean).join(" · ");
+  // The label repeats what the card shows, in the same order (voice control: "tap TR DUB Arcane"), then says the badge in words.
+  const badge = card.dub ? lens.lensShort : card.sub ? subShort : null;
+  const words = card.dub ? lens.lensLabel : card.sub ? (prefs.edition === "tr" ? "Türkçe altyazı" : "Spanish subtitles") : null;
+  const label = [badge, card.free ? "Free" : null, extra?.label, card.name, meta, words].filter(Boolean).join(", ");
 
   return (
     <Pressable
@@ -38,7 +44,7 @@ export function PosterCard({ card, width = 124, extra }: { card: AppCard; width?
       onPressIn={() => to(1)}
       onPressOut={() => to(0)}
       accessibilityRole="link"
-      accessibilityLabel={`${card.name}${card.year ? `, ${card.year}` : ""}${card.dub ? `, ${lens.lensLabel}` : ""}`}
+      accessibilityLabel={label}
       style={{ width }}
     >
       {({ pressed }) => (
@@ -56,12 +62,12 @@ export function PosterCard({ card, width = 124, extra }: { card: AppCard; width?
           >
             <View style={{ width, height, borderRadius: radius.card, overflow: "hidden", backgroundColor: color.surface, borderWidth: 1, borderColor: color.line }}>
               {uri ? (
-                <Image source={{ uri }} style={{ width, height }} contentFit="cover" transition={180} alt="" />
+                <Image source={{ uri }} style={{ width, height }} contentFit="cover" transition={180} alt="" accessibilityLabel="" />
               ) : (
                 <Text style={{ fontFamily: font.heavy, color: color.text3, padding: 10, fontSize: 13 }}>{card.name}</Text>
               )}
               <View style={{ position: "absolute", left: 7, top: 7, gap: 4 }}>
-                {card.dub ? <Badge kind="dub" label={lens.lensShort} small /> : card.sub ? <Badge kind="sub" label={prefs.edition === "tr" ? "TR SUB" : "ES SUB"} small /> : null}
+                {card.dub ? <Badge kind="dub" label={lens.lensShort} small /> : card.sub ? <Badge kind="sub" label={subShort} small /> : null}
                 {card.free ? <Badge kind="free" label="Free" small /> : null}
               </View>
               {extra ? (
@@ -75,7 +81,7 @@ export function PosterCard({ card, width = 124, extra }: { card: AppCard; width?
             {card.name}
           </Text>
           <Text numberOfLines={1} style={{ fontFamily: font.semibold, fontSize: 12, color: color.text3, marginTop: 1 }}>
-            {[card.year, card.services[0]?.name].filter(Boolean).join(" · ")}
+            {meta}
           </Text>
         </>
       )}

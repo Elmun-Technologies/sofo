@@ -12,7 +12,7 @@ import { PosterRow } from "@/components/poster";
 import { Seasons } from "@/components/seasons";
 import { Badge, Empty, ErrorState, Loading, Pill, OfflineNote, SampleNote, ServiceMark, Split } from "@/components/ui";
 import { changeWords, checkedLabel, langName, offerLabel, price, runtime, shortDate } from "@/lib/format";
-import { openInApp, openService, shareLink } from "@/lib/open";
+import { openInApp, openService } from "@/lib/open";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
 import { color, font, radius } from "@/theme";
@@ -54,7 +54,7 @@ function OfferRow({ o, t, cheapest }: { o: AppOffer; t: AppTitle; cheapest: bool
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
         <Text style={{ fontFamily: font.medium, fontSize: 11.5, color: color.text3, flexShrink: 1 }}>{checkedLabel(o.checkedAt)}</Text>
-        <Pill kind={cheapest ? "orange" : "graphite"} compact label={`Open ${o.service.name} ↗`} onPress={() => openService(o.url)} accessibilityLabel={`Watch on ${o.service.name}, opens the service`} />
+        <Pill kind={cheapest ? "orange" : "graphite"} compact label={`Open ${o.service.name} ↗`} onPress={() => openService(o.url)} accessibilityLabel={`Open ${o.service.name} to watch, opens the service`} />
       </View>
     </View>
   );
@@ -77,7 +77,7 @@ export default function TitleScreen() {
       </RoundButton>
       {t ? (
         <View style={{ flexDirection: "row", gap: 10 }}>
-          <RoundButton label="Share" onPress={() => shareLink(t.name, t.webUrl)}>
+          <RoundButton label="Share" onPress={() => router.push({ pathname: "/share/[type]/[slug]", params: { type: t.type, slug: t.slug } })}>
             <IconShare size={20} />
           </RoundButton>
           <RoundButton label={isSaved(t.id) ? "Remove from My list" : "Save to My list"} onPress={() => toggleSaved(t.id)}>
@@ -116,10 +116,10 @@ export default function TitleScreen() {
       {topBar}
       <ScrollView contentContainerStyle={{ paddingBottom: (best ? 110 : 40) + insets.bottom }}>
         <View style={{ height: heroH, backgroundColor: color.cinema }}>
-          {backdrop ? <Image source={{ uri: backdrop }} style={{ width: "100%", height: heroH }} contentFit="cover" transition={250} alt="" /> : null}
+          {backdrop ? <Image source={{ uri: backdrop }} style={{ width: "100%", height: heroH }} contentFit="cover" transition={250} alt="" accessibilityLabel="" /> : null}
           <LinearGradient colors={["rgba(10,11,13,0.35)", "rgba(10,11,13,0.15)", "rgba(10,11,13,0.9)", color.page]} locations={[0, 0.3, 0.8, 1]} style={{ position: "absolute", inset: 0 }} />
           <View style={{ position: "absolute", left: 20, right: 20, bottom: 18, flexDirection: "row", gap: 16, alignItems: "flex-end" }}>
-            {poster ? <Image source={{ uri: poster }} style={{ width: 96, height: 144, borderRadius: 14, borderWidth: 1, borderColor: color.lineStrong }} contentFit="cover" alt="" /> : null}
+            {poster ? <Image source={{ uri: poster }} style={{ width: 96, height: 144, borderRadius: 14, borderWidth: 1, borderColor: color.lineStrong }} contentFit="cover" alt="" accessibilityLabel="" /> : null}
             <View style={{ flex: 1, gap: 6 }}>
               <Text style={{ fontFamily: font.heavy, fontSize: 28, lineHeight: 32, color: color.text, letterSpacing: -0.6 }} accessibilityRole="header">
                 {t.name}

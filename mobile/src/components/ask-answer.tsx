@@ -20,7 +20,7 @@ function Head({ poster, name, sentence, tone, onPress }: { poster: string | null
     <View style={{ flexDirection: "row", gap: 14 }}>
       {poster ? (
         <Pressable onPress={onPress} disabled={!onPress} accessibilityRole="link" accessibilityLabel={name}>
-          <Image source={{ uri: poster }} style={{ width: 72, height: 108, borderRadius: 12 }} contentFit="cover" alt="" />
+          <Image source={{ uri: poster }} style={{ width: 72, height: 108, borderRadius: 12 }} contentFit="cover" alt="" accessibilityLabel="" />
         </Pressable>
       ) : null}
       <View style={{ flex: 1, gap: 8 }}>

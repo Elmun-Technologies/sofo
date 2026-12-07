@@ -70,3 +70,14 @@ export function changeWords(kind: string, service: string, lensLabel: string): s
       return service;
   }
 }
+
+/** Host printed on the share card. */
+export function shareHost(webUrl: string): string {
+  try {
+    const host = new URL(webUrl).host.replace(/^www\./, "");
+    // A long technical host (preview deployments) would wrap on the card; the brand is enough then.
+    return host.length > 24 ? "sofo" : host;
+  } catch {
+    return "sofo";
+  }
+}

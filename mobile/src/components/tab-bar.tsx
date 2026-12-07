@@ -16,7 +16,7 @@ const ITEMS: Record<string, { label: string; Icon: typeof IconTonight }> = {
 export function GlassTabBar({ state, navigateToTab, insets, unread }: BottomTabBarProps & { unread: boolean }) {
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) }]}>
-      <View style={styles.bar}>
+      <View style={styles.bar} accessibilityRole="tablist">
         <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} experimentalBlurMethod={Platform.OS === "android" ? "dimezisBlurView" : undefined} />
         <View style={[StyleSheet.absoluteFill, { backgroundColor: color.glass }]} />
         {state.routes.map((route, i) => {
@@ -26,7 +26,7 @@ export function GlassTabBar({ state, navigateToTab, insets, unread }: BottomTabB
           const onPress = () => navigateToTab(route.key);
           if (route.name === "ask") {
             return (
-              <Pressable key={route.key} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel="Ask sofo" style={styles.orbSlot}>
+              <Pressable key={route.key} onPress={onPress} accessibilityRole="tab" aria-selected={focused} accessibilityLabel="Ask sofo" style={styles.orbSlot}>
                 <View style={[styles.orb, focused && { borderColor: "#FFFFFF" }]}>
                   <item.Icon size={26} color={color.onOrange} />
                 </View>
@@ -35,7 +35,7 @@ export function GlassTabBar({ state, navigateToTab, insets, unread }: BottomTabB
           }
           const tint = focused ? color.text : color.text3;
           return (
-            <Pressable key={route.key} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={item.label} style={styles.item}>
+            <Pressable key={route.key} onPress={onPress} accessibilityRole="tab" aria-selected={focused} accessibilityLabel={item.label} style={styles.item}>
               <View>
                 <item.Icon size={23} color={tint} />
                 {route.name === "alerts" && unread ? <View style={styles.dot} /> : null}

@@ -13,8 +13,10 @@ EXPO_PUBLIC_SOFO_API=http://localhost:3000 npx expo start   # site running with 
 `EXPO_PUBLIC_SOFO_API` = the site origin (default `http://localhost:3000`). For a store build set it to the
 production domain in EAS env. A device on Wi-Fi needs the computer's LAN address, not `localhost`.
 
-Checks (run before calling a change done): `npm run typecheck`, `npm run lint`,
-`EXPO_PUBLIC_SOFO_API=… npm run export:web` (web build in `dist/`).
+Checks (run before calling a change done): `npm run typecheck`, `npm run lint`, `npm test` (vitest:
+`src/lib/*.test.ts` — formatting words, the offline cache, prefs parsing), `EXPO_PUBLIC_SOFO_API=… npm run
+export:web` (web build in `dist/`). `.npmrc` sets `legacy-peer-deps=true`: vitest's optional vite peers trip
+npm 10's resolver next to Expo's pinned peers; `npm ci` works with it.
 
 ## Screens (`src/app/`)
 
@@ -31,6 +33,7 @@ Checks (run before calling a change done): `npm run typecheck`, `npm run lint`,
 | `changes` | New & leaving calendar |
 | `list` | My list |
 | `settings` | country & audio + services (modal) |
+| `share/[type]/[slug]` | share card (modal): the 9:16 card (key art, name, facts, the cheapest legal way, the edition-language dub chip only when the service lists it, "Checked …", "legal services only", sample mark on demo data). Logo and text stay out of the top/bottom 13 % (Stories safe zone). "Share image" captures it at 1080×1920 PNG (`react-native-view-shot`) → share sheet (`expo-sharing`; web: Web Share with files, else a download); "Share link" shares the page URL |
 
 ## Rules the app keeps
 
@@ -41,6 +44,9 @@ Checks (run before calling a change done): `npm run typecheck`, `npm run lint`,
 - Everything personal (edition, services, lens, saved ids, alerts) stays in AsyncStorage (`src/lib/prefs.tsx`);
   requests carry only public filters.
 - Demo servers (`sample: true`) show a "Sample data" note on every data screen.
+- Accessibility: chips/switches/radios carry `aria-checked`, tabs `aria-selected` inside a `tablist`, images are
+  decorative (`alt=""` + `accessibilityLabel=""` — expo-image web only reads the latter), button and card labels
+  start with their visible text (poster card: "TR DUB, Arcane, 2021 · Netflix, Türkçe dublaj").
 - Reduce Motion turns off the hero drift, the live strip scroll and the poster lift.
 - Offline: every good API response is saved on the phone (`src/lib/cache.ts`, AsyncStorage, 20 most recent,
   14 days at most). While a request runs the saved copy shows; if it fails for lack of a connection (or hangs
@@ -51,7 +57,7 @@ Checks (run before calling a change done): `npm run typecheck`, `npm run lint`,
 
 - Push notifications (needs a push service + server-side subscriptions; alerts are in-app for now).
 - Store builds: `npx eas-cli@latest build` needs the founder's Expo account and bundle ids `tv.sofo.app`.
-- Share cards, widgets, episode-level availability (seasons show episodes; offers stop at the season).
+- Widgets, episode-level availability (seasons show episodes; offers stop at the season).
 
 ## Icons and splash
 
@@ -62,4 +68,4 @@ fonts load (or fail), background #0A0B0D.
 ## Shared types
 
 `src/api/types.ts` and the site's `lib/app-api/types.ts` are byte-identical: change both together. CI
-(`.github/workflows/checks.yml`, job `mobile`) runs `cmp` on them, then `tsc`, `expo lint` and a web export.
+(`.github/workflows/checks.yml`, job `mobile`) runs `cmp` on them, then `tsc`, `expo lint`, `npm test` and a web export.

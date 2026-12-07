@@ -22,7 +22,7 @@ export function AnswerCard({ t, withPoster = false }: { t: AppTitle; withPoster?
       <View style={{ flexDirection: "row", gap: 14 }}>
         {withPoster && poster ? (
           <Pressable onPress={() => router.push(titleHref(t))} accessibilityRole="link" accessibilityLabel={t.name}>
-            <Image source={{ uri: poster }} style={{ width: 72, height: 108, borderRadius: 12 }} contentFit="cover" alt="" />
+            <Image source={{ uri: poster }} style={{ width: 72, height: 108, borderRadius: 12 }} contentFit="cover" alt="" accessibilityLabel="" />
           </Pressable>
         ) : null}
         <View style={{ flex: 1, gap: 8 }}>

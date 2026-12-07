@@ -33,6 +33,7 @@ export default function RootLayout() {
             <Stack.Screen name="title/[type]/[slug]" />
             <Stack.Screen name="changes" />
             <Stack.Screen name="dub" />
+            <Stack.Screen name="share/[type]/[slug]" options={{ presentation: "modal" }} />
             <Stack.Screen name="list" />
             <Stack.Screen name="settings" options={{ presentation: "modal" }} />
           </Stack>

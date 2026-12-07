@@ -19,7 +19,7 @@ export function EditionPicker() {
             key={code}
             onPress={() => set({ edition: code, services: on ? prefs.services : [] })}
             accessibilityRole="radio"
-            accessibilityState={{ selected: on }}
+            aria-checked={on}
             style={{ flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: radius.row, backgroundColor: on ? "rgba(255,90,31,0.1)" : color.panel, borderWidth: 1, borderColor: on ? color.orange : color.line }}
           >
             <Text style={{ fontSize: 28 }}>{e.flag}</Text>
@@ -51,7 +51,7 @@ export function ServicePicker() {
             key={s.slug}
             onPress={() => toggle(s.slug)}
             accessibilityRole="checkbox"
-            accessibilityState={{ checked: on }}
+            aria-checked={on}
             style={{ width: "47.5%", flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: radius.row, backgroundColor: on ? color.text : color.panel, borderWidth: 1, borderColor: on ? color.text : color.line }}
           >
             <ServiceMark service={s} size={34} />

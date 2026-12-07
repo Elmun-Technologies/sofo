@@ -90,6 +90,8 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npx expo lint
+      - name: Unit tests (src/lib)
+        run: npm test
       - name: Web export builds
         run: npx expo export --platform web --output-dir dist
         env:

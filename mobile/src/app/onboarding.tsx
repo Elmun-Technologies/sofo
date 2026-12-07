@@ -45,7 +45,7 @@ export default function Onboarding() {
       <View style={{ flex: 1, backgroundColor: color.cinema }}>
         <View style={{ position: "absolute", inset: 0, flexDirection: "row", flexWrap: "wrap", transform: [{ rotate: "-8deg" }, { scale: 1.3 }], opacity: 0.85 }}>
           {posters.map((uri, i) => (
-            <Image key={i} source={{ uri }} style={{ width: w, height: w * 1.5 }} contentFit="cover" alt="" />
+            <Image key={i} source={{ uri }} style={{ width: w, height: w * 1.5 }} contentFit="cover" alt="" accessibilityLabel="" />
           ))}
         </View>
         <LinearGradient colors={["rgba(6,7,8,0.2)", "rgba(6,7,8,0.75)", color.cinema]} locations={[0, 0.45, 0.75]} style={{ position: "absolute", inset: 0 }} />

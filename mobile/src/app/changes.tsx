@@ -53,7 +53,7 @@ export default function Changes() {
                 const n = it.leavingAt ? daysUntil(it.leavingAt) : null;
                 return (
                   <Pressable key={`${it.titleId}-${i}`} onPress={() => router.push(titleHref(it))} accessibilityRole="link" style={{ flexDirection: "row", gap: 12, alignItems: "center", padding: 10, borderRadius: radius.row, backgroundColor: color.panel, borderWidth: 1, borderColor: color.line }}>
-                    {poster ? <Image source={{ uri: poster }} style={{ width: 44, height: 66, borderRadius: 9 }} contentFit="cover" alt="" /> : <View style={{ width: 44, height: 66, borderRadius: 9, backgroundColor: color.surface }} />}
+                    {poster ? <Image source={{ uri: poster }} style={{ width: 44, height: 66, borderRadius: 9 }} contentFit="cover" alt="" accessibilityLabel="" /> : <View style={{ width: 44, height: 66, borderRadius: 9, backgroundColor: color.surface }} />}
                     <View style={{ flex: 1, gap: 3 }}>
                       <Text style={{ fontFamily: font.heavy, fontSize: 15, color: color.text }} numberOfLines={1}>
                         {it.name}

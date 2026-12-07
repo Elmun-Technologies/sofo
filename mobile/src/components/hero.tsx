@@ -32,7 +32,7 @@ function Drift({ uri, w, h }: { uri: string | null; w: number; h: number }) {
   if (!uri) return <View style={{ width: w, height: h, backgroundColor: color.cinema }} />;
   return (
     <Animated.View style={{ width: w, height: h, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1.04, 1.14] }) }, { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, -12] }) }] }}>
-      <Image source={{ uri }} style={{ width: w, height: h }} contentFit="cover" transition={250} alt="" />
+      <Image source={{ uri }} style={{ width: w, height: h }} contentFit="cover" transition={250} alt="" accessibilityLabel="" />
     </Animated.View>
   );
 }

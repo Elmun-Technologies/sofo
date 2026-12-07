@@ -61,7 +61,7 @@ export default function Alerts() {
                 const poster = img(c?.poster);
                 return (
                   <Pressable key={`${ev.titleId}-${ev.kind}-${i}`} onPress={() => router.push(titleHref(ev))} accessibilityRole="link" style={{ flexDirection: "row", gap: 14, alignItems: "center", padding: 12, borderRadius: radius.row, backgroundColor: color.panel, borderWidth: 1, borderColor: unread ? "rgba(255,90,31,0.4)" : color.line }}>
-                    {poster ? <Image source={{ uri: poster }} style={{ width: 48, height: 72, borderRadius: 10 }} contentFit="cover" alt="" /> : <View style={{ width: 48, height: 72, borderRadius: 10, backgroundColor: color.surface }} />}
+                    {poster ? <Image source={{ uri: poster }} style={{ width: 48, height: 72, borderRadius: 10 }} contentFit="cover" alt="" accessibilityLabel="" /> : <View style={{ width: 48, height: 72, borderRadius: 10, backgroundColor: color.surface }} />}
                     <View style={{ flex: 1, gap: 4 }}>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 7 }}>
                         <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: TONE[ev.kind] ?? color.text3 }} />

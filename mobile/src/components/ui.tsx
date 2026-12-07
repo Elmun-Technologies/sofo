@@ -80,7 +80,7 @@ export function Chip({ label, on, onPress, leading }: { label: string; on: boole
     <Pressable
       onPress={onPress}
       accessibilityRole="checkbox"
-      accessibilityState={{ checked: on }}
+      aria-checked={on}
       style={{ height: 38, paddingHorizontal: 14, borderRadius: radius.pill, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: on ? color.text : color.surface, borderWidth: 1, borderColor: on ? color.text : color.line }}
     >
       {leading}
@@ -91,7 +91,7 @@ export function Chip({ label, on, onPress, leading }: { label: string; on: boole
 
 export function ServiceMark({ service, size = 28 }: { service: AppService | { name: string; logo?: string | null }; size?: number }) {
   const uri = img("logo" in service ? service.logo : null);
-  if (uri) return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size * 0.28 }} contentFit="cover" accessibilityIgnoresInvertColors alt="" />;
+  if (uri) return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size * 0.28 }} contentFit="cover" accessibilityIgnoresInvertColors alt="" accessibilityLabel="" />;
   return (
     <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: color.raised, alignItems: "center", justifyContent: "center" }}>
       <Text style={{ fontFamily: font.heavy, fontSize: size * 0.42, color: color.text }}>{service.name.slice(0, 1)}</Text>

@@ -40,6 +40,7 @@ export function Seasons({ seasons, lens }: { seasons: AppSeason[]; lens: string 
       </View>
       <ScrollView
         ref={strip}
+        accessibilityRole="tablist"
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20, gap: GAP }}
@@ -58,12 +59,12 @@ export function Seasons({ seasons, lens }: { seasons: AppSeason[]; lens: string 
                 setAll(false);
               }}
               accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
+              aria-selected={on}
               accessibilityLabel={[`Season ${s.number}`, facts(s), w?.text].filter(Boolean).join(", ")}
               style={{ width: CHIP, flexDirection: "row", gap: 12, alignItems: "center", padding: 8, borderRadius: 20, backgroundColor: on ? color.surface : color.panel, borderWidth: 1, borderColor: on ? color.text : color.line }}
             >
               <View style={{ width: 58, height: 86, borderRadius: 12, overflow: "hidden", backgroundColor: color.raised }}>
-                {poster ? <Image source={{ uri: poster }} style={{ width: 58, height: 86 }} contentFit="cover" alt="" /> : null}
+                {poster ? <Image source={{ uri: poster }} style={{ width: 58, height: 86 }} contentFit="cover" alt="" accessibilityLabel="" /> : null}
               </View>
               <View style={{ flex: 1, gap: 3 }}>
                 <Text style={{ fontFamily: font.heavy, fontSize: 15.5, color: color.text }}>Season {s.number}</Text>
