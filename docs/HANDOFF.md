@@ -1,5 +1,7 @@
 # Sofo — topshirish ro'yxati (founder tomonidan qilinadigan ishlar)
 
+**Qisqa tartib: `docs/LAUNCH.md`** (2026-12-07, kod yakunlangan; qadamlar ketma-ketligi va kim bajaradi).
+
 Kod va UI tayyor holatga keltirildi (DS3, `docs/design-system.md`). Quyidagilar **faqat sizning tomoningizdan** bog'lanadi — har biri uchun: nima kerak, qayerga qo'yiladi, nimani ochadi.
 
 ## 0. Production — Coolify (o'z serveringiz, ADR 0003, 2026-11-25)
@@ -119,7 +121,8 @@ Kod tayyor: `mobile/` (qarang `mobile/README.md`). Sizdan kerak:
 - Bundle id: `tv.sofo.app` (iOS va Android) — boshqasini xohlasangiz `mobile/app.json`.
 - Ilova ikonkasi va splash logodan yasalgan (`mobile/scripts/make-icons.py`); dizayner varianti bo'lsa `mobile/assets/` dagi fayllarni almashtiring.
 - EAS env: `EXPO_PUBLIC_SOFO_API=https://<production domen>` (saytning `/api/app/v1/*` ishlashi kerak).
-- Build: `cd mobile && npx eas-cli@latest build --platform all` → TestFlight / Play internal testing.
+- Build profillari `mobile/eas.json` da: `preview` (ichki, Android APK) va `production` (build raqami avtomatik, `EXPO_PUBLIC_SOFO_API=https://sofo.tv` — domen boshqa bo'lsa shu yerda almashtiring). Build: `cd mobile && npx eas-cli@latest build --platform all --profile production` → TestFlight / Play internal testing; `npx eas-cli@latest submit`.
+- Do'kon formasi uchun tayyor matn (EN/TR tavsif, kalit so'zlar, privacy javoblari — "Data Not Collected", yosh reytingi, review izohi): `mobile/STORE.md`. Privacy policy URL: `https://sofo.tv/tr/gizlilik#app` (sahifada "The sofo app" bo'limi). Skrinshotlar: `pnpm app:store-shots` (production saytga qarshi, buyruqlar `mobile/STORE.md` da).
 - Bildirishnomalar push xizmatisiz ishlaydi: tekshiruvni telefonning o'zi bajaradi (fon vazifasi, OS taxminan har 12 soatda ishga tushiradi), ro'yxat serverga saqlanmaydi. Sizdan hech narsa kerak emas; Expo Go'da emas, faqat EAS build'da sinab ko'riladi.
 - Sayt havolalari ilovada ochilishi (universal / app links, faqat title sahifalar): build'dan keyin sayt env'iga qo'shing —
   `APP_APPLE_TEAM_ID` (Apple Developer → Membership, 10 belgi) va `APP_ANDROID_SHA256` (Play Console → App integrity → App signing: SHA-256; upload kaliti ham bo'lsa vergul bilan). Shunda `/.well-known/apple-app-site-association` va `/.well-known/assetlinks.json` javob beradi (o'rnatilmaguncha 404). Domen `EXPO_PUBLIC_SOFO_API` dan olinadi (`mobile/app.config.ts`).

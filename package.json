@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:app": "playwright test -c playwright.app.config.ts",
+    "app:store-shots": "node scripts/app/store-shots.mjs",
     "prisma": "prisma",
     "db:seed": "tsx prisma/seed.ts",
     "postinstall": "prisma generate",

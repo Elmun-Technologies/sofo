@@ -27,6 +27,7 @@ const TOC = [
   ["data", "What we store"],
   ["cookies", "Cookies & analytics"],
   ["alerts", "Alerts (Telegram & email)"],
+  ["app", "The sofo app"],
   ["processors", "Who processes data"],
   ["rights", "Your rights (KVKK)"],
   ["terms", "Terms of use"],
@@ -112,16 +113,38 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/gizlili
           </div>
         </EditorialSection>
 
-        <EditorialSection id="processors" n={5} title="Who processes data">
+        <EditorialSection id="app" n={5} title="The sofo app (iPhone, iPad, Android)">
+          <div className="prose-sofo">
+            <ul>
+              <li>
+                No account. Your country and audio choice, your services, My list and alert settings are stored <strong>only on the phone</strong>. “Reset
+                app” in Me deletes them.
+              </li>
+              <li>
+                To show changes on saved titles, the app sends the ids of those titles with the request and gets the answer back. We don&apos;t keep the
+                list; it is used only to answer that request.
+              </li>
+              <li>
+                Phone notifications are worked out on the phone: no push token or device id is sent to us. You can turn them off in Me or in the
+                phone&apos;s settings.
+              </li>
+              <li>The app has no analytics, no advertising and no tracking. Pages you opened are kept on the phone for offline reading for up to 14 days.</li>
+              <li>“Watch on …” opens the service&apos;s own app or site; their privacy terms apply there.</li>
+            </ul>
+          </div>
+        </EditorialSection>
+
+        <EditorialSection id="processors" n={6} title="Who processes data">
           <div className="prose-sofo">
             <p>
-              Hosting (Vercel), database (Supabase or Neon), Google Analytics (only with consent), Telegram (only if you use the bot) and an email provider
-              (only for confirmed digests). Some of these process data outside Türkiye; the final notice will list transfer safeguards.
+              Hosting and database: our own server (the site and its database run together). Google Analytics (website only, only with consent), Telegram
+              (only if you use the bot) and an email provider (only for confirmed digests). Some of these process data outside Türkiye; the final notice will
+              list transfer safeguards.
             </p>
           </div>
         </EditorialSection>
 
-        <EditorialSection id="rights" n={6} title="Your rights (KVKK art. 11)">
+        <EditorialSection id="rights" n={7} title="Your rights (KVKK art. 11)">
           <div className="prose-sofo">
             <p>
               You can ask what we hold about you, have it corrected or deleted, and object to processing. Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
@@ -130,7 +153,7 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/gizlili
           </div>
         </EditorialSection>
 
-        <EditorialSection id="terms" n={7} title="Terms of use">
+        <EditorialSection id="terms" n={8} title="Terms of use">
           <div className="prose-sofo">
             <ul>
               <li>sofo is a free guide. We don&apos;t host, stream or sell video; titles play on the official services.</li>

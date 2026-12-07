@@ -98,8 +98,8 @@ export default function Me() {
               {b}
             </Text>
           ))}
-          <Pressable onPress={() => openInApp(`${API_ORIGIN}/${prefs.edition === "us" ? "us" : "tr/hakkinda"}`)} accessibilityRole="link">
-            <Text style={{ fontFamily: font.bold, fontSize: 13, color: color.accentText, marginTop: 4 }}>About & privacy on sofo ↗</Text>
+          <Pressable onPress={() => openInApp(`${API_ORIGIN}/tr/gizlilik#app`)} accessibilityRole="link">
+            <Text style={{ fontFamily: font.bold, fontSize: 13, color: color.accentText, marginTop: 4 }}>Privacy in the app ↗</Text>
           </Pressable>
         </Panel>
 
