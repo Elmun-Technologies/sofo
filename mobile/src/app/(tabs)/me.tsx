@@ -47,6 +47,7 @@ export default function Me() {
         <Panel>
           <Row label="Country & audio" value={`${e.flag} ${e.lensLabel}`} onPress={() => router.push("/settings")} />
           <Row label="My services" value={prefs.services.length ? `${prefs.services.length} chosen` : "None"} onPress={() => router.push("/settings")} />
+          <Row label={`${e.lensLabel} hub`} onPress={() => router.push("/dub")} />
           <Row label="New & leaving calendar" onPress={() => router.push({ pathname: "/changes", params: { kind: "new" } })} />
           <Toggle label={`${e.lensLabel} first`} hint="Rows put confirmed dubs first" value={prefs.lens} onChange={(v) => set({ lens: v })} />
           <Toggle label="Alerts" hint="Changes on saved titles, in the Alerts tab" value={prefs.alerts} onChange={(v) => set({ alerts: v })} />

@@ -23,10 +23,11 @@ Checks (run before calling a change done): `npm run typecheck`, `npm run lint`,
 | `onboarding` | welcome (poster mosaic) → country & audio → services → alerts |
 | `(tabs)/index` | Tonight: hero (Ken Burns, cheapest legal CTA), live changes strip, your services, last chance, just dubbed, trending, new |
 | `(tabs)/browse` | type / dub / subtitles / free / service filters, grid, "Show more" |
-| `(tabs)/ask` | Ask sofo: search + the short answer card for the top hit |
+| `(tabs)/ask` | Ask sofo (`/api/app/v1/ask`): "Understood" chips, the short answer for the top hit (TR strips "türkçe dublaj var mı" noise; US uses the site's `/us/search` question parser — service, language, genre, free, Turkish), matching titles, the hub link |
 | `(tabs)/alerts` | inbox of real changes on saved titles (last 30 days), unread dot on the tab |
 | `(tabs)/me` | My list, country & audio, services, lens, alerts, how Sofo works |
 | `title/[type]/[slug]` | short answer, where to watch (cheapest highlighted), language matrix, story + trailer, what changed, cast, more like this, sticky CTA |
+| `dub` | audio hub (Türkçe dublaj / Spanish audio): just added, leaving soon, all titles with the confirmed dub (movies / series) |
 | `changes` | New & leaving calendar |
 | `list` | My list |
 | `settings` | country & audio + services (modal) |
@@ -45,7 +46,16 @@ Checks (run before calling a change done): `npm run typecheck`, `npm run lint`,
 ## Not built yet
 
 - Push notifications (needs a push service + server-side subscriptions; alerts are in-app for now).
-- Store builds: `npx eas-cli@latest build` needs the founder's Expo account, bundle ids `tv.sofo.app`, icons.
-- Share cards, widgets, the season/episode level and US Ask intent parsing (the site's `/us/search`).
+- Store builds: `npx eas-cli@latest build` needs the founder's Expo account and bundle ids `tv.sofo.app`.
+- Share cards, widgets, the season/episode level.
 
-`src/api/types.ts` is a copy of the site's `lib/app-api/types.ts` — change both together.
+## Icons and splash
+
+`python3 scripts/make-icons.py` (Pillow) draws the app icon, Android adaptive layers, splash mark and favicon in
+`assets/` from the logo (orange square, white Nunito Black "s", 27 % corners). The splash stays up until the
+fonts load (or fail), background #0A0B0D.
+
+## Shared types
+
+`src/api/types.ts` and the site's `lib/app-api/types.ts` are byte-identical: change both together. CI
+(`.github/workflows/checks.yml`, job `mobile`) runs `cmp` on them, then `tsc`, `expo lint` and a web export.

@@ -1,17 +1,26 @@
 import { Manrope_300Light, Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold } from "@expo-google-fonts/manrope";
 import { Nunito_900Black } from "@expo-google-fonts/nunito";
 import { useFonts } from "expo-font";
-import { DarkTheme, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, SplashScreen, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
 import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PrefsProvider } from "@/lib/prefs";
 import { color } from "@/theme";
 
+// Keep the native splash (logo on #0A0B0D) until the fonts are ready, so text never flashes in a system font.
+SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: color.page, card: color.page, text: color.text, primary: color.orange, border: color.line } };
 
 export default function RootLayout() {
-  const [loaded] = useFonts({ Manrope_300Light, Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold, Nunito_900Black });
+  const [fontsLoaded, fontError] = useFonts({ Manrope_300Light, Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold, Nunito_900Black });
+  // A font that fails to load must not keep the splash up forever: fall back to system fonts.
+  const loaded = fontsLoaded || !!fontError;
+  useEffect(() => {
+    if (loaded) SplashScreen.hideAsync().catch(() => undefined);
+  }, [loaded]);
   if (!loaded) return <View style={{ flex: 1, backgroundColor: color.page }} />;
   return (
     <SafeAreaProvider>
@@ -23,6 +32,7 @@ export default function RootLayout() {
             <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
             <Stack.Screen name="title/[type]/[slug]" />
             <Stack.Screen name="changes" />
+            <Stack.Screen name="dub" />
             <Stack.Screen name="list" />
             <Stack.Screen name="settings" options={{ presentation: "modal" }} />
           </Stack>

@@ -81,3 +81,19 @@ test("app API list and browse: device ids in, cards and changes out; filters hol
   expect((await request.get("/api/app/v1/browse?type=episode")).status()).toBe(400);
   expect((await request.get("/api/app/v1/browse?page=0")).status()).toBe(400);
 });
+
+test("app API ask: TR title answer, US question parser, empty and bad input", async ({ request }) => {
+  const tr = await (await request.get(`/api/app/v1/ask?edition=tr&q=${encodeURIComponent("Arcane türkçe dublaj var mı?")}`)).json();
+  expect(tr.mode).toBe("title");
+  expect(tr.title.card.name).toBe("Arcane");
+  expect(tr.title.sentence).toContain("Arcane");
+  for (const o of tr.title.offers) expect(o.url).toMatch(/^https:\/\//);
+
+  const us = await (await request.get(`/api/app/v1/ask?edition=us&q=${encodeURIComponent("comedies with spanish audio on netflix")}`)).json();
+  expect(["list", "none", "title"]).toContain(us.mode);
+  expect(us.understood).toEqual(expect.arrayContaining(["Comedy", "On Netflix", "Spanish audio"]));
+  for (const c of us.cards) expect(c.services.map((s: { slug: string }) => s.slug)).toContain("netflix");
+
+  expect((await (await request.get("/api/app/v1/ask?edition=us&q=")).json()).mode).toBe("empty");
+  expect((await request.get("/api/app/v1/ask?edition=zz&q=x")).status()).toBe(400);
+});

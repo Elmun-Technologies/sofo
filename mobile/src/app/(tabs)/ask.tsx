@@ -3,21 +3,19 @@ import { useEffect, useState } from "react";
 import { Keyboard, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "@/api/client";
-import type { AppSearch, AppTitle } from "@/api/types";
-import { AnswerCard } from "@/components/answer";
+import type { AppAsk } from "@/api/types";
+import { AskAnswer } from "@/components/ask-answer";
 import { IconClose, IconSearch } from "@/components/icons";
 import { PosterGrid } from "@/components/poster";
-import { Empty, ErrorState, Loading, Split } from "@/components/ui";
+import { Badge, Empty, ErrorState, Loading, Pill, Split } from "@/components/ui";
+import { openInApp } from "@/lib/open";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { color, font, radius, TAB_BAR_SPACE } from "@/theme";
 
 const SUGGEST: Record<string, string[]> = {
-  tr: ["Arcane", "Vahşi Robot", "Squid Game", "Dune", "One Piece"],
-  us: ["Squid Game", "Wednesday", "Dune", "The Bear", "Arcane"],
+  tr: ["Arcane türkçe dublaj var mı?", "Vahşi Robot", "Squid Game", "Dune", "One Piece"],
+  us: ["Comedies with Spanish audio", "Free movies in Spanish", "Turkish series on Netflix", "Is Wednesday in Spanish?", "Nosferatu"],
 };
-
-/** Words about language/dub are filters in the site’s Ask; here they’re dropped from the title query. */
-const LANG_WORDS = /\b(türkçe|turkce|dublaj|altyaz[ıi]|spanish|español|espanol|audio|dubbed|doblada|subtitles?|on netflix|netflix|disney\+?|prime video|hbo max)\b/gi;
 
 export default function Ask() {
   const insets = useSafeAreaInsets();
@@ -26,9 +24,8 @@ export default function Ask() {
   const e = EDITIONS[prefs.edition];
   const [q, setQ] = useState("");
   const [retry, setRetry] = useState(0);
-  const [state, setState] = useState<{ status: "idle" | "loading" | "done" | "error"; offline?: boolean; search?: AppSearch; top?: AppTitle | null }>({ status: "idle" });
-
-  const query = q.replace(LANG_WORDS, " ").replace(/\s+/g, " ").trim();
+  const [state, setState] = useState<{ status: "idle" | "loading" | "done" | "error"; offline?: boolean; ask?: AppAsk }>({ status: "idle" });
+  const query = q.trim();
   const idle = query.length < 2;
 
   useEffect(() => {
@@ -37,10 +34,8 @@ export default function Ask() {
     const timer = setTimeout(async () => {
       setState((s) => ({ ...s, status: "loading" }));
       try {
-        const search = await api.search(prefs.edition, query);
-        const first = search.titles[0];
-        const top = first ? await api.title(prefs.edition, first.type, first.slug).catch(() => null) : null;
-        if (live) setState({ status: "done", search, top });
+        const ask = await api.ask(prefs.edition, query);
+        if (live) setState({ status: "done", ask });
       } catch (err) {
         if (live) setState({ status: "error", offline: (err as { status?: number }).status === 0 });
       }
@@ -51,7 +46,7 @@ export default function Ask() {
     };
   }, [query, prefs.edition, retry]);
 
-  const rest = state.search?.titles.slice(1) ?? [];
+  const a = state.ask;
 
   return (
     <View style={{ flex: 1, backgroundColor: color.page }}>
@@ -59,7 +54,7 @@ export default function Ask() {
         <View style={{ paddingHorizontal: 20, gap: 6 }}>
           <Split light="Ask" bold="sofo" accent size={40} />
           <Text style={{ fontFamily: font.medium, fontSize: 15, color: color.text2 }}>
-            Where can I watch it in {e.name}, and is it in {e.lensLabel.toLowerCase()}?
+            Where can I watch it in {e.inName}, and is it in {e.lensLabel.toLowerCase()}?
           </Text>
         </View>
         <View style={{ marginHorizontal: 20, height: 56, borderRadius: radius.pill, backgroundColor: color.panel, borderWidth: 1, borderColor: color.lineStrong, flexDirection: "row", alignItems: "center", paddingHorizontal: 18, gap: 10 }}>
@@ -95,25 +90,40 @@ export default function Ask() {
               Answers come from what each service lists, with the date we checked. If a service doesn’t list a language, we say it’s not confirmed — never that it’s missing.
             </Text>
           </View>
-        ) : state.status === "loading" && !state.search ? (
+        ) : state.status === "loading" && !a ? (
           <Loading />
         ) : state.status === "error" ? (
           <ErrorState offline={!!state.offline} onRetry={() => setRetry((n) => n + 1)} />
-        ) : state.search && state.search.titles.length === 0 ? (
-          <Empty light="Not" bold="checked yet" body={`Sofo hasn’t checked "${state.search.q}" in ${e.name}.${state.search.suggestion ? ` Did you mean "${state.search.suggestion}"?` : ""}`} action={state.search.suggestion ? `Try "${state.search.suggestion}"` : undefined} onAction={state.search.suggestion ? () => setQ(state.search!.suggestion!) : undefined} />
-        ) : (
-          <View style={{ gap: 22, opacity: state.status === "loading" ? 0.6 : 1 }}>
-            {state.top ? (
-              <View style={{ paddingHorizontal: 20 }}>
-                <AnswerCard t={state.top} withPoster />
+        ) : !a || a.mode === "empty" ? null : (
+          <View style={{ gap: 18, opacity: state.status === "loading" ? 0.6 : 1 }}>
+            {a.understood.length ? (
+              <View style={{ paddingHorizontal: 20, flexDirection: "row", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+                <Text style={{ fontFamily: font.heavy, fontSize: 11.5, letterSpacing: 1, color: color.text3, marginRight: 4 }}>UNDERSTOOD</Text>
+                {a.understood.map((u) => (
+                  <Badge key={u} kind="muted" label={u} small />
+                ))}
               </View>
             ) : null}
-            {rest.length ? (
+            {a.title || a.pd ? (
+              <View style={{ paddingHorizontal: 20 }}>
+                <AskAnswer a={a} />
+              </View>
+            ) : a.mode === "none" && a.cards.length === 0 ? (
+              <Empty light="Not" bold="checked yet" body={`Sofo hasn’t checked anything matching “${a.q}” in ${e.inName}. We never guess.`} />
+            ) : a.mode === "list" && a.cards.length === 0 ? (
+              <Empty light="Nothing" bold="matches all of that" body="No title we’ve checked meets every condition. Try fewer words." />
+            ) : null}
+            {a.cards.length ? (
               <View style={{ gap: 12 }}>
                 <View style={{ paddingHorizontal: 20 }}>
-                  <Split light="Also" bold="matching" size={20} />
+                  <Split light={a.mode === "list" ? "Titles that" : a.mode === "none" ? "Did you" : "Also"} bold={a.mode === "list" ? "match" : a.mode === "none" ? "mean" : "matching"} size={20} />
                 </View>
-                <PosterGrid cards={rest} pageWidth={Math.min(width, 700)} />
+                <PosterGrid cards={a.cards} pageWidth={Math.min(width, 700)} />
+              </View>
+            ) : null}
+            {a.hub ? (
+              <View style={{ paddingHorizontal: 20 }}>
+                <Pill kind="graphite" label={`${a.hub.label} ↗`} onPress={() => openInApp(a.hub!.webUrl)} />
               </View>
             ) : null}
           </View>

@@ -71,3 +71,26 @@ jobs:
           path: artifacts/playwright/
           retention-days: 7
           if-no-files-found: ignore
+
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: API types match the site
+        run: cmp ../lib/app-api/types.ts src/api/types.ts
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx expo lint
+      - name: Web export builds
+        run: npx expo export --platform web --output-dir dist
+        env:
+          EXPO_PUBLIC_SOFO_API: https://example.invalid

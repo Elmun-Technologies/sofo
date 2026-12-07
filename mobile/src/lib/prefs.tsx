@@ -24,9 +24,10 @@ const DEFAULTS: Prefs = { onboarded: false, edition: "tr", services: [], lens: t
 const KEY = "sofo.prefs.v1";
 const MAX_SAVED = 100;
 
-export const EDITIONS: Record<EditionCode, { name: string; flag: string; lensLabel: string; lensShort: string; services: { slug: string; name: string }[] }> = {
+export const EDITIONS: Record<EditionCode, { name: string; inName: string; flag: string; lensLabel: string; lensShort: string; services: { slug: string; name: string }[] }> = {
   tr: {
     name: "Türkiye",
+    inName: "Türkiye",
     flag: "🇹🇷",
     lensLabel: "Türkçe dublaj",
     lensShort: "TR DUB",
@@ -40,6 +41,7 @@ export const EDITIONS: Record<EditionCode, { name: string; flag: string; lensLab
   },
   us: {
     name: "United States",
+    inName: "the United States",
     flag: "🇺🇸",
     lensLabel: "Spanish audio",
     lensShort: "ES AUDIO",

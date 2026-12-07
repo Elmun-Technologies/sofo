@@ -94,7 +94,7 @@ export default function TitleScreen() {
         {q.loading ? (
           <Loading />
         ) : q.error?.status === 404 ? (
-          <Empty light="Sofo hasn’t" bold="checked this yet" body={`We only show titles we’ve checked in ${e.name}. We never guess whether something is available.`} action="Back" onAction={back} />
+          <Empty light="Sofo hasn’t" bold="checked this yet" body={`We only show titles we’ve checked in ${e.inName}. We never guess whether something is available.`} action="Back" onAction={back} />
         ) : (
           <ErrorState offline={q.error?.status === 0} onRetry={q.reload} />
         )}

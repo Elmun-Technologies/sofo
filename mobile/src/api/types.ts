@@ -1,6 +1,6 @@
 /**
- * Sofo app API v1 — response shapes. COPY of the site's lib/app-api/types.ts: change both together.
- * Read-only, public catalogue data only; never user data.
+ * Sofo app API v1 — response shapes. Byte-identical copies: lib/app-api/types.ts (site) and
+ * mobile/src/api/types.ts (app); CI compares them. Read-only, public catalogue data only; never user data.
  *
  * Rules carried into every response (CLAUDE.md "Business rules"): legal services only, `checkedAt` on every
  * availability fact, an unlisted language is "unknown" (never "not available"), no catalogue counts.
@@ -141,4 +141,24 @@ export type AppBrowse = {
   titles: AppCard[];
   page: number;
   hasMore: boolean;
+};
+
+/** Ask sofo. US: the site's question parser (/us/search); TR: title search + the title's short answer. */
+export type AppAskOffer = { service: AppService; type: OfferType; url: string; audio: string[]; subtitles: string[] };
+
+export type AppAsk = {
+  edition: AppEditionInfo;
+  sample: boolean;
+  q: string;
+  mode: "empty" | "title" | "pd" | "list" | "none";
+  /** "Understood as" chips, e.g. "Comedy", "On Netflix", "Spanish audio". */
+  understood: string[];
+  /** mode title: one sentence, the matching offers (cheapest first) and when we checked. */
+  title: { card: AppCard; kind: "yes" | "no"; sentence: string; offers: AppAskOffer[]; checkedAt: string | null } | null;
+  /** mode pd: a US public-domain film (watch free on the site's Internet Archive player). */
+  pd: { name: string; year: number | null; poster: string | null; sentence: string; webUrl: string } | null;
+  /** Other matches (title/pd/none) or the filtered list (list). */
+  cards: AppCard[];
+  /** The site hub with the same filters, when one exists. */
+  hub: { label: string; webUrl: string } | null;
 };

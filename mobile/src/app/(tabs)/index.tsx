@@ -62,7 +62,7 @@ export default function Tonight() {
           ) : null}
           {d.justDubbed.length ? (
             <View>
-              <SectionHead light="Just" bold={prefs.edition === "tr" ? "dubbed" : "in Spanish"} action={e.lensLabel} onAction={() => router.navigate({ pathname: "/browse", params: { dub: "1" } })} />
+              <SectionHead light="Just" bold={prefs.edition === "tr" ? "dubbed" : "in Spanish"} action={e.lensLabel} onAction={() => router.push("/dub")} />
               <PosterRow cards={d.justDubbed} />
             </View>
           ) : null}

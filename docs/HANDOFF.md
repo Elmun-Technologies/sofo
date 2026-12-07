@@ -117,7 +117,7 @@ Bu ma'lumot ikki xil ishlatiladi:
 Kod tayyor: `mobile/` (qarang `mobile/README.md`). Sizdan kerak:
 - Expo hisobi (expo.dev) va `npx eas-cli@latest login`; Apple Developer (99 $/yil) va Google Play Console (25 $ bir marta).
 - Bundle id: `tv.sofo.app` (iOS va Android) — boshqasini xohlasangiz `mobile/app.json`.
-- Ilova ikonkasi va splash (hozir Expo standart rasmlari) — logo asosida tayyorlash.
+- Ilova ikonkasi va splash logodan yasalgan (`mobile/scripts/make-icons.py`); dizayner varianti bo'lsa `mobile/assets/` dagi fayllarni almashtiring.
 - EAS env: `EXPO_PUBLIC_SOFO_API=https://<production domen>` (saytning `/api/app/v1/*` ishlashi kerak).
 - Build: `cd mobile && npx eas-cli@latest build --platform all` → TestFlight / Play internal testing.
 - Push xabarlar hali yo'q (alertlar ilova ichida): push xizmati tanlansa, keyingi bosqich.

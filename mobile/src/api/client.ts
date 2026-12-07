@@ -1,5 +1,5 @@
 /** Read-only client for the site’s app API v1 (app/api/app/v1 in the Next.js project). */
-import type { AppBrowse, AppBrowseFilters, AppChanges, AppHome, AppList, AppSearch, AppTitle } from "./types";
+import type { AppAsk, AppBrowse, AppBrowseFilters, AppChanges, AppHome, AppList, AppSearch, AppTitle } from "./types";
 
 /** Site origin. Set EXPO_PUBLIC_SOFO_API at build time (EAS env / .env); dev default is a local `pnpm dev`. */
 export const API_ORIGIN = (process.env.EXPO_PUBLIC_SOFO_API ?? "http://localhost:3000").replace(/\/+$/, "");
@@ -34,6 +34,7 @@ export const api = {
   home: (edition: string, services: string[]) => get<AppHome>("home", { edition, services: services.join(",") }),
   title: (edition: string, type: string, slug: string) => get<AppTitle>(`title/${encodeURIComponent(type)}/${encodeURIComponent(slug)}`, { edition }),
   search: (edition: string, q: string) => get<AppSearch>("search", { edition, q }),
+  ask: (edition: string, q: string) => get<AppAsk>("ask", { edition, q }),
   changes: (edition: string, kind: "new" | "leaving") => get<AppChanges>("changes", { edition, kind }),
   list: (edition: string, ids: number[]) => get<AppList>("list", { edition, ids: ids.join(",") }),
   browse: (edition: string, f: Partial<AppBrowseFilters>, page = 1) =>
