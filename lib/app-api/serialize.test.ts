@@ -3,7 +3,7 @@ import type { TitleCard } from "../catalog";
 import { getEdition } from "../editions";
 import type { OfferView } from "../queries/title";
 import { US_EDITION } from "../us/edition";
-import { cardOut, editionInfo, eventOut, offerOut, parseServices, rankForTonight } from "./serialize";
+import { cardOut, editionInfo, eventOut, offerOut, parseServices, rankForTonight, seasonsOut, type SeasonRow } from "./serialize";
 
 const card = (id: number, dub: boolean, sub: boolean): TitleCard => ({
   id, tmdbId: id, type: "movie", slug: `t-${id}`, name: `T${id}`, year: 2024, posterPath: "/p.jpg", backdropPath: null,
@@ -54,5 +54,38 @@ describe("app API v1 serializers", () => {
   it("ranks tonight's row dub first, then sub, stable within groups", () => {
     const ranked = rankForTonight([card(1, false, false), card(2, false, true), card(3, true, false), card(4, true, true), card(5, false, true)], 4);
     expect(ranked.map((c) => c.id)).toEqual([3, 4, 2, 5]);
+  });
+
+  it("seasons: dub per season only from the season's own offers, oldest first", () => {
+    const nf = { slug: "netflix", name: "Netflix", logoPath: null };
+    const row = (number: number, offers: SeasonRow["offers"], episodes: SeasonRow["episodes"] = []): SeasonRow => ({
+      number,
+      name: null,
+      airDate: new Date(Date.UTC(2018 + number, 0, 1)),
+      episodeCount: null,
+      posterPath: null,
+      episodes,
+      offers,
+    });
+    const out = seasonsOut(
+      [
+        row(2, [{ service: nf, languages: [{ kind: "audio", lang: "en", status: "confirmed_yes" }] }]),
+        row(1, [{ service: nf, languages: [{ kind: "audio", lang: "tr", status: "confirmed_yes" }, { kind: "subtitle", lang: "tr", status: "confirmed_yes" }] }], [
+          { number: 2, name: "B", airDate: null, runtimeMin: 50, tmdbScore: "8.1" },
+          { number: 1, name: "A", airDate: new Date("2019-01-01T00:00:00Z"), runtimeMin: null, tmdbScore: null },
+        ]),
+        row(3, []),
+      ],
+      "tr",
+      "/sample/p.jpg",
+    );
+    expect(out.map((s) => [s.number, s.dub])).toEqual([[1, "yes"], [2, "unknown"], [3, "unknown"]]);
+    expect(out[0]!.episodes.map((e) => [e.number, e.score])).toEqual([[1, null], [2, 8.1]]);
+    expect(out[0]!.episodeCount).toBe(2);
+    expect(out[0]!.year).toBe(2019);
+    expect(out[0]!.services).toEqual([{ slug: "netflix", name: "Netflix", logo: null }]);
+    expect(out[2]!.services).toEqual([]);
+    // No season-level offers anywhere → per-title data: facts only, no dub claim.
+    expect(seasonsOut([row(1, []), row(2, [])], "tr", null).map((s) => s.dub)).toEqual([null, null]);
   });
 });

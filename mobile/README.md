@@ -26,7 +26,7 @@ Checks (run before calling a change done): `npm run typecheck`, `npm run lint`,
 | `(tabs)/ask` | Ask sofo (`/api/app/v1/ask`): "Understood" chips, the short answer for the top hit (TR strips "türkçe dublaj var mı" noise; US uses the site's `/us/search` question parser — service, language, genre, free, Turkish), matching titles, the hub link |
 | `(tabs)/alerts` | inbox of real changes on saved titles (last 30 days), unread dot on the tab |
 | `(tabs)/me` | My list, country & audio, services, lens, alerts, how Sofo works |
-| `title/[type]/[slug]` | short answer, where to watch (cheapest highlighted), language matrix, story + trailer, what changed, cast, more like this, sticky CTA |
+| `title/[type]/[slug]` | short answer, where to watch (cheapest highlighted), language matrix, seasons & episodes (series: dub per season, only when the service lists it per season), story + trailer, what changed, cast, more like this, sticky CTA |
 | `dub` | audio hub (Türkçe dublaj / Spanish audio): just added, leaving soon, all titles with the confirmed dub (movies / series) |
 | `changes` | New & leaving calendar |
 | `list` | My list |
@@ -47,7 +47,7 @@ Checks (run before calling a change done): `npm run typecheck`, `npm run lint`,
 
 - Push notifications (needs a push service + server-side subscriptions; alerts are in-app for now).
 - Store builds: `npx eas-cli@latest build` needs the founder's Expo account and bundle ids `tv.sofo.app`.
-- Share cards, widgets, the season/episode level.
+- Share cards, widgets, episode-level availability (seasons show episodes; offers stop at the season).
 
 ## Icons and splash
 

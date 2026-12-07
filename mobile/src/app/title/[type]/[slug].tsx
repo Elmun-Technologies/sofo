@@ -9,6 +9,7 @@ import type { AppOffer, AppTitle, LangState } from "@/api/types";
 import { AnswerCard } from "@/components/answer";
 import { IconBack, IconCheck, IconPlay, IconSave, IconShare } from "@/components/icons";
 import { PosterRow } from "@/components/poster";
+import { Seasons } from "@/components/seasons";
 import { Badge, Empty, ErrorState, Loading, Pill, SampleNote, ServiceMark, Split } from "@/components/ui";
 import { changeWords, checkedLabel, langName, offerLabel, price, runtime, shortDate } from "@/lib/format";
 import { openInApp, openService, shareLink } from "@/lib/open";
@@ -107,7 +108,7 @@ export default function TitleScreen() {
   const backdrop = img(t.backdrop ?? t.poster);
   const poster = img(t.poster);
   const best = t.answer.best;
-  const facts = [t.year, t.type === "tv" ? "Series" : runtime(t.runtimeMin), t.ageRating, t.genres.slice(0, 2).join(", "), t.score ? `★ ${t.score.toFixed(1)}` : null].filter(Boolean);
+  const facts = [t.year, t.type === "tv" ? (t.seasons.length ? `${t.seasons.length} season${t.seasons.length > 1 ? "s" : ""}` : "Series") : runtime(t.runtimeMin), t.ageRating, t.genres.slice(0, 2).join(", "), t.score ? `★ ${t.score.toFixed(1)}` : null].filter(Boolean);
   const langs = [...new Set(t.offers.flatMap((o) => [...Object.keys(o.audio), ...Object.keys(o.subtitle)]))].sort((a, b) => Number(b === t.edition.lang) - Number(a === t.edition.lang));
 
   return (
@@ -177,7 +178,15 @@ export default function TitleScreen() {
               </View>
             </View>
           ) : null}
+        </View>
 
+        {t.seasons.length ? (
+          <View style={{ marginTop: 26 }}>
+            <Seasons key={t.id} seasons={t.seasons} lens={e.lensLabel} />
+          </View>
+        ) : null}
+
+        <View style={{ paddingHorizontal: 20, gap: 26, marginTop: 26 }}>
           {t.overview ? (
             <View style={{ gap: 10 }}>
               <Split light="The" bold="story" />

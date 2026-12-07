@@ -11,7 +11,7 @@ import { getSimilar, getTitlePage } from "../queries/title";
 import { searchAll } from "../search";
 import { DEMO_DATA, siteUrl } from "../site";
 import { US_EDITION } from "../us/edition";
-import { cardOut, editionInfo, eventOut, offerOut, rankForTonight, serviceOut } from "./serialize";
+import { cardOut, editionInfo, eventOut, offerOut, rankForTonight, seasonsOut, serviceOut } from "./serialize";
 import type { AppBrowse, AppBrowseFilters, AppChange, AppChangeKind, AppChanges, AppHome, AppList, AppSearch, AppTitle, OfferType } from "./types";
 
 const DAY = 86_400_000;
@@ -84,6 +84,7 @@ export async function getAppTitle(e: Edition, type: "movie" | "tv", slug: string
     cast: t.credits.slice(0, 10).map((c) => ({ name: c.person.name, role: c.character ?? c.job })),
     trailer: trailer ? { youtubeKey: trailer.key, name: trailer.name } : null,
     similar: similar.map(cardOut),
+    seasons: t.type === "tv" ? seasonsOut(t.seasons, lang, t.posterPath) : [],
     webUrl: web.toString(),
   };
 }

@@ -115,7 +115,28 @@ export type AppTitle = {
   cast: { name: string; role: string }[];
   trailer: { youtubeKey: string; name: string } | null;
   similar: AppCard[];
+  /** Series only (movies: []), oldest first. */
+  seasons: AppSeason[];
   webUrl: string;
+};
+
+export type AppEpisode = { number: number; name: string | null; airDate: string | null; runtimeMin: number | null; score: number | null };
+
+export type AppSeason = {
+  number: number;
+  name: string | null;
+  year: number | null;
+  episodeCount: number | null;
+  poster: string | null;
+  /**
+   * Edition-language audio on this season's own offers. null = the series has no season-level offers at all
+   * (language data is per title then: show facts only, never "not confirmed" × N). "unknown" = not listed.
+   */
+  dub: "yes" | "no" | "unknown" | null;
+  /** Services with an active offer for this season. */
+  services: AppService[];
+  /** Ingested for the newest aired seasons only; [] elsewhere. */
+  episodes: AppEpisode[];
 };
 
 export type AppSearch = { q: string; suggestion: string | null; titles: AppCard[] };

@@ -43,6 +43,23 @@ test("app API title: short answer, dated offers, unknown languages left out; unc
   expect((await request.get("/api/app/v1/title/episode/x?edition=tr")).status()).toBe(404);
 });
 
+test("app API title seasons: oldest first, dub only from the season's own offers, movies have none", async ({ request }) => {
+  const s = await (await request.get("/api/app/v1/search?edition=tr&q=arcane")).json();
+  const arcane = (s.titles as Card[]).find((c) => c.name === "Arcane")!;
+  const t = await (await request.get(`/api/app/v1/title/tv/${arcane.slug}?edition=tr`)).json();
+  expect(t.seasons.length).toBeGreaterThan(0);
+  expect(t.seasons.map((x: { number: number }) => x.number)).toEqual([...t.seasons.map((x: { number: number }) => x.number)].sort((a, b) => a - b));
+  for (const season of t.seasons) {
+    expect([null, "yes", "no", "unknown"]).toContain(season.dub);
+    // A season "yes" needs a service that carries it.
+    if (season.dub === "yes") expect(season.services.length).toBeGreaterThan(0);
+    for (const ep of season.episodes) expect(ep.number).toBeGreaterThan(0);
+  }
+  const movie = ((await (await request.get("/api/app/v1/browse?edition=tr&type=movie")).json()).titles as Card[])[0];
+  expect(movie).toBeTruthy();
+  if (movie) expect((await (await request.get(`/api/app/v1/title/movie/${movie.slug}?edition=tr`)).json()).seasons).toEqual([]);
+});
+
 test("app API search, changes and bad input", async ({ request }) => {
   const s = await (await request.get("/api/app/v1/search?edition=tr&q=arcane")).json();
   expect(s.titles.map((c: Card) => c.name)).toContain("Arcane");

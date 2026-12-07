@@ -4,7 +4,7 @@ import { dubLangOf, type Edition } from "../editions";
 import { imageUrl } from "../images";
 import { dubTerm, subTerm } from "../lang";
 import type { HistoryEvent, OfferView } from "../queries/title";
-import type { AppCard, AppEditionInfo, AppEvent, AppOffer, AppService } from "./types";
+import type { AppCard, AppEditionInfo, AppEvent, AppOffer, AppSeason, AppService } from "./types";
 
 export const MAX_SERVICES = 10;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -61,6 +61,50 @@ export function eventOut(ev: HistoryEvent): AppEvent {
     lang: typeof after?.lang === "string" ? after.lang : null,
     at: ev.occurredAt.toISOString(),
   };
+}
+
+type Num = number | { toString(): string } | null;
+export type SeasonRow = {
+  number: number;
+  name: string | null;
+  airDate: Date | null;
+  episodeCount: number | null;
+  posterPath: string | null;
+  episodes: { number: number; name: string | null; airDate: Date | null; runtimeMin: number | null; tmdbScore: Num }[];
+  offers: { service: { slug: string; name: string; logoPath: string | null }; languages: { kind: string; lang: string; status: string }[] }[];
+};
+
+/**
+ * Seasons of a series, oldest first. Dub per season comes only from that season's own offers; when the
+ * series has none (per-title language data) every `dub` is null, so the app shows facts, not "not confirmed" × N.
+ */
+export function seasonsOut(rows: SeasonRow[], lang: string, fallbackPoster: string | null): AppSeason[] {
+  const perSeason = rows.some((s) => s.offers.length > 0);
+  return [...rows]
+    .sort((a, b) => a.number - b.number)
+    .map((s) => {
+      const st = s.offers.flatMap((o) => o.languages.filter((l) => l.kind === "audio" && l.lang === lang).map((l) => l.status));
+      const services = new Map<string, AppService>();
+      for (const o of s.offers) if (!services.has(o.service.slug)) services.set(o.service.slug, serviceOut(o.service));
+      return {
+        number: s.number,
+        name: s.name,
+        year: s.airDate ? s.airDate.getUTCFullYear() : null,
+        episodeCount: s.episodeCount ?? (s.episodes.length || null),
+        poster: imageUrl(s.posterPath ?? fallbackPoster, "w342"),
+        dub: perSeason ? (st.includes("confirmed_yes") ? "yes" : st.includes("confirmed_no") ? "no" : "unknown") : null,
+        services: [...services.values()],
+        episodes: [...s.episodes]
+          .sort((a, b) => a.number - b.number)
+          .map((ep) => ({
+            number: ep.number,
+            name: ep.name,
+            airDate: ep.airDate?.toISOString() ?? null,
+            runtimeMin: ep.runtimeMin,
+            score: ep.tmdbScore === null ? null : Number(ep.tmdbScore),
+          })),
+      };
+    });
 }
 
 /** `services=netflix,disney-plus` → valid, unique slugs (at most MAX_SERVICES); junk is dropped, never an error. */
