@@ -1,7 +1,7 @@
 /** Ask sofo: type a title (or "Arcane türkçe dublaj") and get the one-sentence answer first. */
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Keyboard, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { Keyboard, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "@/api/client";
 import type { AppAsk } from "@/api/types";
@@ -12,6 +12,7 @@ import { Badge, Empty, ErrorState, Loading, Pill, Split } from "@/components/ui"
 import { openInApp } from "@/lib/open";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { color, font, radius, TAB_BAR_SPACE } from "@/theme";
+import { useAppWidth } from "@/lib/layout";
 
 const SUGGEST: Record<string, string[]> = {
   tr: ["Arcane türkçe dublaj var mı?", "Vahşi Robot", "Squid Game", "Dune", "One Piece"],
@@ -20,7 +21,7 @@ const SUGGEST: Record<string, string[]> = {
 
 export default function Ask() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width } = useAppWidth();
   const { prefs } = usePrefs();
   const e = EDITIONS[prefs.edition];
   const params = useLocalSearchParams<{ q?: string }>();
@@ -126,7 +127,7 @@ export default function Ask() {
                 <View style={{ paddingHorizontal: 20 }}>
                   <Split light={a.mode === "list" ? "Titles that" : a.mode === "none" ? "Did you" : "Also"} bold={a.mode === "list" ? "match" : a.mode === "none" ? "mean" : "matching"} size={20} />
                 </View>
-                <PosterGrid cards={a.cards} pageWidth={Math.min(width, 700)} />
+                <PosterGrid cards={a.cards} pageWidth={width} />
               </View>
             ) : null}
             {a.hub ? (

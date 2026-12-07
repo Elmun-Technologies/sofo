@@ -18,6 +18,18 @@ Checks (run before calling a change done): `npm run typecheck`, `npm run lint`, 
 export:web` (web build in `dist/`). `.npmrc` sets `legacy-peer-deps=true`: vitest's optional vite peers trip
 npm 10's resolver next to Expo's pinned peers; `npm ci` works with it.
 
+Browser tests of the web build (from the repo root, CI job `app-e2e`): build the site (`pnpm build`), export the
+app for the test site (`cd mobile && EXPO_PUBLIC_SOFO_API=http://127.0.0.1:3300 npx expo export --platform web
+--output-dir dist`), then `pnpm test:app` (`playwright.app.config.ts`: demo site on :3300 with its own DB in
+`.cache/app-e2e/`, `dist/` served on :3301 by `scripts/e2e/serve-spa.mjs`; tests in `tests/app-e2e/`). Flows:
+onboarding, Tonight → title, save → My list/Alerts, Ask, Browse dub filter, cross-edition link + unchecked US title
+→ "hasn't checked", offline copy, share image download; layout: no sideways scroll on a phone (Pixel 7) and a tablet
+(1024×1366). Any page error fails a test.
+
+Tablets and large windows: the app is one centred column (`src/lib/layout.ts`, `APP_MAX_W` 760, cinema black
+either side). Screens size heroes and posters from `useAppWidth()`, never the raw window width; `PosterGrid` uses
+3 columns on phones and 4 in the wide column; hero and title backdrops are capped (620 / 560 px high).
+
 ## Screens (`src/app/`)
 
 | Route | Screen |

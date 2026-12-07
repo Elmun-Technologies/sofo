@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Animated, Easing, FlatList, Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Animated, Easing, FlatList, Pressable, Text, View } from "react-native";
 import { img } from "@/api/client";
 import type { AppHero } from "@/api/types";
 import { offerLabel, runtime } from "@/lib/format";
@@ -14,6 +14,7 @@ import { color, font, radius } from "@/theme";
 import { IconSave } from "./icons";
 import { titleHref } from "./poster";
 import { Badge, Pill } from "./ui";
+import { useAppWidth } from "@/lib/layout";
 
 function Drift({ uri, w, h }: { uri: string | null; w: number; h: number }) {
   const reduced = useReducedMotion();
@@ -38,12 +39,13 @@ function Drift({ uri, w, h }: { uri: string | null; w: number; h: number }) {
 }
 
 export function HeroCarousel({ items }: { items: AppHero[] }) {
-  const { width } = useWindowDimensions();
+  const { width } = useAppWidth();
   const { prefs, isSaved, toggleSaved } = usePrefs();
   const e = EDITIONS[prefs.edition];
   const [index, setIndex] = useState(0);
-  const w = Math.min(width, 560);
-  const h = Math.round(w * 1.22);
+  // Full column width (a narrower card would show a clipped slice of the next one); height capped for tablets.
+  const w = width;
+  const h = Math.round(Math.min(w * 1.22, 620));
   if (!items.length) return null;
   return (
     <View>

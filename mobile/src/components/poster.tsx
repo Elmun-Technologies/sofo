@@ -8,6 +8,7 @@ import { useReducedMotion } from "@/lib/motion";
 import { EDITIONS, usePrefs, type EditionCode } from "@/lib/prefs";
 import { color, font, radius } from "@/theme";
 import { Badge } from "./ui";
+import { gridColumns } from "@/lib/layout";
 
 export function titleHref(c: { type: string; slug: string }, edition?: EditionCode) {
   return { pathname: "/title/[type]/[slug]" as const, params: edition ? { type: c.type, slug: c.slug, edition } : { type: c.type, slug: c.slug } };
@@ -106,8 +107,9 @@ export function PosterRow({ cards, width, extra, edition }: { cards: AppCard[]; 
   );
 }
 
-/** 3-column grid for Browse / hub / My list. */
-export function PosterGrid({ cards, columns = 3, gap = 12, pageWidth }: { cards: AppCard[]; columns?: number; gap?: number; pageWidth: number }) {
+/** Poster grid for Browse / hub / My list: 3 columns on phones, 4 in the wide (tablet) column. */
+export function PosterGrid({ cards, columns, gap = 12, pageWidth }: { cards: AppCard[]; columns?: number; gap?: number; pageWidth: number }) {
+  columns ??= gridColumns(pageWidth);
   const w = Math.floor((pageWidth - 40 - gap * (columns - 1)) / columns);
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap, paddingHorizontal: 20 }}>

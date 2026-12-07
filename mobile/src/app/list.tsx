@@ -1,6 +1,6 @@
 /** My list: saved on this phone; fresh availability from Sofo. */
 import { router } from "expo-router";
-import { ScrollView, View, useWindowDimensions } from "react-native";
+import { ScrollView, View } from "react-native";
 import { api } from "@/api/client";
 import { PosterGrid } from "@/components/poster";
 import { StackHeader } from "@/components/stack-header";
@@ -8,9 +8,10 @@ import { Empty, ErrorState, Loading, OfflineNote, SampleNote } from "@/component
 import { usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
 import { color } from "@/theme";
+import { useAppWidth } from "@/lib/layout";
 
 export default function MyList() {
-  const { width } = useWindowDimensions();
+  const { width } = useAppWidth();
   const { prefs } = usePrefs();
   const q = useApi(prefs.saved.length ? `${prefs.edition}:${prefs.saved.join(",")}` : null, () => api.list(prefs.edition, prefs.saved));
   return (
@@ -27,7 +28,7 @@ export default function MyList() {
           <SampleNote show={q.data.sample} />
           <OfflineNote savedAt={q.savedAt} onRetry={q.reload} />
           {q.data.titles.length ? (
-            <PosterGrid cards={q.data.titles} pageWidth={Math.min(width, 700)} />
+            <PosterGrid cards={q.data.titles} pageWidth={width} />
           ) : (
             <Empty light="Not checked" bold="in this country" body="Your saved titles haven’t been checked in the country you picked. Switch country in Me." />
           )}

@@ -2,7 +2,7 @@
 import * as Sharing from "expo-sharing";
 import { useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
-import { Platform, ScrollView, Text, View, useWindowDimensions, type HostInstance } from "react-native";
+import { Platform, ScrollView, Text, View, type HostInstance } from "react-native";
 import { captureRef } from "react-native-view-shot";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "@/api/client";
@@ -14,6 +14,7 @@ import { linkEdition } from "@/lib/links";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
 import { color, font } from "@/theme";
+import { useAppWidth } from "@/lib/layout";
 
 /** Web: hand the PNG to the share sheet when the browser can take files, else download it. */
 async function shareOnWeb(dataUri: string, name: string, url: string) {
@@ -34,7 +35,7 @@ async function shareOnWeb(dataUri: string, name: string, url: string) {
 export default function ShareScreen() {
   const { type, slug, edition } = useLocalSearchParams<{ type: string; slug: string; edition?: string }>();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useAppWidth();
   const { prefs } = usePrefs();
   const ed = linkEdition(edition) ?? prefs.edition;
   const e = EDITIONS[ed];

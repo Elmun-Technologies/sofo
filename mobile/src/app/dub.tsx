@@ -1,7 +1,7 @@
 /** The audio hub: "Türkçe dublaj" (TR) / "Spanish audio" (US) — only titles whose service confirms the dub. */
 import { router } from "expo-router";
 import { useState } from "react";
-import { ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { api } from "@/api/client";
 import { PosterGrid, PosterRow } from "@/components/poster";
 import { StackHeader } from "@/components/stack-header";
@@ -10,9 +10,10 @@ import { daysUntil, shortDate } from "@/lib/format";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
 import { color, font } from "@/theme";
+import { useAppWidth } from "@/lib/layout";
 
 export default function DubHub() {
-  const { width } = useWindowDimensions();
+  const { width } = useAppWidth();
   const { prefs } = usePrefs();
   const e = EDITIONS[prefs.edition];
   const [type, setType] = useState<"movie" | "tv" | null>(null);
@@ -64,7 +65,7 @@ export default function DubHub() {
               <Chip label="Series" on={type === "tv"} onPress={() => setType("tv")} />
             </View>
             {grid.data.titles.length ? (
-              <PosterGrid cards={grid.data.titles} pageWidth={Math.min(width, 700)} />
+              <PosterGrid cards={grid.data.titles} pageWidth={width} />
             ) : (
               <Empty light="Nothing" bold="confirmed yet" body={`No ${type === "tv" ? "series" : type === "movie" ? "movie" : "title"} with confirmed ${e.lensLabel.toLowerCase()} in ${e.inName} yet.`} />
             )}

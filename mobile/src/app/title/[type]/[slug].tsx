@@ -2,7 +2,7 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, img } from "@/api/client";
 import type { AppOffer, AppTitle, LangState } from "@/api/types";
@@ -17,6 +17,7 @@ import { linkEdition } from "@/lib/links";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
 import { color, font, radius } from "@/theme";
+import { useAppWidth } from "@/lib/layout";
 
 function RoundButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
   return (
@@ -63,7 +64,7 @@ function OfferRow({ o, t, cheapest }: { o: AppOffer; t: AppTitle; cheapest: bool
 export default function TitleScreen() {
   const { type, slug, edition } = useLocalSearchParams<{ type: string; slug: string; edition?: string }>();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width } = useAppWidth();
   const { prefs, isSaved, toggleSaved } = usePrefs();
   // A web link or notification may name the edition (`?edition=us`): slugs are per edition.
   const ed = linkEdition(edition) ?? prefs.edition;
@@ -105,8 +106,7 @@ export default function TitleScreen() {
     );
   }
 
-  const w = Math.min(width, 700);
-  const heroH = Math.round(w * 0.95);
+  const heroH = Math.round(Math.min(width * 0.95, 560));
   const backdrop = img(t.backdrop ?? t.poster);
   const poster = img(t.poster);
   const best = t.answer.best;

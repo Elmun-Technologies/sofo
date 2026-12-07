@@ -1,7 +1,7 @@
 /** Browse: every title we’ve checked, filtered by type, audio/subtitle language, free and service. */
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { ScrollView, View, useWindowDimensions } from "react-native";
+import { ScrollView, View } from "react-native";
 import { api } from "@/api/client";
 import type { AppBrowseFilters, AppCard } from "@/api/types";
 import { TopBar } from "@/components/header";
@@ -10,9 +10,10 @@ import { Chip, Empty, ErrorState, Loading, Pill, OfflineNote, SampleNote, Servic
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
 import { color, TAB_BAR_SPACE } from "@/theme";
+import { useAppWidth } from "@/lib/layout";
 
 export default function Browse() {
-  const { width } = useWindowDimensions();
+  const { width } = useAppWidth();
   const params = useLocalSearchParams<{ dub?: string; type?: string }>();
   const { prefs } = usePrefs();
   const e = EDITIONS[prefs.edition];
@@ -79,7 +80,7 @@ export default function Browse() {
           <View style={{ gap: 20 }}>
             <SampleNote show={d.sample} />
             <OfflineNote savedAt={first.savedAt} onRetry={first.reload} />
-            <PosterGrid cards={cards} pageWidth={Math.min(width, 700)} />
+            <PosterGrid cards={cards} pageWidth={width} />
             {hasMore ? <Pill kind="graphite" label="Show more" onPress={loadMore} style={{ marginHorizontal: 20 }} /> : null}
           </View>
         )}

@@ -8,6 +8,7 @@ import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 // Also defines the background alerts task (native): it must be registered when the JS bundle loads.
 import { tappedUrl, useLastNotificationResponse } from "@/lib/notify";
+import { APP_MAX_W } from "@/lib/layout";
 import { PrefsProvider } from "@/lib/prefs";
 import { color } from "@/theme";
 
@@ -40,16 +41,21 @@ export default function RootLayout() {
         <ThemeProvider value={theme}>
           <StatusBar style="light" />
           <NotificationTaps />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.page } }}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
-            <Stack.Screen name="title/[type]/[slug]" />
-            <Stack.Screen name="changes" />
-            <Stack.Screen name="dub" />
-            <Stack.Screen name="share/[type]/[slug]" options={{ presentation: "modal" }} />
-            <Stack.Screen name="list" />
-            <Stack.Screen name="settings" options={{ presentation: "modal" }} />
-          </Stack>
+          {/* Tablets / wide windows: one centred column, cinema black either side (lib/layout.ts). */}
+          <View style={{ flex: 1, backgroundColor: color.cinema }}>
+            <View style={{ flex: 1, width: "100%", maxWidth: APP_MAX_W, alignSelf: "center", backgroundColor: color.page }}>
+              <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.page } }}>
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
+                <Stack.Screen name="title/[type]/[slug]" />
+                <Stack.Screen name="changes" />
+                <Stack.Screen name="dub" />
+                <Stack.Screen name="share/[type]/[slug]" options={{ presentation: "modal" }} />
+                <Stack.Screen name="list" />
+                <Stack.Screen name="settings" options={{ presentation: "modal" }} />
+              </Stack>
+            </View>
+          </View>
         </ThemeProvider>
       </PrefsProvider>
     </SafeAreaProvider>

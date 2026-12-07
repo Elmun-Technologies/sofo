@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, img } from "@/api/client";
 import { EditionPicker, ServicePicker } from "@/components/edition-picker";
@@ -13,6 +13,7 @@ import { enableNotifications, notificationsSupported } from "@/lib/notify";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
 import { color, font } from "@/theme";
+import { useAppWidth } from "@/lib/layout";
 
 const STEPS = 4;
 
@@ -28,7 +29,7 @@ function Progress({ step }: { step: number }) {
 
 export default function Onboarding() {
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useAppWidth();
   const { prefs, set } = usePrefs();
   const [step, setStep] = useState(0);
   const home = useApi("onb", () => api.home(prefs.edition, []));

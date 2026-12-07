@@ -96,3 +96,43 @@ jobs:
         run: npx expo export --platform web --output-dir dist
         env:
           EXPO_PUBLIC_SOFO_API: https://example.invalid
+
+  # The app's web export driven in a browser against a demo site (playwright.app.config.ts):
+  # onboarding, Tonight → title, save → list/alerts, Ask, Browse filters, cross-edition links,
+  # offline copy, share image, and phone + tablet layout.
+  app-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: App web export for the test site
+        working-directory: mobile
+        run: |
+          npm ci
+          npx expo export --platform web --output-dir dist
+        env:
+          EXPO_PUBLIC_SOFO_API: http://127.0.0.1:3300
+      - name: App E2E
+        run: pnpm test:app
+      - name: Upload app test diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-test-diagnostics
+          path: |
+            artifacts/playwright/app-results/
+            artifacts/playwright/app-report/
+          retention-days: 7
+          if-no-files-found: ignore
