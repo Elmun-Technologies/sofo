@@ -6,6 +6,8 @@ import { TopBar } from "@/components/header";
 import { IconGlobe } from "@/components/icons";
 import { Panel, Split } from "@/components/ui";
 import { API_ORIGIN } from "@/api/client";
+import { EMPTY_WIDGET } from "@/lib/widget-data";
+import { updateTonightWidget } from "@/widgets/tonight";
 import { checkAlertsNow, clearNotifyState, disableNotifications, enableNotifications, notificationsSupported } from "@/lib/notify";
 import { openInApp } from "@/lib/open";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
@@ -103,7 +105,7 @@ export default function Me() {
           </Pressable>
         </Panel>
 
-        <Pressable onPress={() => { reset(); void disableNotifications().catch(() => undefined); void clearNotifyState(); router.replace("/onboarding"); }} accessibilityRole="button" style={{ alignSelf: "center", padding: 12 }}>
+        <Pressable onPress={() => { reset(); updateTonightWidget(EMPTY_WIDGET); void disableNotifications().catch(() => undefined); void clearNotifyState(); router.replace("/onboarding"); }} accessibilityRole="button" style={{ alignSelf: "center", padding: 12 }}>
           <Text style={{ fontFamily: font.bold, fontSize: 13, color: color.text3 }}>Reset app and start again</Text>
         </Pressable>
       </ScrollView>

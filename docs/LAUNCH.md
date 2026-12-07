@@ -11,8 +11,8 @@ Kod tomoni **yakunlandi**. Qolgan hamma narsa — kalitlar, domen, hisoblar, yur
 | Ingest (TR + US), kunlik yangilash, stale sweep, backup | ✓ | `scripts/ingest`, `scripts/selfhost` |
 | MCP server (AI assistentlar uchun) + `/llms.txt` | ✓ | `/api/mcp` |
 | App API v1 (read-only) | ✓ | `/api/app/v1/*` |
-| Mobil ilova (iPhone, iPad, Android) — 13+ ekran, offline nusxa, share karta, mahalliy bildirishnomalar, sayt havolalari ilovada | ✓ kod; do'kon build — founder | `mobile/`, `mobile/STORE.md` |
-| Testlar | sayt unit 415, E2E 112, smoke (demo) 98, ilova unit 22, ilova E2E 23 | `pnpm test`, `pnpm test:e2e`, `pnpm smoke`, `pnpm test:app` |
+| Mobil ilova (iPhone, iPad, Android) — 13+ ekran, offline nusxa, share karta, mahalliy bildirishnomalar, home-screen widget, sayt havolalari ilovada | ✓ kod; do'kon build — founder | `mobile/`, `mobile/STORE.md` |
+| Testlar | sayt unit 415, E2E 112, smoke (demo) 98, ilova unit 28, ilova E2E 23 | `pnpm test`, `pnpm test:e2e`, `pnpm smoke`, `pnpm test:app` |
 | CI | `checks.yml`: quality (lint/type/unit/build/E2E), mobile, app-e2e | `.github/workflows` |
 
 ## 2. Ishga tushirish tartibi
@@ -48,10 +48,11 @@ Web va JS bundle darajasida tekshirilgan, haqiqiy telefonda sinalmagan:
 - Bildirishnomani bosish → title ekrani.
 - `https://sofo.tv/tr/film/...` havolasi o'rnatilgan ilovada ochilishi (12-qadamdan keyin).
 - Share rasm (`react-native-view-shot` → share sheet).
+- Home-screen widget (iOS va Android): qo'shish, qatorni bosish → title, fonda yangilanishi.
 
 ## 5. Ataylab qurilmagan (keyingi bosqich)
 
-- Widgetlar (iOS/Android native target kerak), epizod darajasidagi availability, server push.
+- Epizod darajasidagi availability, server push, Live Activities.
 - Email alert provayderi (hozir dry-run), monetizatsiya (5–10K oylik tashrifdan keyin), boshqa editionlar (ES, FR).
 - To'liq script CSP (GA4/YouTube/Next inline skriptlari nonce talab qiladi — ISR buziladi).
 - Upstream: Next 16.3+ da mos kelgan route'dagi `notFound()` SSR'da bo'sh shell qaytaradi (next.js #98583 kutilmoqda); foydalanuvchi baribir 404 sahifani ko'radi.

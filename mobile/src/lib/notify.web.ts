@@ -7,6 +7,10 @@ export async function enableNotifications(): Promise<boolean> {
 }
 export async function disableNotifications(): Promise<void> {}
 export async function clearNotifyState(): Promise<void> {}
+export async function refreshWidget(): Promise<"off"> {
+  return "off";
+}
+export async function ensureBackgroundRefresh(): Promise<void> {}
 export const notificationsSupported = false;
 export function tappedUrl(_r: unknown): string | null {
   return null;

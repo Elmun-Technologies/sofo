@@ -1,5 +1,6 @@
 /** Tonight: what to watch now, on the user’s services, in their audio language. */
 import { router } from "expo-router";
+import { useEffect } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 import { api } from "@/api/client";
 import { TopBar } from "@/components/header";
@@ -10,6 +11,9 @@ import { Empty, ErrorState, Loading, Pill, OfflineNote, SampleNote, SectionHead 
 import { daysUntil, shortDate } from "@/lib/format";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
+import { ensureBackgroundRefresh } from "@/lib/notify";
+import { widgetFromHome, widgetLens } from "@/lib/widget-data";
+import { updateTonightWidget } from "@/widgets/tonight";
 import { color, TAB_BAR_SPACE } from "@/theme";
 
 export default function Tonight() {
@@ -17,6 +21,13 @@ export default function Tonight() {
   const e = EDITIONS[prefs.edition];
   const home = useApi(`${prefs.edition}|${prefs.services.join(",")}`, () => api.home(prefs.edition, prefs.services));
   const d = home.data;
+
+  // Home-screen widget: only a live answer (never an offline copy), so its "Checked" time stays true.
+  useEffect(() => {
+    if (!d || home.savedAt) return;
+    updateTonightWidget(widgetFromHome(d, { services: prefs.services, lens: widgetLens(prefs.edition, e), now: new Date() }));
+    void ensureBackgroundRefresh();
+  }, [d, home.savedAt, prefs.services, prefs.edition, e]);
 
   return (
     <View style={{ flex: 1, backgroundColor: color.page }}>

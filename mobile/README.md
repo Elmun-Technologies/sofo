@@ -86,10 +86,33 @@ home. `app.config.ts` adds the iOS associated domain and Android verified intent
 `EXPO_PUBLIC_SOFO_API` (https only); the site answers `/.well-known/apple-app-site-association` and
 `/.well-known/assetlinks.json` once `APP_APPLE_TEAM_ID` / `APP_ANDROID_SHA256` are set (docs/HANDOFF.md §11).
 
+## Home-screen widgets
+
+"Tonight on Sofo" — iPhone/iPad (small, medium, large) and Android (resizable, 4×2 default). It shows what the app
+last checked, never data of its own: `src/lib/widget-data.ts#widgetFromHome` (pure, tested) turns the Tonight
+answer into a heading (your services → just got {lens} → trending), up to 6 rows (name, "Service · year", the
+edition badge only when the service confirms it) and "Checked by Sofo · HH:MM" (+ "Sample data" on the demo).
+A row opens the title (`sofo://title/{type}/{slug}?edition=` → `+native-intent`), the rest opens the app.
+
+- Written when Tonight loads **live** (never from an offline copy) and by the background task (≈ 12 h, the same
+  task as notifications; `refreshWidget` sends no saved ids; the task is registered once Tonight drew a widget —
+  `ensureBackgroundRefresh`). "Reset app" empties it.
+- iOS: `src/widgets/tonight.ios.tsx` (`expo-widgets`, SwiftUI; the `'widget'` function is serialised into the
+  extension, so it uses only its props). Config plugin in `app.json`: extension `tv.sofo.app.widgets`, App Group
+  `group.tv.sofo.app` (EAS creates both on the first build). iOS 16.4+.
+- Android: `src/widgets/tonight-android.tsx` (`react-native-android-widget`, RemoteViews) — `tonight.android.tsx`
+  saves the snapshot and redraws placed widgets; `register.android.tsx` (loaded by `index.js`) is the headless task
+  the launcher wakes on add/resize/update and draws the saved snapshot. Preview `assets/widget-preview.png`.
+- Web: no widget (`tonight.tsx`, `register.ts` no-ops).
+- Checked here: `expo prebuild` creates both targets; the iOS layout is serialised by expo-widgets' own
+  layout-registry build and renders in its JS runtime (1/3/6 rows by family, row links, empty state); the Android
+  tree is built by the library's own `buildWidgetTree` in unit tests (`src/widgets/tonight-android.test.tsx`).
+  Not checked: drawing on a real phone (needs a device build).
+
 ## Not built yet
 
 - Store builds: `npx eas-cli@latest build` needs the founder's Expo account and bundle ids `tv.sofo.app`.
-- Widgets (need native iOS/Android targets), episode-level availability (seasons show episodes; offers stop at the season).
+- Episode-level availability (seasons show episodes; offers stop at the season), Live Activities.
 
 ## Icons and splash
 

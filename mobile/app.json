@@ -20,7 +20,8 @@
           {
             "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
             "NSPrivacyAccessedAPITypeReasons": [
-              "CA92.1"
+              "CA92.1",
+              "1C8F.1"
             ]
           }
         ]
@@ -68,6 +69,54 @@
         {
           "icon": "./assets/notification-icon.png",
           "color": "#FF5A1F"
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "bundleIdentifier": "tv.sofo.app.widgets",
+          "groupIdentifier": "group.tv.sofo.app",
+          "widgets": [
+            {
+              "name": "SofoTonight",
+              "displayName": "Tonight on Sofo",
+              "description": "What to watch tonight, with the dub or subtitles the service confirms.",
+              "supportedFamilies": [
+                "systemSmall",
+                "systemMedium",
+                "systemLarge"
+              ],
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge"
+                ],
+                "initialLayout": "./src/widgets/tonight.ios.tsx"
+              }
+            }
+          ]
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "SofoTonight",
+              "label": "Tonight on Sofo",
+              "description": "What to watch tonight, with the dub or subtitles the service confirms.",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "maxResizeWidth": "520dp",
+              "maxResizeHeight": "420dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-preview.png",
+              "updatePeriodMillis": 0
+            }
+          ]
         }
       ]
     ],

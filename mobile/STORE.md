@@ -32,6 +32,7 @@ Sofo tells you where a film or series streams legally — and whether it plays i
 • Ask in plain words: "Arcane türkçe dublaj var mı?" or "Spanish audio comedies on Netflix".
 • Save titles and get alerts when they arrive, get a dub, or are about to leave.
 • Share a story card of any title.
+• Home-screen widget: tonight's picks, with the dub the service confirms.
 
 Legal services only — Sofo never links to pirate sites. No account, no ads, no tracking: your list and settings stay on your phone.
 
@@ -48,6 +49,7 @@ Sofo, bir film ya da dizinin hangi yasal platformda olduğunu ve Türkçe dublaj
 • Kendi cümlenle sor: "Arcane türkçe dublaj var mı?"
 • Yapımları kaydet; geldiğinde, dublaj eklendiğinde ya da ayrılmadan önce haber al.
 • Her yapım için hikâye kartı paylaş.
+• Ana ekran widget'ı: bu akşamın önerileri, platformun onayladığı dublajla.
 
 Yalnızca yasal platformlar — korsan sitelere bağlantı yok. Hesap yok, reklam yok, takip yok: listen ve ayarların telefonunda kalır.
 
@@ -59,7 +61,7 @@ Yalnızca yasal platformlar — korsan sitelere bağlantı yok. Hesap yok, rekla
 ## Privacy answers
 
 **App Store — App Privacy:** "Data Not Collected".
-Why: no account, no analytics or ads SDK, no push token. Saved title ids go with the `list?ids=` request only to answer it and are not stored (`lib/app-api`; site privacy page, section "The sofo app"). Privacy manifest: `app.json` → `ios.privacyManifests` (no tracking, no collected data types; UserDefaults reason CA92.1 for on-device storage).
+Why: no account, no analytics or ads SDK, no push token. Saved title ids go with the `list?ids=` request only to answer it and are not stored (`lib/app-api`; site privacy page, section "The sofo app"). Privacy manifest: `app.json` → `ios.privacyManifests` (no tracking, no collected data types; UserDefaults reasons CA92.1 for on-device storage and 1C8F.1 for the widget snapshot shared through the App Group).
 
 **Google Play — Data safety:** "No data collected", "No data shared". Data is encrypted in transit (HTTPS). Users can delete data: "Reset app" in Me (all data is on the device).
 

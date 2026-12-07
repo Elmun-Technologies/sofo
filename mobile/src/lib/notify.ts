@@ -13,6 +13,8 @@ import { Platform } from "react-native";
 import { api } from "@/api/client";
 import { notificationPath, notificationText, parseNotifyState, planNotifications } from "@/lib/notify-plan";
 import { EDITIONS, parsePrefs, PREFS_KEY } from "@/lib/prefs";
+import { widgetFromHome, widgetLens } from "@/lib/widget-data";
+import { updateTonightWidget } from "@/widgets/tonight";
 
 const TASK = "sofo-alerts-check";
 const STATE_KEY = "sofo.notify.v1";
@@ -48,10 +50,32 @@ export async function checkAlertsNow(): Promise<"sent" | "none" | "off" | "faile
   }
 }
 
+/** Home-screen widget: a fresh Tonight answer (no saved ids are sent), so the widget stays current without opening the app. */
+export async function refreshWidget(): Promise<"updated" | "off" | "failed"> {
+  try {
+    const prefs = parsePrefs(await AsyncStorage.getItem(PREFS_KEY));
+    if (!prefs.onboarded) return "off";
+    const home = await api.home(prefs.edition, prefs.services);
+    updateTonightWidget(widgetFromHome(home, { services: prefs.services, lens: widgetLens(prefs.edition, EDITIONS[prefs.edition]), now: new Date() }));
+    return "updated";
+  } catch {
+    return "failed";
+  }
+}
+
 TaskManager.defineTask(TASK, async () => {
-  const r = await checkAlertsNow();
-  return r === "failed" ? BackgroundTask.BackgroundTaskResult.Failed : BackgroundTask.BackgroundTaskResult.Success;
+  const [alerts, widget] = await Promise.all([checkAlertsNow(), refreshWidget()]);
+  return alerts === "failed" && widget === "failed" ? BackgroundTask.BackgroundTaskResult.Failed : BackgroundTask.BackgroundTaskResult.Success;
 });
+
+/** The OS-scheduled check (≈ 12 h) also refreshes the widget, so it runs once the app has drawn one — alerts stay gated by prefs.notify. */
+export async function ensureBackgroundRefresh(): Promise<void> {
+  try {
+    if (!(await TaskManager.isTaskRegisteredAsync(TASK))) await BackgroundTask.registerTaskAsync(TASK, { minimumInterval: 12 * 60 });
+  } catch {
+    // Background tasks unavailable (Expo Go, restricted by the OS) — the widget updates when the app opens.
+  }
+}
 
 /** Ask the OS (once) and start the background check. Returns false when the user said no. */
 export async function enableNotifications(): Promise<boolean> {
