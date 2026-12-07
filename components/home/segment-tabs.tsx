@@ -11,8 +11,8 @@ type Tone = "dark" | "light";
 export function SegmentTabs({ labels, panels, tone = "light", label, className = "", headClassName = "", head }: { labels: string[]; panels: React.ReactNode[]; tone?: Tone; label: string; className?: string; headClassName?: string; head?: React.ReactNode }) {
   const [active, setActive] = useState(0);
   const id = useId();
-  const on = tone === "dark" ? "bg-white text-[#0d0e11]" : "bg-[#111317] text-white";
-  const off = tone === "dark" ? "bg-[#25262c] text-[#c7cad1] hover:text-white" : "bg-[#f1f2f4] text-[#4b5263] hover:text-[#111317]";
+  const on = tone === "dark" ? "bg-white text-[#0d0e11]" : "bg-text text-ink";
+  const off = tone === "dark" ? "bg-[#25262c] text-[#c7cad1] hover:text-white" : "bg-surface-2 text-text-2 hover:text-text";
 
   const onKey = (e: React.KeyboardEvent) => {
     const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;

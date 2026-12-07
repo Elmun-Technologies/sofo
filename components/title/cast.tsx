@@ -20,7 +20,7 @@ export function Cast({ data, edition, linked = true }: { data: TitlePageData; ed
       {[...people.values()].slice(0, 10).map((p) => (
         <li key={p.slug} className="min-w-0">
           {linked ? (
-            <Link href={paths.person(edition, p.slug)} className="flex items-center gap-3 rounded-[14px] p-2 text-text transition-colors hover:bg-[#f1f2f4] hover:text-text">
+            <Link href={paths.person(edition, p.slug)} className="flex items-center gap-3 rounded-[14px] p-2 text-text transition-colors hover:bg-surface-2 hover:text-text">
               <Person p={p} />
             </Link>
           ) : (

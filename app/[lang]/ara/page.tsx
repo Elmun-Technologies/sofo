@@ -340,7 +340,7 @@ async function Results({ edition, result, audio }: { edition: Edition; result: S
         ) : null}
       </div>
 
-      <section className="bento mt-2.5 grid gap-6 bg-[#fff1eb] px-4 py-6 md:mt-4 md:grid-cols-2 md:items-center md:gap-12 md:p-10" aria-labelledby="req-h">
+      <section className="bento mt-2.5 grid gap-6 bg-orange-deep px-4 py-6 md:mt-4 md:grid-cols-2 md:items-center md:gap-12 md:p-10" aria-labelledby="req-h">
         <div>
           <h2 id="req-h" className="text-split text-[24px] md:text-[32px]">
             Can&apos;t find <b>what you&apos;re looking for?</b>
@@ -422,7 +422,7 @@ function TopResult({ edition, card, offer, label }: { edition: Edition; card: Ti
   const TypeIcon = card.type === "movie" ? FilmIcon : TvIcon;
 
   return (
-    <article className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-[#0d0e11] md:rounded-bento" aria-labelledby="top-h">
+    <article className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-cinema island md:rounded-bento" aria-labelledby="top-h">
       {backdrop ? (
         <div aria-hidden="true" className="absolute inset-0 -z-10">
           <Image src={backdrop} alt="" fill priority sizes="(max-width: 1024px) 100vw, 980px" className="object-cover object-[70%_20%] opacity-40 md:opacity-60" />

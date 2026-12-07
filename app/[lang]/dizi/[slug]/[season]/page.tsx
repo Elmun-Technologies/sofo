@@ -101,7 +101,7 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
         />
 
       {/* ── Header (cinema island): series, season, language status, where to watch ── */}
-      <div className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-[#0d0e11] md:rounded-bento">
+      <div className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-cinema island md:rounded-bento">
         {backdrop ? (
           <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
             <Image src={backdrop} alt="" fill priority sizes="(max-width: 1376px) 100vw, 1376px" className="object-cover object-[50%_20%] opacity-45" />
@@ -243,7 +243,7 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
 
         <aside className="flex min-w-0 flex-col gap-2.5 md:gap-4 lg:sticky lg:top-36 lg:self-start">
           {video ? (
-            <section aria-label="Trailer" className="theme-dark rounded-[24px] bg-[#0d0e11] p-3 md:rounded-bento md:p-4">
+            <section aria-label="Trailer" className="theme-dark rounded-[24px] bg-cinema island p-3 md:rounded-bento md:p-4">
               <TrailerPlayer
                 videoKey={video.key}
                 title={`${title.name} — ${video.name}`}
@@ -335,7 +335,7 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
         </div>
         <div className="mt-6 grid grid-cols-2 gap-2 md:mt-8 md:gap-3">
           {prev ? (
-            <Link href={paths.season(edition, title.slug, prev.number)} className="group flex min-h-[112px] rounded-[20px] bg-[#f6f7f9] text-text ring-1 ring-[#eceef1] ring-inset transition-colors hover:bg-[#eef0f3] hover:text-text flex-col justify-between p-4 md:min-h-[148px] md:p-6">
+            <Link href={paths.season(edition, title.slug, prev.number)} className="group flex min-h-[112px] rounded-[20px] bg-surface text-text ring-1 ring-hairline ring-inset transition-colors hover:bg-surface-2 hover:text-text flex-col justify-between p-4 md:min-h-[148px] md:p-6">
               <span className="flex items-center gap-2 text-[13px] text-text-2">
                 <ArrowLeftIcon className="size-4 transition-transform duration-200 group-hover:-translate-x-1" />
                 Previous
@@ -343,7 +343,7 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
               <span className="text-h2">Season {prev.number}</span>
             </Link>
           ) : (
-            <Link href={seriesHref} className="group flex min-h-[112px] rounded-[20px] bg-[#f6f7f9] text-text ring-1 ring-[#eceef1] ring-inset transition-colors hover:bg-[#eef0f3] hover:text-text min-w-0 flex-col justify-between p-4 md:min-h-[148px] md:p-6">
+            <Link href={seriesHref} className="group flex min-h-[112px] rounded-[20px] bg-surface text-text ring-1 ring-hairline ring-inset transition-colors hover:bg-surface-2 hover:text-text min-w-0 flex-col justify-between p-4 md:min-h-[148px] md:p-6">
               <span className="flex items-center gap-2 text-[13px] text-text-2">
                 <ArrowLeftIcon className="size-4 transition-transform duration-200 group-hover:-translate-x-1" />
                 All seasons
@@ -352,7 +352,7 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
             </Link>
           )}
           {isFinal ? (
-            <div className={`theme-dark flex min-h-[112px] rounded-[20px] bg-[#111317] text-white flex-col justify-between gap-4 p-4 md:min-h-[148px] md:p-6 `}>
+            <div className={`theme-dark flex min-h-[112px] rounded-[20px] bg-text text-ink flex-col justify-between gap-4 p-4 md:min-h-[148px] md:p-6 `}>
               <span className="text-[13px] text-text-2">New season or {code} dub</span>
               <AlertButton title={savedTitle} alert="new_episode" label="Notify me" activeLabel="Notifying" variant="primary" className="self-start max-sm:w-full" />
             </div>
@@ -375,7 +375,7 @@ export default async function SeasonPage({ params }: PageProps<"/[lang]/dizi/[sl
 
       {/* Phones: the season's action stays one thumb away, above the tab bar. */}
       {best ? (
-        <div className="glass fixed inset-x-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-30 border-t border-hairline px-4 py-2.5 md:hidden">
+        <div className="glass fixed inset-x-2.5 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 rounded-[20px] px-3 py-2.5 shadow-[0_18px_40px_-12px_rgb(0_0_0/0.8)] ring-1 ring-white/10 ring-inset md:hidden">
           <WatchButton option={best} title={title.name} edition={edition} label={ctaLabel} className="w-full" />
         </div>
       ) : null}

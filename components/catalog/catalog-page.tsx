@@ -114,7 +114,7 @@ export async function CatalogPage({ edition: e, kind, base, searchParams }: { ed
                 key={k.label}
                 href={k.href}
                 aria-current={k.on ? "page" : undefined}
-                className={`inline-flex h-10 items-center rounded-[12px] px-4 text-sm font-bold whitespace-nowrap transition-colors ${k.on ? "bg-[#111317] text-white hover:text-white" : "bg-white text-text hover:bg-[#f6f7f9] hover:text-text"}`}
+                className={`inline-flex h-10 items-center rounded-[12px] px-4 text-sm font-bold whitespace-nowrap transition-colors ${k.on ? "bg-text text-ink hover:text-ink" : "bg-surface text-text hover:bg-surface-2 hover:text-text"}`}
               >
                 {k.label}
               </Link>
@@ -134,7 +134,7 @@ export async function CatalogPage({ edition: e, kind, base, searchParams }: { ed
                       href={to({ genre: on ? undefined : g.slug })}
                       scroll={false}
                       aria-current={on ? "true" : undefined}
-                      className={`relative flex h-[72px] w-[124px] items-end overflow-hidden rounded-[16px] bg-[#0d0e11] p-2.5 text-white hover:text-white md:h-[104px] md:w-auto md:rounded-[20px] md:p-3.5 ${on ? "ring-3 ring-orange ring-inset" : ""}`}
+                      className={`relative flex h-[72px] w-[124px] items-end overflow-hidden rounded-[16px] bg-cinema island p-2.5 text-white hover:text-white md:h-[104px] md:w-auto md:rounded-[20px] md:p-3.5 ${on ? "ring-3 ring-orange ring-inset" : ""}`}
                     >
                       {img ? <Image src={img} alt="" fill sizes="(max-width: 768px) 124px, 170px" className="object-cover object-[50%_25%] opacity-55 transition-opacity duration-300 hover:opacity-70" /> : null}
                       <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgb(13_14_17/0.85))]" />
@@ -179,7 +179,7 @@ export async function CatalogPage({ edition: e, kind, base, searchParams }: { ed
                         href={a.href}
                         scroll={false}
                         aria-label={`Remove filter ${a.label}`}
-                        className="inline-flex h-[34px] items-center gap-1.5 rounded-[10px] bg-[#111317] pr-2.5 pl-3 text-[13px] font-bold whitespace-nowrap text-white transition-colors hover:bg-[#25262c] hover:text-white"
+                        className="inline-flex h-[34px] items-center gap-1.5 rounded-[10px] bg-text pr-2.5 pl-3 text-[13px] font-bold whitespace-nowrap text-ink transition-colors hover:bg-text/85 hover:text-ink"
                       >
                         <span lang={a.local ? e.hreflang : undefined}>{a.label}</span>
                         <XIcon aria-hidden="true" className="size-3.5" />
@@ -203,7 +203,7 @@ export async function CatalogPage({ edition: e, kind, base, searchParams }: { ed
                     href={catalogHref(base, { ...f, sort: k, page: 1 })}
                     scroll={false}
                     aria-current={f.sort === k ? "true" : undefined}
-                    className={`rounded-[9px] px-2.5 py-1.5 whitespace-nowrap ${f.sort === k ? "bg-[#f1f2f4] text-text" : "text-text-2 hover:text-text"}`}
+                    className={`rounded-[9px] px-2.5 py-1.5 whitespace-nowrap ${f.sort === k ? "bg-surface-2 text-text" : "text-text-2 hover:text-text"}`}
                   >
                     {SORT_LABELS[k]}
                   </Link>
@@ -273,7 +273,7 @@ function QuickPicks({ e, r, to, sort }: { e: Edition; r: CatalogResult; to: (pat
               href={p.href}
               scroll={false}
               lang={p.local ? e.hreflang : undefined}
-              className="inline-flex h-[34px] items-center gap-1.5 rounded-[10px] bg-[#f1f2f4] px-3 text-[13px] font-bold whitespace-nowrap text-text transition-colors hover:bg-[#e3e5e9] hover:text-text"
+              className="inline-flex h-[34px] items-center gap-1.5 rounded-[10px] bg-surface-2 px-3 text-[13px] font-bold whitespace-nowrap text-text transition-colors hover:bg-surface-3 hover:text-text"
             >
               {p.dot ? <span aria-hidden="true" className={`size-1.5 rounded-full ${p.dot}`} /> : null}
               {p.label}

@@ -42,7 +42,7 @@ export function Pill({ tone = "muted", children, className = "" }: { tone?: "dub
     available: "text-available ring-available/35",
     leaving: "text-leaving ring-leaving/35",
     free: "text-free ring-free/40",
-    orange: "text-orange-press ring-orange/40",
+    orange: "text-accent-text ring-orange/40",
     muted: "text-text-2 ring-text/14",
   }[tone];
   return <span className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs leading-4 font-medium whitespace-nowrap ring-1 ring-inset ${tones} ${className}`}>{children}</span>;

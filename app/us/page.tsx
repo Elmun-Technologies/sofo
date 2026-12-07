@@ -68,16 +68,16 @@ export default async function UsHome() {
   }));
 
   const tiles: BentoTile[] = [
-    { href: r.movies, label: "Movies", cards: data.art.movies, tone: "bg-[#111317] text-white hover:text-white" },
-    { href: r.series, label: "Series", cards: data.art.series, tone: "bg-white hover:text-text" },
+    { href: r.movies, label: "Movies", cards: data.art.movies, tone: "bg-text text-ink hover:text-ink" },
+    { href: r.series, label: "Series", cards: data.art.series, tone: "bg-surface hover:text-text" },
     { href: usPaths.spanish, label: dub, cards: data.art.dub, tone: "bg-[#2563eb] text-white hover:text-white" },
-    { href: r.subHub, label: sub, cards: data.trending.series.slice(3, 5), tone: "bg-white hover:text-text", dot: "bg-[#4b5263]" },
-    { href: r.anime, label: "Anime", cards: data.art.anime, tone: "bg-[#ede9fe] hover:text-text", dot: "bg-[#7c3aed]" },
-    { href: r.kids, label: "Family", cards: data.art.kids, tone: "bg-[#dcfce7] hover:text-text", dot: "bg-[#15803d]" },
+    { href: r.subHub, label: sub, cards: data.trending.series.slice(3, 5), tone: "bg-surface hover:text-text", dot: "bg-[#4b5263]" },
+    { href: r.anime, label: "Anime", cards: data.art.anime, tone: "bg-[#1e1833] hover:text-text", dot: "bg-[#7c3aed]" },
+    { href: r.kids, label: "Family", cards: data.art.kids, tone: "bg-[#0f2a1c] hover:text-text", dot: "bg-[#15803d]" },
     { href: r.newLeaving, label: "New & leaving", cards: data.newThisWeek.slice(0, 2), tone: "bg-orange text-[#111317] hover:text-[#111317]" },
-    { href: usPaths.turkish, label: "Turkish series", cards: us.turkish.slice(0, 2), tone: "bg-white hover:text-text", dot: "bg-[#dc2626]" },
-    { href: usPaths.free, label: "Free with ads", cards: us.free.slice(0, 2), tone: "bg-[#fef3c7] hover:text-text", dot: "bg-[#7c3aed]" },
-    { href: usPaths.search, label: "Ask sofo", cards: data.topMovies.slice(6, 8), tone: "bg-white hover:text-text", dot: "bg-orange" },
+    { href: usPaths.turkish, label: "Turkish series", cards: us.turkish.slice(0, 2), tone: "bg-surface hover:text-text", dot: "bg-[#dc2626]" },
+    { href: usPaths.free, label: "Free with ads", cards: us.free.slice(0, 2), tone: "bg-[#2a210d] hover:text-text", dot: "bg-[#7c3aed]" },
+    { href: usPaths.search, label: "Ask sofo", cards: data.topMovies.slice(6, 8), tone: "bg-surface hover:text-text", dot: "bg-orange" },
   ].filter((t) => t.cards.length);
 
   const trending = (
@@ -109,7 +109,7 @@ export default async function UsHome() {
 
       <div className="mx-auto flex max-w-[1376px] flex-col gap-2.5 px-2.5 pt-2.5 md:gap-4 md:px-8 md:pt-4">
         {slides.length ? (
-          <section aria-label="Featured" className="theme-dark grid grid-cols-1 gap-2.5 rounded-[24px] bg-[#0d0e11] p-2.5 md:grid-cols-2 md:gap-3.5 md:rounded-bento md:p-3.5 xl:grid-cols-12">
+          <section aria-label="Featured" className="theme-dark grid grid-cols-1 gap-2.5 rounded-[24px] bg-cinema island p-2.5 md:grid-cols-2 md:gap-3.5 md:rounded-bento md:p-3.5 xl:grid-cols-12">
             <div className={`min-w-0 md:col-span-2 ${hasTrending || hasLeft ? "xl:col-span-6" : "xl:col-span-12"}`}>
               <HeroCarousel slides={slides} country={e.country} dubLabel={dub} subLabel={sub} localLang="en-US" saveable={false} where="the US" />
             </div>
@@ -183,9 +183,9 @@ export default async function UsHome() {
         <FeatureCards
           items={[
             { href: usPaths.spanish, title: "Spanish audio guide", text: "Movies and series with Spanish audio confirmed by the service", tone: "bg-[#2563eb] text-white hover:text-white", btn: "bg-white text-[#111317]" },
-            { href: usPaths.search, title: "Ask sofo", text: "“Is Encanto on Disney+ in Spanish?” — one sentence, from checked offers", tone: "bg-white hover:text-text", btn: "bg-orange text-[#111317]" },
-            { href: usPaths.free, title: "Free with ads", text: "Tubi, Pluto TV, The Roku Channel — legal and free", tone: "bg-[#111317] text-white hover:text-white", btn: "bg-orange text-[#111317]" },
-            { href: r.about, title: "How we check", text: "Only legal services, re-checked every day — never guessed", tone: "bg-orange text-[#111317] hover:text-[#111317]", btn: "bg-[#111317] text-white" },
+            { href: usPaths.search, title: "Ask sofo", text: "“Is Encanto on Disney+ in Spanish?” — one sentence, from checked offers", tone: "bg-surface hover:text-text", btn: "bg-orange text-[#111317]" },
+            { href: usPaths.free, title: "Free with ads", text: "Tubi, Pluto TV, The Roku Channel — legal and free", tone: "bg-text text-ink hover:text-ink", btn: "bg-orange text-[#111317]" },
+            { href: r.about, title: "How we check", text: "Only legal services, re-checked every day — never guessed", tone: "bg-orange text-[#111317] hover:text-[#111317]", btn: "bg-text text-ink" },
           ]}
         />
 

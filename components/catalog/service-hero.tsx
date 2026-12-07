@@ -31,7 +31,7 @@ export function ServiceHero({ edition: e, data }: { edition: Edition; data: Serv
       : null;
 
   return (
-    <header className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-[#0d0e11] px-4 py-6 md:rounded-bento md:p-8">
+    <header className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-cinema island px-4 py-6 md:rounded-bento md:p-8">
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(70%_120%_at_85%_0%,rgb(255_90_31/0.16),transparent_65%)]" />
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
         <div className="flex min-w-0 items-center gap-4 md:gap-7">

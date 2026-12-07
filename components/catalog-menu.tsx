@@ -101,7 +101,7 @@ export function CatalogMenu({
               <PosterImage path={g.posterPath} alt="" sizes="46px" className="rounded-[7px]" />
             </span>
             <span className="min-w-0">
-              <span className="block text-[14px] leading-tight font-semibold group-hover:text-orange-press">{g.name}</span>
+              <span className="block text-[14px] leading-tight font-semibold group-hover:text-accent-text">{g.name}</span>
             </span>
           </Link>
         </li>
@@ -189,7 +189,7 @@ export function CatalogMenu({
                 <h2 lang={cur.lang} className="text-[24px] font-extrabold tracking-[-0.02em]">
                   {cur.title}
                 </h2>
-                <Link href={cur.href} className="inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold text-orange-press ring-1 ring-hairline-strong ring-inset hover:bg-surface hover:text-orange-press">
+                <Link href={cur.href} className="inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold text-accent-text ring-1 ring-hairline-strong ring-inset hover:bg-surface hover:text-accent-text">
                   See all
                   <ArrowUpRightIcon className="size-3.5" />
                 </Link>

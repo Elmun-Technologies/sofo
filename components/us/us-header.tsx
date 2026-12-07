@@ -49,7 +49,7 @@ export function UsHeader({ menu }: { menu: MegaMenuData }) {
         </div>
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-hairline bg-white/95 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-hairline bg-ink/80 backdrop-blur-xl">
         <div className="wrap flex h-16 items-center gap-3 md:h-[76px] md:gap-4">
           <Link href={r.home} aria-label="sofo United States — home" className="shrink-0 text-[24px] hover:text-text md:text-[28px]">
             <Logo className="" />

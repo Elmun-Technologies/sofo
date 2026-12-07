@@ -228,22 +228,22 @@ export function PlatformCards({ items, edition }: { items: PlatformCard[]; editi
     <ul className="no-scrollbar flex gap-2 overflow-x-auto px-4 md:grid md:grid-cols-5 md:gap-3 md:overflow-visible md:px-0">
       {items.map((s) => (
         <li key={s.slug} className="w-[150px] shrink-0 md:w-auto">
-          <Link href={paths.service(edition, s.slug)} className="group flex h-full flex-col gap-3 rounded-[18px] bg-[#1c1d22] p-3.5 text-white hover:text-white md:rounded-[24px] md:bg-white md:p-[18px] md:text-[#111317] md:hover:text-[#111317]">
+          <Link href={paths.service(edition, s.slug)} className="group flex h-full flex-col gap-3 rounded-[18px] bg-[#1c1d22] p-3.5 text-white hover:text-white md:rounded-[24px] md:bg-surface md:p-[18px] md:text-text md:hover:text-text">
             <span className="flex items-center justify-between">
               <ServiceLogo slug={s.slug} name={s.name} logoPath={s.logoPath} size={44} />
-              <span aria-hidden="true" className="hidden size-8 items-center justify-center rounded-full ring-1 ring-[#dfe1e6] ring-inset transition-colors group-hover:bg-orange group-hover:ring-orange md:inline-flex">
+              <span aria-hidden="true" className="hidden size-8 items-center justify-center rounded-full ring-1 ring-hairline-strong ring-inset transition-colors group-hover:bg-orange group-hover:ring-orange md:inline-flex">
                 <ArrowUpRightIcon className="size-4" />
               </span>
             </span>
             <span className="text-[15px] font-extrabold md:text-[17px]">{s.name}</span>
-            <span className="flex flex-col gap-1.5 text-xs text-[#b9bdc7] md:text-[#4b5263]">
+            <span className="flex flex-col gap-1.5 text-xs text-text-2">
               <span className="flex justify-between gap-2">
                 <span>From</span>
-                <b className="tnum text-white md:text-[#111317]">{s.price ?? "—"}</b>
+                <b className="tnum text-white md:text-text">{s.price ?? "—"}</b>
               </span>
               <span className="flex justify-between gap-2">
                 <span>Offer</span>
-                <b className="text-white md:text-[#111317]">{s.offer}</b>
+                <b className="text-white md:text-text">{s.offer}</b>
               </span>
             </span>
             {s.cards.length ? (
@@ -315,11 +315,11 @@ export function PairPanel({ title, sub, href, cards, edition, tone }: { title: s
   if (!cards.length) return null;
   const dark = tone === "dark";
   return (
-    <section className={`min-w-0 rounded-[24px] py-4 md:rounded-bento md:p-6 ${dark ? "theme-dark bg-[#111317]" : "bg-[#fff1eb]"}`}>
+    <section className={`min-w-0 rounded-[24px] py-4 md:rounded-bento md:p-6 ${dark ? "theme-dark bg-[#111317]" : "bg-orange-deep"}`}>
       <div className="flex items-end justify-between gap-3 px-4 md:px-0">
         <div>
           <h2 className="text-[20px] leading-tight font-extrabold tracking-[-0.03em] md:text-[26px]">{title}</h2>
-          <p className={`mt-0.5 text-xs md:text-[13px] ${dark ? "text-[#b9bdc7]" : "text-[#4b5263]"}`}>{sub}</p>
+          <p className={`mt-0.5 text-xs md:text-[13px] ${dark ? "text-[#b9bdc7]" : "text-text-2"}`}>{sub}</p>
         </div>
         <SeeAll href={href} tone={dark ? "dark" : "light"} />
       </div>
@@ -372,7 +372,7 @@ export type TrailerCard = { id: number; name: string; titleName: string; href: s
 export function TrailerPanel({ items, href, localLangName }: { items: TrailerCard[]; href: string; localLangName: string }) {
   if (!items.length) return null;
   return (
-    <section className="theme-dark rounded-[24px] bg-[#0d0e11] py-4 md:rounded-bento md:p-6">
+    <section className="theme-dark rounded-[24px] bg-cinema island py-4 md:rounded-bento md:p-6">
       <div className="flex items-center justify-between gap-3 px-4 md:px-0">
         <h2 className="text-split text-[22px] md:text-[26px]">
           New <b>trailers</b>
@@ -432,8 +432,8 @@ export function ComingPanel({ items, href }: { items: ComingItem[]; href: string
       <ul className="mt-2.5">
         {items.map((c) => (
           <li key={c.id}>
-            <Link href={c.href} className="group flex items-center gap-3 border-t border-[#eceef1] py-2.5 hover:text-text">
-              <span className={`tnum w-[50px] shrink-0 rounded-[12px] py-1 text-center ${c.dub ? "bg-[#2563eb] text-white" : "bg-[#f1f2f4] text-text"}`}>
+            <Link href={c.href} className="group flex items-center gap-3 border-t border-hairline py-2.5 hover:text-text">
+              <span className={`tnum w-[50px] shrink-0 rounded-[12px] py-1 text-center ${c.dub ? "bg-[#2563eb] text-white" : "bg-surface-2 text-text"}`}>
                 <span lang="en" className="block text-[10px] leading-tight font-extrabold uppercase">
                   {c.date.toLocaleDateString("en-GB", { month: "short", timeZone: TZ })}
                 </span>
@@ -492,7 +492,7 @@ export function WhyPills({ items }: { items: { k: string; v: string }[] }) {
   return (
     <ul aria-label="Why sofo" className="no-scrollbar -mx-2.5 flex gap-2 overflow-x-auto px-2.5 md:mx-0 md:grid md:grid-cols-5 md:gap-3 md:px-0">
       {items.map((w) => (
-        <li key={w.v} className="flex w-[200px] shrink-0 items-end justify-between gap-2.5 rounded-[20px] bg-white px-4 py-3.5 md:w-auto md:rounded-[22px] md:px-5 md:py-[18px]">
+        <li key={w.v} className="flex w-[200px] shrink-0 items-end justify-between gap-2.5 rounded-[20px] bg-surface px-4 py-3.5 md:w-auto md:rounded-[22px] md:px-5 md:py-[18px]">
           <span className="text-[13px] leading-snug text-text-2 italic">{w.k}</span>
           <span className="text-[20px] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap md:text-[22px] xl:text-[24px]">{w.v}</span>
         </li>

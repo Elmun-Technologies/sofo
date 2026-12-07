@@ -37,13 +37,13 @@ export function MyServices({ services, href }: { services: Service[]; href?: str
                 aria-pressed={on}
                 onClick={() => toggle(s.slug)}
                 className={`relative flex h-[92px] w-full flex-col items-center justify-center gap-2 rounded-[18px] px-1 text-[12px] leading-tight font-bold transition duration-150 ease-out active:scale-95 md:h-[104px] md:rounded-[20px] md:text-[13px] ${
-                  on ? "bg-[#fff1eb] text-text ring-2 ring-orange ring-inset" : "bg-[#f1f2f4] text-text ring-1 ring-[#e3e5e9] ring-inset hover:bg-[#e9ebef]"
+                  on ? "bg-orange-deep text-text ring-2 ring-orange ring-inset" : "bg-surface-2 text-text ring-1 ring-hairline ring-inset hover:bg-surface-3"
                 }`}
               >
                 <ServiceLogo {...s} size={40} decorative />
                 <span className="max-w-full truncate">{s.name}</span>
                 {on ? (
-                  <span className="absolute top-2 right-2 flex size-5 items-center justify-center rounded-full bg-[#111317] text-white">
+                  <span className="absolute top-2 right-2 flex size-5 items-center justify-center rounded-full bg-text text-ink">
                     <CheckIcon className="size-3 stroke-[3.5]" />
                   </span>
                 ) : null}

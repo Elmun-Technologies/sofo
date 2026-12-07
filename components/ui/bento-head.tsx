@@ -21,7 +21,7 @@ export function BentoHead({ title, bold, id, sub, href, linkLabel = "See all", d
   return (
     <div className={`flex items-end justify-between gap-4 ${className}`}>
       <div className="min-w-0">
-        <H id={id} className={`text-split scroll-mt-44 ${size === "lg" ? "text-[28px] md:text-[44px]" : "text-[22px] md:text-[30px]"}`}>
+        <H id={id} className={`text-split scroll-mt-44 ${dark ? "text-white/75 [&_b]:text-white" : "text-text-2 [&_b]:text-text"} ${size === "lg" ? "text-[28px] md:text-[44px]" : "text-[22px] md:text-[30px]"}`}>
           {title}
           {bold ? (
             <>

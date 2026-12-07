@@ -31,7 +31,7 @@ export function Seasons({ data, edition }: { data: TitlePageData; edition: Editi
             <li key={s.id} className="w-[250px] shrink-0 md:w-auto">
               <Link
                 href={paths.season(edition, data.local.slug, s.number)}
-                className="group grid grid-cols-[84px_minmax(0,1fr)] items-center gap-3.5 rounded-[20px] bg-[#f6f7f9] p-2.5 text-text ring-1 ring-[#eceef1] ring-inset transition-colors hover:bg-[#eef0f3] hover:text-text"
+                className="group grid grid-cols-[84px_minmax(0,1fr)] items-center gap-3.5 rounded-[20px] bg-surface p-2.5 text-text ring-1 ring-hairline ring-inset transition-colors hover:bg-surface-2 hover:text-text"
               >
                 <span className="relative block overflow-hidden rounded-[14px]">
                   <PosterImage path={poster} alt="" sizes="84px" className="!rounded-[14px]" />
@@ -62,7 +62,7 @@ export function Seasons({ data, edition }: { data: TitlePageData; edition: Editi
           <h3 className="mb-3 text-[15px] font-extrabold">
             Season {shown.number} <span className="font-medium text-text-3">· latest episodes</span>
           </h3>
-          <ol className="divide-y divide-[#eceef1] overflow-hidden rounded-[18px] border border-[#e3e5e9]">
+          <ol className="divide-y divide-[#eceef1] overflow-hidden rounded-[18px] border border-hairline">
             {shown.episodes.slice(0, 6).map((ep) => (
               <li key={ep.id} className="flex items-center gap-4 px-4 py-3 md:px-5">
                 <span className="tnum w-7 shrink-0 text-sm font-extrabold text-text-3">{ep.number}</span>

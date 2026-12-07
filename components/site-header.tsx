@@ -52,7 +52,7 @@ export function SiteHeader({ edition, menu = EMPTY_MENU, services = [] }: { edit
         </div>
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-hairline bg-white/95 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-hairline bg-ink/80 backdrop-blur-xl">
         {/* CatalogMenu panel is positioned against this header (absolute, top-full). */}
         <div className="wrap flex h-16 items-center gap-3 md:h-[76px] md:gap-4">
           <Link href={r.home} className="shrink-0 text-[24px] hover:text-text md:text-[28px]">

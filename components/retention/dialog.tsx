@@ -77,7 +77,7 @@ export function Dialog({ open, onClose, labelledBy, children, className = "md:ma
         aria-modal="true"
         aria-labelledby={labelledBy}
         tabIndex={-1}
-        className={`animate-sheet-up relative max-h-[92dvh] w-full overflow-y-auto rounded-t-hero border border-hairline-strong bg-surface pb-[env(safe-area-inset-bottom)] shadow-pop outline-none md:rounded-panel ${className}`}
+        className={`animate-sheet-up relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] border border-hairline-strong bg-panel bg-[radial-gradient(520px_260px_at_0%_0%,rgb(255_90_31/0.16),transparent_70%)] pb-[env(safe-area-inset-bottom)] shadow-pop outline-none md:rounded-[28px] ${className}`}
       >
         <div className="mx-auto mt-2.5 h-1 w-10 rounded-chip bg-text/20 md:hidden" aria-hidden="true" />
         {children}

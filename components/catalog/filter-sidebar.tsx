@@ -15,11 +15,11 @@ function Option({ href, on, children, dim, lang }: { href: string; on: boolean; 
       href={href}
       scroll={false}
       aria-current={on ? "true" : undefined}
-      className={`group flex min-h-9 items-center gap-3 rounded-[10px] px-1.5 py-1.5 text-[14px] transition-colors hover:bg-[#f1f2f4] hover:text-text ${dim && !on ? "text-text-3" : "text-text"}`}
+      className={`group flex min-h-9 items-center gap-3 rounded-[10px] px-1.5 py-1.5 text-[14px] transition-colors hover:bg-surface-2 hover:text-text ${dim && !on ? "text-text-3" : "text-text"}`}
     >
       <span
         aria-hidden="true"
-        className={`flex size-[18px] shrink-0 items-center justify-center rounded-[5px] ring-1 ring-inset transition-colors ${on ? "bg-[#111317] text-white ring-[#111317]" : "bg-white ring-[#b8bcc6] group-hover:ring-text/50"}`}
+        className={`flex size-[18px] shrink-0 items-center justify-center rounded-[5px] ring-1 ring-inset transition-colors ${on ? "bg-text text-ink ring-text" : "bg-surface ring-hairline-strong group-hover:ring-text/50"}`}
       >
         {on ? <CheckIcon className="size-3 stroke-[3.5]" /> : null}
       </span>
@@ -32,7 +32,7 @@ function Option({ href, on, children, dim, lang }: { href: string; on: boolean; 
 
 function Group({ title, children, open = true }: { title: string; children: React.ReactNode; open?: boolean }) {
   return (
-    <details open={open} className="group/g border-b border-[#eceef1] py-3.5 last:border-0">
+    <details open={open} className="group/g border-b border-hairline py-3.5 last:border-0">
       <summary className="flex cursor-pointer list-none items-center justify-between py-1 text-[15px] font-extrabold">
         {title}
         <ChevronDownIcon className="size-4 text-text-3 transition-transform group-open/g:rotate-180" />
@@ -90,7 +90,7 @@ export function FilterSidebar({ edition: e, base, filters: f, result: r, activeC
           ))}
           {more.length ? (
             <details className="group/m">
-              <summary className="flex cursor-pointer list-none items-center gap-1 px-1.5 py-2 text-[13px] font-bold text-orange-press group-open/m:hidden">
+              <summary className="flex cursor-pointer list-none items-center gap-1 px-1.5 py-2 text-[13px] font-bold text-accent-text group-open/m:hidden">
                 Show {more.length} more
               </summary>
               {more.map((g) => (

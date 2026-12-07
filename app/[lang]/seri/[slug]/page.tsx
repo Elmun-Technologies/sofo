@@ -102,7 +102,7 @@ export default async function FranchisePage({ params, searchParams }: PageProps<
     <div className="bento-page pb-6 md:pb-10">
       <div className="bento-stack">
       {/* ── Hero: dark cinema island ── */}
-      <header className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-[#0d0e11] md:rounded-bento">
+      <header className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-cinema island md:rounded-bento">
         {backdrop ? (
           <Image src={backdrop} alt="" fill priority sizes="(max-width: 768px) 100vw, 1376px" className="-z-10 object-cover object-[70%_20%] opacity-70 md:left-auto! md:w-[70%]!" />
         ) : (

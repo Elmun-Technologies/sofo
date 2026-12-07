@@ -1,3 +1,6 @@
+import { Spotlight } from "@/components/live/spotlight";
+import { LiveTicker } from "@/components/live/live-ticker";
+import { getLiveChanges } from "@/lib/queries/live";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { DemoBanner } from "@/components/demo-banner";
@@ -21,8 +24,8 @@ export function generateStaticParams() {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
-  colorScheme: "light",
+  themeColor: "#0a0b0d",
+  colorScheme: "dark",
 };
 
 export const metadata: Metadata = {
@@ -44,18 +47,19 @@ export default async function EditionLayout({ children, params }: LayoutProps<"/
   const { lang } = await params;
   const edition = getEdition(lang);
   if (!edition) notFound();
-  const [all, menu] = await Promise.all([getServices(edition), getMegaMenu(edition)]);
+  const [all, menu, live] = await Promise.all([getServices(edition), getMegaMenu(edition), getLiveChanges(edition)]);
   const services = all.map((s) => ({ slug: s.slug, name: s.name, logoPath: s.logoPath }));
 
   return (
     <html lang={edition.hreflang} className={`${manrope.variable} ${nunito.variable}`}>
-      <body className="flex min-h-dvh flex-col pb-16 md:pb-0">
+      <body className="flex min-h-dvh flex-col pb-[84px] md:pb-0">
         {/* Keyboard users must not tab through the whole mega menu on every page. */}
         <a href="#main-content" className="skip-link">
           İçeriğe geç
         </a>
         <DemoBanner />
         <SiteHeader edition={edition} menu={menu} services={services} />
+        <LiveTicker items={live} edition={edition} logHref={edition.routes.newLeaving} />
         <main id="main-content" tabIndex={-1} className="grow">
           {children}
         </main>
@@ -66,6 +70,7 @@ export default async function EditionLayout({ children, params }: LayoutProps<"/
           services={services}
         />
         <CookieBanner privacyHref={edition.routes.privacy} />
+        <Spotlight />
         <Analytics />
       </body>
     </html>

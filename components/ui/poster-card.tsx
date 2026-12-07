@@ -35,7 +35,7 @@ export function PosterCard({ card, edition, badge, meta, rank, priority, sizes }
   return (
     <div className="group relative min-w-0">
       <Link href={href} className="block rounded-poster hover:text-text">
-        <div className="relative overflow-hidden rounded-poster">
+        <div className="relative overflow-hidden rounded-poster shadow-[0_10px_30px_-18px_rgb(0_0_0/0.9)] ring-1 ring-white/[0.06] transition duration-300 ease-out ring-inset [@media(hover:hover)]:group-hover:-translate-y-1 [@media(hover:hover)]:group-hover:shadow-[0_26px_50px_-22px_rgb(255_90_31/0.55)] [@media(hover:hover)]:group-hover:ring-white/20">
           <PosterImage path={card.posterPath} alt={card.name} priority={priority} sizes={sizes} imgClassName="transition duration-500 ease-out group-hover:scale-[1.05]" />
 
           {rank ? (
@@ -86,7 +86,7 @@ export function PosterCard({ card, edition, badge, meta, rank, priority, sizes }
             </span>
           ) : null}
         </div>
-        <div className="mt-2.5 truncate text-sm leading-5 font-semibold text-text transition-colors group-hover:text-orange-press">{card.name}</div>
+        <div className="mt-2.5 truncate text-sm leading-5 font-semibold text-text transition-colors group-hover:text-accent-text">{card.name}</div>
         {metaLine || card.score ? (
           <div className="tnum flex min-w-0 items-center gap-1 text-xs leading-[18px] text-text-3">
             {/* Score stays visible at rest (touch has no hover) — ivi/santehnika show it on every card. */}

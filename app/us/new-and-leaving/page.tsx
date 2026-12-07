@@ -91,7 +91,7 @@ export default async function UsNewLeaving({ searchParams }: Props) {
         </header>
 
         {showLeaving ? (
-          <section aria-labelledby="leaving" className="theme-dark rounded-[24px] bg-[#0d0e11] p-5 text-white md:rounded-bento md:p-8">
+          <section aria-labelledby="leaving" className="theme-dark rounded-[24px] bg-cinema island p-5 text-white md:rounded-bento md:p-8">
             <h2 id="leaving" className="text-split text-[26px] md:text-[40px]">
               Leaving <b>soon</b>
             </h2>

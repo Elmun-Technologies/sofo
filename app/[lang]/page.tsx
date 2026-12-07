@@ -81,16 +81,16 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
   }));
 
   const tiles: BentoTile[] = [
-    { href: r.movies, label: "Movies", cards: data.art.movies, tone: "bg-[#111317] text-white hover:text-white" },
-    { href: r.series, label: "Series", cards: data.art.series, tone: "bg-white hover:text-text" },
+    { href: r.movies, label: "Movies", cards: data.art.movies, tone: "bg-text text-ink hover:text-ink" },
+    { href: r.series, label: "Series", cards: data.art.series, tone: "bg-surface hover:text-text" },
     { href: r.dubHub, label: cap(dub), cards: data.art.dub, tone: "bg-[#2563eb] text-white hover:text-white", lang: L },
-    { href: r.subHub, label: cap(sub), cards: data.trending.series.slice(3, 5), tone: "bg-white hover:text-text", lang: L, dot: "bg-[#4b5263]" },
-    { href: r.anime, label: "Anime", cards: data.art.anime, tone: "bg-[#ede9fe] hover:text-text", dot: "bg-[#7c3aed]" },
-    { href: r.kids, label: "Kids", cards: data.art.kids, tone: "bg-[#dcfce7] hover:text-text", dot: "bg-[#15803d]" },
+    { href: r.subHub, label: cap(sub), cards: data.trending.series.slice(3, 5), tone: "bg-surface hover:text-text", lang: L, dot: "bg-[#4b5263]" },
+    { href: r.anime, label: "Anime", cards: data.art.anime, tone: "bg-[#1e1833] hover:text-text", dot: "bg-[#7c3aed]" },
+    { href: r.kids, label: "Kids", cards: data.art.kids, tone: "bg-[#0f2a1c] hover:text-text", dot: "bg-[#15803d]" },
     { href: r.newLeaving, label: "New & leaving", cards: data.newThisWeek.slice(0, 2), tone: "bg-orange text-[#111317] hover:text-[#111317]" },
-    { href: r.releases, label: "Coming to digital", cards: data.coming.slice(0, 2).map((c) => c.card), tone: "bg-white hover:text-text" },
-    { href: r.trailers, label: "Trailers", cards: data.topSeries.slice(5, 7), tone: "bg-[#fef3c7] hover:text-text", dot: "bg-[#b45309]" },
-    { href: r.collections, label: "Collections", cards: data.topMovies.slice(6, 8), tone: "bg-white hover:text-text" },
+    { href: r.releases, label: "Coming to digital", cards: data.coming.slice(0, 2).map((c) => c.card), tone: "bg-surface hover:text-text" },
+    { href: r.trailers, label: "Trailers", cards: data.topSeries.slice(5, 7), tone: "bg-[#2a210d] hover:text-text", dot: "bg-[#b45309]" },
+    { href: r.collections, label: "Collections", cards: data.topMovies.slice(6, 8), tone: "bg-surface hover:text-text" },
   ];
 
   const trending = (
@@ -137,7 +137,7 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
       <div className="mx-auto flex max-w-[1376px] flex-col gap-2.5 px-2.5 pt-2.5 md:gap-4 md:px-8 md:pt-4">
         {/* Above the fold: cinema bento — carousel · trending · last chance + live changes */}
         {slides.length ? (
-          <section aria-label="Featured" className="theme-dark grid grid-cols-1 gap-2.5 rounded-[24px] bg-[#0d0e11] p-2.5 md:grid-cols-2 md:gap-3.5 md:rounded-bento md:p-3.5 xl:grid-cols-12">
+          <section aria-label="Featured" className="theme-dark grid grid-cols-1 gap-2.5 rounded-[24px] bg-cinema island p-2.5 md:grid-cols-2 md:gap-3.5 md:rounded-bento md:p-3.5 xl:grid-cols-12">
             <div className="min-w-0 md:col-span-2 xl:col-span-6">
               <HeroCarousel slides={slides} country={edition.country} dubLabel={dub} subLabel={sub} localLang={L} />
             </div>
@@ -224,9 +224,9 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
         <FeatureCards
           items={[
             { href: r.dubHub, title: `${cap(dub)} guide`, text: "Movies and series with a Turkish dub confirmed by the service", tone: "bg-[#2563eb] text-white hover:text-white", btn: "bg-white text-[#111317]", lang: L },
-            { href: `${r.myList}#alerts`, title: "Telegram alerts", text: "A message when a title gets a dub or is about to leave", tone: "bg-white hover:text-text", btn: "bg-orange text-[#111317]" },
-            { href: r.releases, title: "Coming to digital", text: "Cinema releases and when they reach a service", tone: "bg-[#111317] text-white hover:text-white", btn: "bg-orange text-[#111317]" },
-            { href: r.about, title: "How we check", text: "Only legal services, re-checked every day — never guessed", tone: "bg-orange text-[#111317] hover:text-[#111317]", btn: "bg-[#111317] text-white" },
+            { href: `${r.myList}#alerts`, title: "Telegram alerts", text: "A message when a title gets a dub or is about to leave", tone: "bg-surface hover:text-text", btn: "bg-orange text-[#111317]" },
+            { href: r.releases, title: "Coming to digital", text: "Cinema releases and when they reach a service", tone: "bg-text text-ink hover:text-ink", btn: "bg-orange text-[#111317]" },
+            { href: r.about, title: "How we check", text: "Only legal services, re-checked every day — never guessed", tone: "bg-orange text-[#111317] hover:text-[#111317]", btn: "bg-text text-ink" },
           ]}
         />
 
@@ -303,7 +303,7 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
             <p className="max-w-[460px] text-sm md:text-[15px]">
               A weekly list of new {langName(edition.contentLang)} dubs and what&apos;s leaving your services. Email or Telegram — no password, unsubscribe anytime.
             </p>
-            <div className="max-w-[560px] [&_.field]:border-transparent [&_.field]:bg-white [&_p]:text-[#111317]">
+            <div className="max-w-[560px] [&_.field]:border-transparent [&_.field]:bg-white [&_.field]:text-[#111317] [&_.field]:placeholder:text-[#5c6476] [&_p]:text-[#111317]">
               <SubscribeForm variant="inline" />
             </div>
           </section>

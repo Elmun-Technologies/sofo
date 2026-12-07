@@ -235,7 +235,7 @@ function Slide({
           priority={index === 0}
           onLoad={onImageLoad}
           sizes="(max-width: 768px) 100vw, (max-width: 1376px) 50vw, 680px"
-          className="bg-[#17181c] object-cover object-[65%_25%]"
+          className={`bg-[#17181c] object-cover object-[65%_25%] ${current ? "kenburns" : ""}`}
         />
       ) : null}
       <div

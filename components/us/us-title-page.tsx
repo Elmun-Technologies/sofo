@@ -162,10 +162,10 @@ export async function UsTitlePage({ type, slug }: { type: "movie" | "tv"; slug: 
         <Breadcrumbs className="px-1.5 pt-3 md:px-0 md:pt-4" items={[{ name: "Home", href: usPaths.home }, crumb, { name: local.name }]} />
 
         {/* Hero: black cinema island — poster · title + short answer · where to watch */}
-        <section aria-labelledby="title-h1" className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-[#0d0e11] md:rounded-bento">
+        <section aria-labelledby="title-h1" className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-cinema island md:rounded-bento">
           {backdrop ? (
             <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[360px] overflow-hidden md:h-[540px]">
-              <Image src={backdrop} alt="" fill priority sizes="(max-width: 1376px) 100vw, 1376px" className="object-cover object-[60%_25%] opacity-55" />
+              <Image src={backdrop} alt="" fill priority sizes="(max-width: 1376px) 100vw, 1376px" className="kenburns object-cover object-[60%_25%] opacity-55" />
               <div className="absolute inset-0 bg-[linear-gradient(90deg,#0d0e11_18%,rgb(13_14_17/0.7)_55%,rgb(13_14_17/0.2))] max-lg:bg-[linear-gradient(180deg,rgb(13_14_17/0.3),#0d0e11_92%)]" />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,#0d0e11)]" />
             </div>
@@ -289,12 +289,12 @@ export async function UsTitlePage({ type, slug }: { type: "movie" | "tv"; slug: 
             <div className="flex flex-wrap gap-2">
               {[`Is ${local.name} on Netflix in Spanish?`, `Is ${local.name} free?`].map((q) => (
                 <Link key={q} href={askPath(q)} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-surface px-4 py-1.5 text-[13px] font-semibold hover:bg-surface-2 hover:text-text">
-                  <SparkleIcon className="size-3.5 text-orange-press" />
+                  <SparkleIcon className="size-3.5 text-accent-text" />
                   {q}
                 </Link>
               ))}
             </div>
-            <div className="mt-auto rounded-[18px] bg-[#f6f7f9] p-4 text-sm text-text-2">
+            <div className="mt-auto rounded-[18px] bg-surface p-4 text-sm text-text-2">
               <p className="font-bold text-text">In other countries</p>
               {elsewhere.length ? (
                 <ul className="mt-2.5 flex flex-wrap gap-2">
@@ -318,7 +318,7 @@ export async function UsTitlePage({ type, slug }: { type: "movie" | "tv"; slug: 
         <div className="grid grid-cols-1 gap-2.5 md:gap-4 lg:grid-cols-12">
           <section aria-labelledby="story" className={`bento min-w-0 px-4 py-5 md:p-7 ${hasCast ? "lg:col-span-7" : "lg:col-span-12"}`}>
             <BentoHead id="story" title="About" bold={type === "movie" ? "the film" : "the series"} />
-            {local.overview ? <p className="mt-3.5 max-w-3xl text-[15px] leading-relaxed text-[#2b2f37] md:text-base">{local.overview}</p> : null}
+            {local.overview ? <p className="mt-3.5 max-w-3xl text-[15px] leading-relaxed text-text-2 md:text-base">{local.overview}</p> : null}
             <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
               {facts.map(([k, v]) => (
                 <div key={k} className="min-w-0">
@@ -337,7 +337,7 @@ export async function UsTitlePage({ type, slug }: { type: "movie" | "tv"; slug: 
         </div>
 
         {trailers.length ? (
-          <section id="trailers" aria-labelledby="trailers-h" className="theme-dark scroll-mt-44 rounded-[24px] bg-[#0d0e11] px-4 py-5 md:rounded-bento md:p-7">
+          <section id="trailers" aria-labelledby="trailers-h" className="theme-dark scroll-mt-44 rounded-[24px] bg-cinema island px-4 py-5 md:rounded-bento md:p-7">
             <BentoHead id="trailers-h" title="Official" bold="trailers" dark sub="YouTube embed — loads only when you press play." className="mb-4 md:mb-5" />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {trailers.map((v) => (

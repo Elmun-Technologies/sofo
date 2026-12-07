@@ -8,38 +8,40 @@
   --color-orange: #ff5a1f;
   --color-orange-hover: #ff7a47;
   --color-orange-press: #c43d0b;
-  /* Orange used as text on light surfaces (≥ 4.5:1 on white and surface). Dark theme: orange-hover. */
-  --color-accent-text: #b93a0c;
-  --color-orange-tint: #ffd5c7;
-  --color-orange-deep: #fff1eb;
+  /* Orange used as text (≥ 4.5:1 on panel and surface). */
+  --color-accent-text: #ff8a5c;
+  /* v4 "live cinema" (2026-12-06): dark-first — tints are dark washes, not pastels. */
+  --color-orange-tint: #5a2610;
+  --color-orange-deep: #241109;
 
-  /* v3 "cinema bento" (2026-12-05): grey page behind white/black rounded panels. */
-  --color-page: #eef0f3;
-  --color-cinema: #0d0e11;
+  /* v4: near-black page, graphite panels, deeper cinema islands. */
+  --color-page: #0a0b0d;
+  --color-panel: #131418;
+  --color-cinema: #060708;
   --color-cinema-2: #17181c;
   --color-cinema-3: #25262c;
 
-  /* DS3 neutrals: near-black, no tint — the artwork supplies the colour. */
-  --color-ink: #ffffff;
-  --color-ink-2: #f8f9fc;
-  --color-surface: #f3f5f9;
-  --color-surface-2: #eaedf3;
-  --color-surface-3: #dde1ea;
-  --color-line: #e2e6ee;
-  --color-line-soft: #eef1f6;
+  /* Neutrals: graphite steps, no tint — the artwork supplies the colour. */
+  --color-ink: #0a0b0d;
+  --color-ink-2: #101114;
+  --color-surface: #1a1b20;
+  --color-surface-2: #222329;
+  --color-surface-3: #2c2e35;
+  --color-line: #26282e;
+  --color-line-soft: #1a1b20;
   /* Alpha hairline: reads correctly on any surface and over imagery. */
-  --color-hairline: rgb(21 23 28 / 0.08);
-  --color-hairline-strong: rgb(21 23 28 / 0.16);
+  --color-hairline: rgb(255 255 255 / 0.08);
+  --color-hairline-strong: rgb(255 255 255 / 0.16);
 
-  --color-text: #15171c;
-  --color-text-2: #4b5263;
-  /* ≥ 4.5:1 on white, surface, surface-2 and surface-3 (WCAG AA). */
-  --color-text-3: #5c6476;
+  --color-text: #f5f6f8;
+  --color-text-2: #b6bac4;
+  /* ≥ 4.5:1 on panel, surface, surface-2 and surface-3 (WCAG AA). */
+  --color-text-3: #959ba7;
 
-  --color-dub: #2563eb;
-  --color-available: #15803d;
-  --color-leaving: #b45309;
-  --color-free: #7c3aed;
+  --color-dub: #6b9bff;
+  --color-available: #3ddc97;
+  --color-leaving: #fbbf24;
+  --color-free: #b197fc;
 
   /* DS3 radii: soft bento surfaces, pill controls. */
   --radius-chip: 999px;
@@ -69,9 +71,9 @@
   --breakpoint-lg: 1024px;
   --breakpoint-xl: 1280px;
 
-  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -12px rgb(16 24 40 / 0.12);
-  --shadow-pop: 0 0 0 1px rgb(16 24 40 / 0.06), 0 24px 56px -16px rgb(16 24 40 / 0.28);
-  --shadow-poster: 0 12px 28px -14px rgb(16 24 40 / 0.35);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -14px rgb(0 0 0 / 0.6);
+  --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.08), 0 28px 64px -18px rgb(0 0 0 / 0.75);
+  --shadow-poster: 0 16px 34px -14px rgb(0 0 0 / 0.7);
   --shadow-cta: 0 6px 20px -10px rgb(255 90 31 / 0.6);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -124,8 +126,9 @@
 
 @layer base {
   html {
-    color-scheme: light;
-    background: var(--color-ink);
+    color-scheme: dark;
+    background: var(--color-page);
+    color: var(--color-text);
     scroll-padding-top: 188px;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
@@ -159,14 +162,14 @@
     text-wrap: pretty;
   }
   ::selection {
-    background: #ffd5c7;
-    color: #15171c;
+    background: var(--color-orange);
+    color: #111317;
   }
   a {
     transition: color 0.15s var(--ease-out);
   }
   a:hover {
-    color: var(--color-orange-press);
+    color: var(--color-accent-text);
   }
   :focus-visible {
     outline: 2px solid var(--color-orange);
@@ -232,23 +235,23 @@
  * tokens, so every utility inside (text-text, bg-surface, ring-hairline…) flips with it.
  */
 @utility theme-dark {
-  --color-ink: #0f1013;
-  --color-ink-2: #141519;
-  --color-surface: #1c1d22;
-  --color-surface-2: #25262c;
-  --color-surface-3: #30323a;
-  --color-line: #2c2e35;
-  --color-line-soft: #1f2025;
+  --color-ink: #060708;
+  --color-ink-2: #0d0e11;
+  --color-surface: #1a1b20;
+  --color-surface-2: #222329;
+  --color-surface-3: #2c2e35;
+  --color-line: #26282e;
+  --color-line-soft: #1a1b20;
   --color-hairline: rgb(255 255 255 / 0.09);
   --color-hairline-strong: rgb(255 255 255 / 0.18);
   --color-text: #ffffff;
   --color-text-2: #b9bdc7;
-  --color-text-3: #8a8f9a;
-  --color-dub: #4f8bff;
-  --color-available: #34d399;
+  --color-text-3: #959ba7;
+  --color-dub: #6b9bff;
+  --color-available: #3ddc97;
   --color-leaving: #fbbf24;
-  --color-free: #a78bfa;
-  --color-accent-text: #ff7a47;
+  --color-free: #b197fc;
+  --color-accent-text: #ff8a5c;
   color: var(--color-text);
   color-scheme: dark;
 }
@@ -286,14 +289,25 @@
 /** White rounded panel on the grey page (24 px radius on phones, 28 from md). */
 @utility bento {
   border-radius: 24px;
-  background: #ffffff;
+  background: var(--color-panel);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
   @media (width >= 768px) {
     border-radius: var(--radius-bento);
   }
 }
+/** Cinema island on the dark page: deepest black + a faint rim so it reads as a raised object. */
+@utility island {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    0 30px 80px -40px rgb(0 0 0 / 0.9);
+}
 /** Page backdrop for bento pages: grey field, panels stacked with an even gap. */
 @utility bento-page {
-  background: var(--color-page);
+  background:
+    radial-gradient(900px 520px at 8% -120px, rgb(255 90 31 / 0.13), transparent 70%),
+    radial-gradient(800px 480px at 92% -160px, rgb(107 155 255 / 0.08), transparent 70%),
+    var(--color-page);
+  background-repeat: no-repeat;
 }
 /**
  * v3 page stack: grey page column (max 1376) whose direct children are panels. Legacy full-width
@@ -324,7 +338,8 @@
   }
   /* White panels get one vertical rhythm, whatever spacing the page had as a full-width section. */
   & > .wrap:not(.theme-dark, [class*="bg-"]) {
-    background: #ffffff;
+    background: var(--color-panel);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
     padding-block: 20px;
     @media (width >= 768px) {
       padding-block: 28px;
@@ -437,7 +452,7 @@
 }
 /** Frosted glass for bars and overlays that sit on imagery. */
 @utility glass {
-  background: rgb(255 255 255 / 0.96);
+  background: rgb(16 17 20 / 0.78);
   backdrop-filter: saturate(160%) blur(20px);
   -webkit-backdrop-filter: saturate(160%) blur(20px);
 }
@@ -481,7 +496,7 @@
   text-decoration-color: var(--color-hairline-strong);
   text-underline-offset: 3px;
   &:hover {
-    color: var(--color-orange-press);
+    color: var(--color-accent-text);
     text-decoration-color: currentColor;
   }
 }
@@ -506,13 +521,13 @@
     font-weight: 400;
   }
   &:hover {
-    border-color: rgb(21 23 28 / 0.28);
+    border-color: rgb(255 255 255 / 0.28);
   }
   &:focus,
   &:focus-visible {
     border-color: var(--color-orange);
-    box-shadow: 0 0 0 4px rgb(255 90 31 / 0.14);
-    background: #fff;
+    box-shadow: 0 0 0 4px rgb(255 90 31 / 0.18);
+    background: var(--color-surface-2);
     outline: none;
   }
 }
@@ -574,4 +589,90 @@
   to {
     width: 100%;
   }
+}
+
+/* ── v4 "live cinema": motion ─────────────────────────────────────────── */
+
+/* Live ticker: two copies of the list scroll as one loop; hover/focus pauses it. */
+@keyframes live-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 90 31 / 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgb(255 90 31 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(255 90 31 / 0);
+  }
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-orange);
+  animation: live-pulse 2s var(--ease-out) infinite;
+}
+.live-track {
+  animation: live-marquee 70s linear infinite;
+}
+.live-ticker:hover .live-track,
+.live-ticker:focus-within .live-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-track {
+    animation: none;
+  }
+  .live-ticker .mask-x {
+    overflow-x: auto;
+  }
+}
+
+/* Scroll reveal: panels rise into place as they enter the viewport (progressive: view timelines only). */
+@keyframes reveal-up {
+  from {
+    opacity: 0.25;
+    transform: translateY(36px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .bento-stack > *:not(nav),
+    .bento,
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+/* Slow Ken Burns drift on hero key art. */
+@keyframes kenburns {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.12) translate3d(-1.5%, -1%, 0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kenburns {
+    animation: kenburns 18s var(--ease-in-out) infinite alternate;
+  }
+}
+
+/* Pointer spotlight on panels (set by components/live/spotlight.tsx). */
+.bento,
+.bento-stack > .wrap:not(.theme-dark, [class*="bg-"]) {
+  background-image: radial-gradient(520px circle at var(--spot, -999px -999px), rgb(255 255 255 / 0.045), transparent 65%);
 }

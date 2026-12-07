@@ -35,7 +35,7 @@ export function TitleTabs({ tabs, action }: { tabs: TitleTab[]; action?: React.R
                 onClick={() => setActive(t.id)}
                 aria-current={active === t.id ? "true" : undefined}
                 className={`flex h-9 items-center rounded-[12px] px-3.5 text-[13px] font-bold whitespace-nowrap transition-colors md:h-10 md:px-4 md:text-sm ${
-                  active === t.id ? "bg-[#111317] text-white hover:text-white" : "text-text hover:bg-[#f1f2f4] hover:text-text"
+                  active === t.id ? "bg-text text-ink hover:text-ink" : "text-text hover:bg-surface-2 hover:text-text"
                 }`}
               >
                 {t.label}

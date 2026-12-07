@@ -20,8 +20,8 @@ export function TabBar({ routes, free }: { routes: EditionRoutes; free?: string 
   ];
 
   return (
-    <nav aria-label="Tabs" className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-ink shadow-[0_-8px_24px_-12px_rgb(16_24_40/0.15)] pb-[env(safe-area-inset-bottom)] md:hidden">
-      <ul className="mx-auto grid max-w-md grid-cols-5">
+    <nav aria-label="Tabs" className="fixed inset-x-2.5 bottom-[calc(8px+env(safe-area-inset-bottom))] z-40 md:hidden">
+      <ul className="mx-auto grid max-w-md grid-cols-5 gap-0.5 rounded-[26px] bg-[#16171b]/80 p-1.5 shadow-[0_18px_40px_-12px_rgb(0_0_0/0.8)] ring-1 ring-white/10 backdrop-blur-xl backdrop-saturate-150 ring-inset">
         {tabs.map(({ href, label, Icon }) => {
           const active = pathname === href;
           return (
@@ -29,11 +29,9 @@ export function TabBar({ routes, free }: { routes: EditionRoutes; free?: string 
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-[58px] flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors hover:text-text ${active ? "text-text" : "text-text-3"}`}
+                className={`flex h-[54px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[10.5px] font-semibold transition duration-200 ease-out active:scale-95 hover:text-text ${active ? "bg-white/[0.09] text-text" : "text-text-3"}`}
               >
-                <span className={`flex h-7 w-12 items-center justify-center rounded-chip transition-colors duration-200 ${active ? "bg-text text-ink" : ""}`}>
-                  <Icon className="size-5" />
-                </span>
+                <Icon className={`size-[22px] transition-colors ${active ? "text-orange" : ""}`} />
                 {label}
               </Link>
             </li>

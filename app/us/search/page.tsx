@@ -55,7 +55,7 @@ export default async function AskPage({ searchParams }: Props) {
 
         <header className="bento p-5 md:p-8 lg:p-10">
           <p className="overline flex items-center gap-2 text-text-3">
-            <SparkleIcon className="size-3.5 text-orange-press" />
+            <SparkleIcon className="size-3.5 text-accent-text" />
             No AI guesses — answers from checked US offers
           </p>
           <h1 className="text-split mt-3 text-[34px] md:text-[56px]">
@@ -103,7 +103,7 @@ function Understood({ r }: { r: Exclude<AskResult, { mode: "empty" }> }) {
 function Island({ backdropPath, children }: { backdropPath: string | null; children: React.ReactNode }) {
   const backdrop = imageUrl(backdropPath, "w1280");
   return (
-    <section aria-labelledby="answer" className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-[#0d0e11] md:rounded-bento">
+    <section aria-labelledby="answer" className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-cinema island md:rounded-bento">
       {backdrop ? (
         <div aria-hidden="true" className="absolute inset-0 -z-10">
           <Image src={backdrop} alt="" fill priority sizes="(max-width: 1376px) 100vw, 1376px" className="object-cover object-[70%_20%] opacity-40 md:opacity-55" />

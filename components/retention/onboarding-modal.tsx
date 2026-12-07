@@ -70,7 +70,7 @@ export function OnboardingModal({ edition, services }: Props) {
         <div className="flex items-center gap-4">
           <div className="flex flex-1 items-center gap-1.5" aria-hidden="true">
             {[0, 1, 2].map((i) => (
-              <span key={i} className={`h-[3px] flex-1 rounded-full transition-colors duration-300 ${i <= step ? "bg-text" : "bg-text/14"}`} />
+              <span key={i} className={`h-[3px] flex-1 rounded-full transition-colors duration-300 ${i <= step ? "bg-orange" : "bg-text/14"}`} />
             ))}
           </div>
           <button type="button" onClick={() => finish("skip")} className={`${buttonClass("quiet", "sm")} -mr-3`}>
@@ -80,8 +80,8 @@ export function OnboardingModal({ edition, services }: Props) {
         <p lang="en" className="overline tnum mt-6 text-text-3 md:mt-8" aria-live="polite">
           Step {step + 1} of 3
         </p>
-        <h2 id={`${id}-h`} className="mt-3 text-[28px] leading-[1.1] font-medium tracking-[-0.035em] md:text-[34px]">
-          {headings[step]}
+        <h2 id={`${id}-h`} className="text-split mt-3 text-[32px] md:text-[40px]">
+          {headings[step]!.split(" ").slice(0, -1).join(" ")} <b className="text-orange">{headings[step]!.split(" ").at(-1)}</b>
         </h2>
         <p className="mt-3 max-w-sm text-[15px] text-text-2">{intros[step]}</p>
 
@@ -171,17 +171,17 @@ function Option({ name, checked, title, sub, onSelect }: { name: string; checked
   return (
     <label
       className={`flex cursor-pointer items-center gap-3.5 rounded-card p-4 ring-inset transition duration-200 ease-out ${
-        checked ? "bg-text/8 ring-[1.5px] ring-text" : "ring-1 ring-hairline hover:ring-hairline-strong"
+        checked ? "bg-orange/[0.08] ring-[1.5px] ring-orange" : "bg-surface ring-1 ring-hairline hover:ring-hairline-strong"
       }`}
     >
       <input type="radio" name={name} checked={checked} onChange={onSelect} className="peer sr-only" />
       <span
         aria-hidden="true"
         className={`flex size-5 shrink-0 items-center justify-center rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-text ${
-          checked ? "bg-text" : "ring-[1.5px] ring-text/30 ring-inset"
+          checked ? "bg-orange" : "ring-[1.5px] ring-text/30 ring-inset"
         }`}
       >
-        {checked ? <span className="size-2 rounded-full bg-ink" /> : null}
+        {checked ? <span className="size-2 rounded-full bg-[#111317]" /> : null}
       </span>
       <span className="min-w-0">
         <span className="block text-[15px] font-medium">{title}</span>

@@ -86,7 +86,7 @@ export default async function UsMoviePage({ params }: Props) {
         <span className="text-text-2">{film.name}</span>
       </nav>
 
-      <section className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-[#0d0e11] p-5 text-white md:rounded-bento md:p-8">
+      <section className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-cinema island p-5 text-white md:rounded-bento md:p-8">
         <div className="grid gap-6 md:grid-cols-[200px_1fr] md:gap-8 lg:grid-cols-[240px_1fr]">
           <PosterImage path={film.posterPath} alt={film.name} priority sizes="(max-width: 768px) 40vw, 240px" className="w-[40%] max-w-[200px] md:w-full md:max-w-none" />
           <div className="min-w-0">

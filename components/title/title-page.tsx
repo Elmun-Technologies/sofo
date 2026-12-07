@@ -162,10 +162,10 @@ export async function TitlePage({ params, type }: { params: Promise<Params>; typ
         />
 
         {/* Hero: black cinema island — poster · title + short answer · where to watch */}
-        <section aria-labelledby="title-h1" className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-[#0d0e11] md:rounded-bento">
+        <section aria-labelledby="title-h1" className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-cinema island md:rounded-bento">
           {backdrop ? (
             <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[360px] overflow-hidden md:h-[540px]">
-              <Image src={backdrop} alt="" fill priority sizes="(max-width: 1376px) 100vw, 1376px" className="object-cover object-[60%_25%] opacity-55" />
+              <Image src={backdrop} alt="" fill priority sizes="(max-width: 1376px) 100vw, 1376px" className="kenburns object-cover object-[60%_25%] opacity-55" />
               <div className="absolute inset-0 bg-[linear-gradient(90deg,#0d0e11_18%,rgb(13_14_17/0.7)_55%,rgb(13_14_17/0.2))] max-lg:bg-[linear-gradient(180deg,rgb(13_14_17/0.3),#0d0e11_92%)]" />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,#0d0e11)]" />
             </div>
@@ -301,7 +301,7 @@ export async function TitlePage({ params, type }: { params: Promise<Params>; typ
           <section id="alerts" aria-labelledby="follow" className={`bento flex min-w-0 scroll-mt-44 flex-col gap-4 px-4 py-5 md:p-7 ${offers.length ? "lg:col-span-5" : "lg:col-span-12"}`}>
             <BentoHead id="follow" title="Follow" bold={local.name} sub={`${hasDub ? "We'll tell you if it leaves or gets cheaper." : `We'll tell you when ${langName(lang)} dub arrives.`} Email or Telegram.`} />
             <SubscribeForm titleId={title.id} kinds={hasDub ? ["leaving", "price_drop"] : ["dub_available", "leaving"]} variant="compact" />
-            <div className="mt-auto rounded-[18px] bg-[#f6f7f9] p-4 text-sm text-text-2">
+            <div className="mt-auto rounded-[18px] bg-surface p-4 text-sm text-text-2">
               <p className="font-bold text-text">In other countries</p>
               <p className="mt-1">
                 sofo checks the {edition.countryName} catalogue today. More editions are on the way — availability depends on the country you watch from.
@@ -329,7 +329,7 @@ export async function TitlePage({ params, type }: { params: Promise<Params>; typ
           <section aria-labelledby="story" className={`bento min-w-0 px-4 py-5 md:p-7 ${hasCast ? "lg:col-span-7" : "lg:col-span-12"}`}>
             <BentoHead id="story" title="About" bold={type === "movie" ? "the film" : "the series"} />
             {local.overview ? (
-              <p lang={edition.hreflang} className="mt-3.5 max-w-3xl text-[15px] leading-relaxed text-[#2b2f37] md:text-base">
+              <p lang={edition.hreflang} className="mt-3.5 max-w-3xl text-[15px] leading-relaxed text-text-2 md:text-base">
                 {local.overview}
               </p>
             ) : null}
@@ -351,7 +351,7 @@ export async function TitlePage({ params, type }: { params: Promise<Params>; typ
         </div>
 
         {title.videos.length ? (
-          <section id="trailers" aria-labelledby="trailers-h" className="theme-dark scroll-mt-44 rounded-[24px] bg-[#0d0e11] px-4 py-5 md:rounded-bento md:p-7">
+          <section id="trailers" aria-labelledby="trailers-h" className="theme-dark scroll-mt-44 rounded-[24px] bg-cinema island px-4 py-5 md:rounded-bento md:p-7">
             <BentoHead id="trailers-h" title="Official" bold="trailers" dark sub="YouTube embed — loads only when you press play." href={routes.trailers} linkLabel="All trailers" className="mb-4 md:mb-5" />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {title.videos.slice(0, 3).map((v) => (

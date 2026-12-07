@@ -75,7 +75,7 @@ export default async function PublicDomainHub({ searchParams }: Props) {
         ]}
       />
 
-      <section className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-[#0d0e11] px-5 py-8 text-white md:rounded-bento md:px-10 md:py-14">
+      <section className="theme-dark relative isolate overflow-hidden rounded-[24px] bg-cinema island px-5 py-8 text-white md:rounded-bento md:px-10 md:py-14">
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(80%_120%_at_100%_0%,rgb(255_90_31/0.28),transparent_60%)]" />
         <p className="tag !bg-white/10 !text-white">United States · Public domain</p>
         <h1 className="text-split mt-4 max-w-[16ch] text-[36px] md:text-[64px]">
