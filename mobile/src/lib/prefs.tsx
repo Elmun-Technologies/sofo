@@ -19,9 +19,11 @@ export type Prefs = {
   alerts: boolean;
   /** ISO time the Alerts inbox was last opened (unread dot). */
   alertsSeenAt: string | null;
+  /** Phone notifications for alerts (the OS permission is asked when this is turned on). */
+  notify: boolean;
 };
 
-const DEFAULTS: Prefs = { onboarded: false, edition: "tr", services: [], lens: true, saved: [], alerts: true, alertsSeenAt: null };
+const DEFAULTS: Prefs = { onboarded: false, edition: "tr", services: [], lens: true, saved: [], alerts: true, alertsSeenAt: null, notify: false };
 const KEY = "sofo.prefs.v1";
 const MAX_SAVED = 100;
 
@@ -62,6 +64,8 @@ export const EDITIONS: Record<EditionCode, { name: string; inName: string; flag:
 };
 
 /** Validate whatever is stored: a bad or old value falls back to the default, never crashes the app. */
+export const PREFS_KEY = KEY;
+
 export function parsePrefs(raw: string | null): Prefs {
   if (!raw) return DEFAULTS;
   let v: unknown;
@@ -82,6 +86,7 @@ export function parsePrefs(raw: string | null): Prefs {
     saved: ids(o.saved),
     alerts: o.alerts !== false,
     alertsSeenAt: typeof o.alertsSeenAt === "string" && !Number.isNaN(Date.parse(o.alertsSeenAt)) ? o.alertsSeenAt : null,
+    notify: o.notify === true,
   };
 }
 

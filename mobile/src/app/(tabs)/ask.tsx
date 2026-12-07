@@ -1,4 +1,5 @@
 /** Ask sofo: type a title (or "Arcane türkçe dublaj") and get the one-sentence answer first. */
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Keyboard, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -22,7 +23,14 @@ export default function Ask() {
   const { width } = useWindowDimensions();
   const { prefs } = usePrefs();
   const e = EDITIONS[prefs.edition];
-  const [q, setQ] = useState("");
+  const params = useLocalSearchParams<{ q?: string }>();
+  const [q, setQ] = useState(typeof params.q === "string" ? params.q.slice(0, 200) : "");
+  // A link (sofo.tv/tr/ara?q=…) can bring a new question while the tab is open: adjust during render.
+  const [linkQ, setLinkQ] = useState(params.q);
+  if (params.q !== linkQ) {
+    setLinkQ(params.q);
+    if (typeof params.q === "string") setQ(params.q.slice(0, 200));
+  }
   const [retry, setRetry] = useState(0);
   const [state, setState] = useState<{ status: "idle" | "loading" | "done" | "error"; offline?: boolean; ask?: AppAsk }>({ status: "idle" });
   const query = q.trim();

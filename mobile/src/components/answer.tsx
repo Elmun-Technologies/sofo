@@ -6,14 +6,15 @@ import { img } from "@/api/client";
 import type { AppTitle } from "@/api/types";
 import { checkedLabel, offerLabel } from "@/lib/format";
 import { openService } from "@/lib/open";
-import { EDITIONS, usePrefs } from "@/lib/prefs";
+import { EDITIONS } from "@/lib/prefs";
 import { color, font, radius } from "@/theme";
 import { titleHref } from "./poster";
 import { Badge, Pill } from "./ui";
 
 export function AnswerCard({ t, withPoster = false }: { t: AppTitle; withPoster?: boolean }) {
-  const { prefs } = usePrefs();
-  const e = EDITIONS[prefs.edition];
+  // The title's own edition (a link may open a TR title for a US user): badges follow the answer, not the prefs.
+  const code = t.edition.code === "us" ? "us" : "tr";
+  const e = EDITIONS[code];
   const best = t.answer.best;
   const tone = t.answer.kind === "yes_audio" ? color.dub : t.answer.kind === "none" ? color.text3 : color.available;
   const poster = img(t.poster);
@@ -42,7 +43,7 @@ export function AnswerCard({ t, withPoster = false }: { t: AppTitle; withPoster?
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
           <Badge kind="muted" label={offerLabel(best.type)} />
           {best.audio[t.edition.lang] === "confirmed_yes" ? <Badge kind="dub" label={e.lensShort} /> : null}
-          {best.subtitle[t.edition.lang] === "confirmed_yes" ? <Badge kind="sub" label={prefs.edition === "tr" ? "TR SUB" : "ES SUB"} /> : null}
+          {best.subtitle[t.edition.lang] === "confirmed_yes" ? <Badge kind="sub" label={code === "tr" ? "TR SUB" : "ES SUB"} /> : null}
           {best.audio[t.edition.lang] !== "confirmed_yes" && best.subtitle[t.edition.lang] !== "confirmed_yes" ? <Badge kind="muted" label="Language not confirmed" /> : null}
         </View>
       ) : null}

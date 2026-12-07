@@ -9,6 +9,7 @@ import { api, img } from "@/api/client";
 import { EditionPicker, ServicePicker } from "@/components/edition-picker";
 import { IconBell } from "@/components/icons";
 import { Logo, Pill, Split } from "@/components/ui";
+import { enableNotifications, notificationsSupported } from "@/lib/notify";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
 import { color, font } from "@/theme";
@@ -33,8 +34,10 @@ export default function Onboarding() {
   const home = useApi("onb", () => api.home(prefs.edition, []));
   const posters = [...(home.data?.trending ?? []), ...(home.data?.justDubbed ?? [])].map((c) => img(c.poster)).filter((u): u is string => !!u).slice(0, 12);
   const e = EDITIONS[prefs.edition];
-  const finish = (alerts: boolean) => {
-    set({ onboarded: true, alerts });
+  const finish = async (alerts: boolean) => {
+    // Phones: "Turn on alerts" also asks the OS for notifications; "no" there still keeps the in-app inbox.
+    const notify = alerts && notificationsSupported ? await enableNotifications().catch(() => false) : false;
+    set({ onboarded: true, alerts, notify });
     router.replace("/");
   };
 
@@ -84,7 +87,7 @@ export default function Onboarding() {
             </View>
             <Split light="Know when it" bold="arrives" size={34} />
             <Text style={{ fontFamily: font.medium, fontSize: 15, lineHeight: 22, color: color.text2 }}>
-              Save a title and we’ll show you when it lands on a service, gets {e.lensLabel.toLowerCase()} or is about to leave. Alerts appear in the Alerts tab; nothing is sent anywhere.
+              Save a title and we’ll show you when it lands on a service, gets {e.lensLabel.toLowerCase()} or is about to leave. {notificationsSupported ? "They appear in the Alerts tab and, if you allow it, as a notification. This phone does the checking — your list never leaves it." : "Alerts appear in the Alerts tab; nothing is sent anywhere."}
             </Text>
           </>
         )}
@@ -99,8 +102,8 @@ export default function Onboarding() {
           </>
         ) : (
           <>
-            <Pill label="Turn on alerts" onPress={() => finish(true)} />
-            <Pressable onPress={() => finish(false)} accessibilityRole="button" style={{ alignSelf: "center", padding: 8 }}>
+            <Pill label="Turn on alerts" onPress={() => void finish(true)} />
+            <Pressable onPress={() => void finish(false)} accessibilityRole="button" style={{ alignSelf: "center", padding: 8 }}>
               <Text style={{ fontFamily: font.bold, fontSize: 14, color: color.text3 }}>Not now</Text>
             </Pressable>
           </>

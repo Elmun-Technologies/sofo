@@ -13,6 +13,7 @@ import { Seasons } from "@/components/seasons";
 import { Badge, Empty, ErrorState, Loading, Pill, OfflineNote, SampleNote, ServiceMark, Split } from "@/components/ui";
 import { changeWords, checkedLabel, langName, offerLabel, price, runtime, shortDate } from "@/lib/format";
 import { openInApp, openService } from "@/lib/open";
+import { linkEdition } from "@/lib/links";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
 import { color, font, radius } from "@/theme";
@@ -31,8 +32,7 @@ function LangCell({ state }: { state: LangState | undefined }) {
 }
 
 function OfferRow({ o, t, cheapest }: { o: AppOffer; t: AppTitle; cheapest: boolean }) {
-  const { prefs } = usePrefs();
-  const e = EDITIONS[prefs.edition];
+  const e = EDITIONS[t.edition.code === "us" ? "us" : "tr"];
   const l = t.edition.lang;
   const p = price(o.price, o.currency);
   return (
@@ -49,7 +49,7 @@ function OfferRow({ o, t, cheapest }: { o: AppOffer; t: AppTitle; cheapest: bool
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
         {o.audio[l] === "confirmed_yes" ? <Badge kind="dub" label={e.lensShort} small /> : <Badge kind="muted" label={`${langName(l)} audio not confirmed`} small />}
-        {o.subtitle[l] === "confirmed_yes" ? <Badge kind="sub" label={prefs.edition === "tr" ? "TR SUB" : "ES SUB"} small /> : null}
+        {o.subtitle[l] === "confirmed_yes" ? <Badge kind="sub" label={t.edition.code === "us" ? "ES SUB" : "TR SUB"} small /> : null}
         {o.leavingAt ? <Badge kind="leaving" label={`Leaves ${shortDate(o.leavingAt)}`} small /> : null}
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
@@ -61,12 +61,14 @@ function OfferRow({ o, t, cheapest }: { o: AppOffer; t: AppTitle; cheapest: bool
 }
 
 export default function TitleScreen() {
-  const { type, slug } = useLocalSearchParams<{ type: string; slug: string }>();
+  const { type, slug, edition } = useLocalSearchParams<{ type: string; slug: string; edition?: string }>();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { prefs, isSaved, toggleSaved } = usePrefs();
-  const e = EDITIONS[prefs.edition];
-  const q = useApi(`${prefs.edition}/${type}/${slug}`, () => api.title(prefs.edition, type ?? "", slug ?? ""));
+  // A web link or notification may name the edition (`?edition=us`): slugs are per edition.
+  const ed = linkEdition(edition) ?? prefs.edition;
+  const e = EDITIONS[ed];
+  const q = useApi(`${ed}/${type}/${slug}`, () => api.title(ed, type ?? "", slug ?? ""));
   const t = q.data;
 
   const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
@@ -77,7 +79,7 @@ export default function TitleScreen() {
       </RoundButton>
       {t ? (
         <View style={{ flexDirection: "row", gap: 10 }}>
-          <RoundButton label="Share" onPress={() => router.push({ pathname: "/share/[type]/[slug]", params: { type: t.type, slug: t.slug } })}>
+          <RoundButton label="Share" onPress={() => router.push({ pathname: "/share/[type]/[slug]", params: { type: t.type, slug: t.slug, edition: ed } })}>
             <IconShare size={20} />
           </RoundButton>
           <RoundButton label={isSaved(t.id) ? "Remove from My list" : "Save to My list"} onPress={() => toggleSaved(t.id)}>
@@ -226,7 +228,7 @@ export default function TitleScreen() {
             <View style={{ paddingHorizontal: 20 }}>
               <Split light="More" bold="like this" />
             </View>
-            <PosterRow cards={t.similar} width={112} />
+            <PosterRow cards={t.similar} width={112} edition={ed} />
           </View>
         ) : null}
 

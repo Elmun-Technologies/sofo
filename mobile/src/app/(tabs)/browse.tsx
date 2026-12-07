@@ -16,12 +16,14 @@ export default function Browse() {
   const params = useLocalSearchParams<{ dub?: string; type?: string }>();
   const { prefs } = usePrefs();
   const e = EDITIONS[prefs.edition];
-  const [f, setF] = useState<AppBrowseFilters>({ type: null, dub: params.dub === "1", sub: false, free: false, service: null });
+  const linkType = (v: string | undefined) => (v === "movie" || v === "tv" ? v : null);
+  const [f, setF] = useState<AppBrowseFilters>({ type: linkType(params.type), dub: params.dub === "1", sub: false, free: false, service: null });
   // A deep link (e.g. "Just dubbed → Türkçe dublaj") sets the filter; adjust during render, not in an effect.
-  const [linkDub, setLinkDub] = useState(params.dub);
-  if (params.dub !== linkDub) {
-    setLinkDub(params.dub);
+  const [link, setLink] = useState(`${params.dub}|${params.type}`);
+  if (`${params.dub}|${params.type}` !== link) {
+    setLink(`${params.dub}|${params.type}`);
     if (params.dub === "1") setF((x) => ({ ...x, dub: true }));
+    if (linkType(params.type)) setF((x) => ({ ...x, type: linkType(params.type) }));
   }
 
   const key = `${prefs.edition}|${f.type}|${f.dub}|${f.sub}|${f.free}|${f.service}`;

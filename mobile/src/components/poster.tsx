@@ -5,12 +5,12 @@ import { Animated, FlatList, Pressable, Text, View } from "react-native";
 import { img } from "@/api/client";
 import type { AppCard } from "@/api/types";
 import { useReducedMotion } from "@/lib/motion";
-import { EDITIONS, usePrefs } from "@/lib/prefs";
+import { EDITIONS, usePrefs, type EditionCode } from "@/lib/prefs";
 import { color, font, radius } from "@/theme";
 import { Badge } from "./ui";
 
-export function titleHref(c: { type: string; slug: string }) {
-  return { pathname: "/title/[type]/[slug]" as const, params: { type: c.type, slug: c.slug } };
+export function titleHref(c: { type: string; slug: string }, edition?: EditionCode) {
+  return { pathname: "/title/[type]/[slug]" as const, params: edition ? { type: c.type, slug: c.slug, edition } : { type: c.type, slug: c.slug } };
 }
 
 /** Global audio lens: dub-confirmed titles first, then subtitles, keeping the server’s order inside each group. */
@@ -23,24 +23,26 @@ export function byLens<T extends { dub: boolean; sub: boolean }>(cards: T[], len
     .map((x) => x.c);
 }
 
-export function PosterCard({ card, width = 124, extra }: { card: AppCard; width?: number; extra?: { kind: "leaving" | "new"; label: string } }) {
+/** `edition` = the edition the cards come from when it isn't the user's own (a title opened from a link). */
+export function PosterCard({ card, width = 124, extra, edition }: { card: AppCard; width?: number; extra?: { kind: "leaving" | "new"; label: string }; edition?: EditionCode }) {
   const { prefs } = usePrefs();
-  const lens = EDITIONS[prefs.edition];
+  const code = edition ?? prefs.edition;
+  const lens = EDITIONS[code];
   const reduced = useReducedMotion();
   const lift = useState(() => new Animated.Value(0))[0];
   const to = (v: number) => (reduced ? undefined : Animated.spring(lift, { toValue: v, useNativeDriver: true, speed: 40, bounciness: 6 }).start());
   const uri = img(card.poster);
   const height = Math.round(width * 1.5);
-  const subShort = prefs.edition === "tr" ? "TR SUB" : "ES SUB";
+  const subShort = code === "tr" ? "TR SUB" : "ES SUB";
   const meta = [card.year, card.services[0]?.name].filter(Boolean).join(" · ");
   // The label repeats what the card shows, in the same order (voice control: "tap TR DUB Arcane"), then says the badge in words.
   const badge = card.dub ? lens.lensShort : card.sub ? subShort : null;
-  const words = card.dub ? lens.lensLabel : card.sub ? (prefs.edition === "tr" ? "Türkçe altyazı" : "Spanish subtitles") : null;
+  const words = card.dub ? lens.lensLabel : card.sub ? (code === "tr" ? "Türkçe altyazı" : "Spanish subtitles") : null;
   const label = [badge, card.free ? "Free" : null, extra?.label, card.name, meta, words].filter(Boolean).join(", ");
 
   return (
     <Pressable
-      onPress={() => router.push(titleHref(card))}
+      onPress={() => router.push(titleHref(card, edition))}
       onPressIn={() => to(1)}
       onPressOut={() => to(0)}
       accessibilityRole="link"
@@ -89,7 +91,7 @@ export function PosterCard({ card, width = 124, extra }: { card: AppCard; width?
   );
 }
 
-export function PosterRow({ cards, width, extra }: { cards: AppCard[]; width?: number; extra?: (c: AppCard, i: number) => { kind: "leaving" | "new"; label: string } | undefined }) {
+export function PosterRow({ cards, width, extra, edition }: { cards: AppCard[]; width?: number; extra?: (c: AppCard, i: number) => { kind: "leaving" | "new"; label: string } | undefined; edition?: EditionCode }) {
   const { prefs } = usePrefs();
   const sorted = byLens(cards, prefs.lens);
   return (
@@ -97,7 +99,7 @@ export function PosterRow({ cards, width, extra }: { cards: AppCard[]; width?: n
       horizontal
       data={sorted}
       keyExtractor={(c) => String(c.id)}
-      renderItem={({ item, index }) => <PosterCard card={item} width={width} extra={extra?.(item, index)} />}
+      renderItem={({ item, index }) => <PosterCard card={item} width={width} extra={extra?.(item, index)} edition={edition} />}
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
     />

@@ -1,10 +1,12 @@
 /** Me: the user’s own choices and numbers (never catalogue counts). */
 import { router } from "expo-router";
-import { Platform, Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { useState } from "react";
+import { Linking, Platform, Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { TopBar } from "@/components/header";
 import { IconGlobe } from "@/components/icons";
 import { Panel, Split } from "@/components/ui";
 import { API_ORIGIN } from "@/api/client";
+import { checkAlertsNow, clearNotifyState, disableNotifications, enableNotifications, notificationsSupported } from "@/lib/notify";
 import { openInApp } from "@/lib/open";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { color, font, radius, TAB_BAR_SPACE } from "@/theme";
@@ -33,6 +35,20 @@ function Toggle({ label, hint, value, onChange }: { label: string; hint: string;
 export default function Me() {
   const { prefs, set, reset } = usePrefs();
   const e = EDITIONS[prefs.edition];
+  const [denied, setDenied] = useState(false);
+  const toggleNotify = async (on: boolean) => {
+    if (!on) {
+      set({ notify: false });
+      setDenied(false);
+      await disableNotifications().catch(() => undefined);
+      return;
+    }
+    const ok = await enableNotifications().catch(() => false);
+    setDenied(!ok);
+    set({ notify: ok });
+    // Baseline right away: only changes from now on are announced.
+    if (ok) void checkAlertsNow();
+  };
   return (
     <View style={{ flex: 1, backgroundColor: color.page }}>
       <TopBar title="Me" />
@@ -51,6 +67,19 @@ export default function Me() {
           <Row label="New & leaving calendar" onPress={() => router.push({ pathname: "/changes", params: { kind: "new" } })} />
           <Toggle label={`${e.lensLabel} first`} hint="Rows put confirmed dubs first" value={prefs.lens} onChange={(v) => set({ lens: v })} />
           <Toggle label="Alerts" hint="Changes on saved titles, in the Alerts tab" value={prefs.alerts} onChange={(v) => set({ alerts: v })} />
+          {notificationsSupported && prefs.alerts ? (
+            <Toggle
+              label="Notifications"
+              hint={denied ? "Notifications are off for Sofo in your phone’s settings" : "This phone checks your saved titles; at most 3 a day"}
+              value={prefs.notify && !denied}
+              onChange={(v) => void toggleNotify(v)}
+            />
+          ) : null}
+          {denied ? (
+            <Pressable onPress={() => void Linking.openSettings()} accessibilityRole="button" style={{ paddingVertical: 12 }}>
+              <Text style={{ fontFamily: font.bold, fontSize: 13.5, color: color.accentText }}>Open phone settings ↗</Text>
+            </Pressable>
+          ) : null}
         </Panel>
 
         <Panel style={{ gap: 10 }}>
@@ -62,7 +91,7 @@ export default function Me() {
             ["Legal only", "Every button opens a licensed service. Nothing else."],
             ["Confirmed languages", "We show what the service lists; we never guess a dub."],
             ["Dated facts", "Every answer carries the time we checked it."],
-            ["Private", "Your list, services and alerts stay on this phone."],
+            ["Private", "Your list, services and alerts stay on this phone; notifications are worked out on it too."],
           ].map(([h, b]) => (
             <Text key={h} style={{ fontFamily: font.medium, fontSize: 13.5, lineHeight: 19, color: color.text2 }}>
               <Text style={{ fontFamily: font.heavy, color: color.text }}>{h}. </Text>
@@ -74,7 +103,7 @@ export default function Me() {
           </Pressable>
         </Panel>
 
-        <Pressable onPress={() => { reset(); router.replace("/onboarding"); }} accessibilityRole="button" style={{ alignSelf: "center", padding: 12 }}>
+        <Pressable onPress={() => { reset(); void disableNotifications().catch(() => undefined); void clearNotifyState(); router.replace("/onboarding"); }} accessibilityRole="button" style={{ alignSelf: "center", padding: 12 }}>
           <Text style={{ fontFamily: font.bold, fontSize: 13, color: color.text3 }}>Reset app and start again</Text>
         </Pressable>
       </ScrollView>

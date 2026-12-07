@@ -114,3 +114,20 @@ test("app API ask: TR title answer, US question parser, empty and bad input", as
   expect((await (await request.get("/api/app/v1/ask?edition=us&q=")).json()).mode).toBe("empty");
   expect((await request.get("/api/app/v1/ask?edition=zz&q=x")).status()).toBe(400);
 });
+
+test("app link files: 404 until the store identities are set, else valid JSON for title pages only", async ({ request }) => {
+  const ios = await request.get("/.well-known/apple-app-site-association");
+  expect([200, 404]).toContain(ios.status());
+  if (ios.status() === 200) {
+    expect(ios.headers()["content-type"]).toContain("application/json");
+    const body = await ios.json();
+    expect(body.applinks.details[0].appIDs[0]).toMatch(/^[A-Z0-9]{10}\.tv\.sofo\.app$/);
+  }
+  const android = await request.get("/.well-known/assetlinks.json");
+  expect([200, 404]).toContain(android.status());
+  if (android.status() === 200) expect((await android.json())[0].target.package_name).toBe("tv.sofo.app");
+  if (!process.env.PLAYWRIGHT_BASE_URL) {
+    expect(ios.status()).toBe(404);
+    expect(android.status()).toBe(404);
+  }
+});

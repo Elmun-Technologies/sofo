@@ -10,6 +10,7 @@ import { ShareCard } from "@/components/share-card";
 import { StackHeader } from "@/components/stack-header";
 import { ErrorState, Loading, OfflineNote, Pill } from "@/components/ui";
 import { shareLink } from "@/lib/open";
+import { linkEdition } from "@/lib/links";
 import { EDITIONS, usePrefs } from "@/lib/prefs";
 import { useApi } from "@/lib/use-api";
 import { color, font } from "@/theme";
@@ -31,13 +32,14 @@ async function shareOnWeb(dataUri: string, name: string, url: string) {
 }
 
 export default function ShareScreen() {
-  const { type, slug } = useLocalSearchParams<{ type: string; slug: string }>();
+  const { type, slug, edition } = useLocalSearchParams<{ type: string; slug: string; edition?: string }>();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const { prefs } = usePrefs();
-  const e = EDITIONS[prefs.edition];
+  const ed = linkEdition(edition) ?? prefs.edition;
+  const e = EDITIONS[ed];
   // Same key as the title screen: the card opens from the copy already on the phone.
-  const q = useApi(`${prefs.edition}/${type}/${slug}`, () => api.title(prefs.edition, type ?? "", slug ?? ""));
+  const q = useApi(`${ed}/${type}/${slug}`, () => api.title(ed, type ?? "", slug ?? ""));
   const card = useRef<HostInstance>(null);
   const [state, setState] = useState<"idle" | "working" | "shared" | "downloaded" | "failed">("idle");
   const t = q.data;

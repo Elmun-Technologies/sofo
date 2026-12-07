@@ -36,6 +36,9 @@ Image.new("RGBA", (512, 512), ORANGE).save("assets/android-icon-background.png")
 glyph(512, int(512 * 0.85)).save("assets/android-icon-foreground.png")
 glyph(432, int(432 * 0.85)).save("assets/android-icon-monochrome.png")
 
+# Android notification icon: the white "s" alone on transparent (the OS tints it), 96 px.
+glyph(96, 150).save("assets/notification-icon.png")
+
 # Splash: the rounded logo mark on transparent (background colour comes from app.json).
 mark(1024).save("assets/splash-icon.png")
 

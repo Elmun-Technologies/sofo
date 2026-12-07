@@ -14,7 +14,7 @@ EXPO_PUBLIC_SOFO_API=http://localhost:3000 npx expo start   # site running with 
 production domain in EAS env. A device on Wi-Fi needs the computer's LAN address, not `localhost`.
 
 Checks (run before calling a change done): `npm run typecheck`, `npm run lint`, `npm test` (vitest:
-`src/lib/*.test.ts` — formatting words, the offline cache, prefs parsing), `EXPO_PUBLIC_SOFO_API=… npm run
+`src/lib/*.test.ts` — formatting words, the offline cache, prefs parsing, notification plan, link mapping), `EXPO_PUBLIC_SOFO_API=… npm run
 export:web` (web build in `dist/`). `.npmrc` sets `legacy-peer-deps=true`: vitest's optional vite peers trip
 npm 10's resolver next to Expo's pinned peers; `npm ci` works with it.
 
@@ -53,11 +53,31 @@ npm 10's resolver next to Expo's pinned peers; `npm ci` works with it.
   15 s), the saved copy stays with "You’re offline. Showing what Sofo had N min ago" + Retry. Offers keep their
   own "Checked" dates. A screen never opened before shows the offline state. "Reset app" clears the copies.
 
+## Notifications (no push server)
+
+`src/lib/notify.ts` (native; `notify.web.ts` is a no-op): "Turn on alerts" in onboarding, or Me → Notifications,
+asks the OS once and registers a background task (`expo-background-task`, OS-scheduled, minimum 12 h). The task
+asks `list?ids=` for the saved titles — the same request as the Alerts inbox — and `src/lib/notify-plan.ts`
+(pure, tested) picks what to announce: nothing on the first check (baseline, no backfill), each change once,
+only fresh ones (≤ 7 days) not yet seen in the inbox, removals never, at most 3 a local day, one per title (the
+most urgent: leaving > dub > new > subtitles). A tap opens the title (`?edition=`). The saved ids are never
+stored by Sofo; there is no push token. Android channel "Alerts on saved titles", icon `assets/notification-icon.png`.
+Needs a dev/EAS build (background tasks don't run in Expo Go or on the web).
+
+## Links into the app
+
+`src/app/+native-intent.tsx` → `src/lib/links.ts#appPathFor`: `/tr/film|dizi/{slug}` and `/us/movie|tv/{slug}`
+open the title screen in that edition (`?edition=`, slugs are per edition; the title screen, its cards and answer
+badges follow it), hubs open the matching screen (`/tr/turkce-dublaj` → dub hub, `/tr/ara?q=` → Ask with the
+question, `/tr/diziler` → Browse series…), `sofo://` routes pass through with known params, anything else →
+home. `app.config.ts` adds the iOS associated domain and Android verified intent filter for the host of
+`EXPO_PUBLIC_SOFO_API` (https only); the site answers `/.well-known/apple-app-site-association` and
+`/.well-known/assetlinks.json` once `APP_APPLE_TEAM_ID` / `APP_ANDROID_SHA256` are set (docs/HANDOFF.md §11).
+
 ## Not built yet
 
-- Push notifications (needs a push service + server-side subscriptions; alerts are in-app for now).
 - Store builds: `npx eas-cli@latest build` needs the founder's Expo account and bundle ids `tv.sofo.app`.
-- Widgets, episode-level availability (seasons show episodes; offers stop at the season).
+- Widgets (need native iOS/Android targets), episode-level availability (seasons show episodes; offers stop at the season).
 
 ## Icons and splash
 

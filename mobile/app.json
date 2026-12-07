@@ -39,7 +39,15 @@
           "backgroundColor": "#0A0B0D"
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "expo-background-task",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#FF5A1F"
+        }
+      ]
     ],
     "scheme": "sofo",
     "backgroundColor": "#0A0B0D",

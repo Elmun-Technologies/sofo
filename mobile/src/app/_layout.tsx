@@ -1,11 +1,13 @@
 import { Manrope_300Light, Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold } from "@expo-google-fonts/manrope";
 import { Nunito_900Black } from "@expo-google-fonts/nunito";
 import { useFonts } from "expo-font";
-import { DarkTheme, SplashScreen, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, router, SplashScreen, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+// Also defines the background alerts task (native): it must be registered when the JS bundle loads.
+import { tappedUrl, useLastNotificationResponse } from "@/lib/notify";
 import { PrefsProvider } from "@/lib/prefs";
 import { color } from "@/theme";
 
@@ -13,6 +15,16 @@ import { color } from "@/theme";
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: color.page, card: color.page, text: color.text, primary: color.orange, border: color.line } };
+
+/** A tapped alert notification opens the title it is about. */
+function NotificationTaps() {
+  const response = useLastNotificationResponse();
+  useEffect(() => {
+    const url = tappedUrl(response);
+    if (url) router.push(url as never);
+  }, [response]);
+  return null;
+}
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Manrope_300Light, Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold, Nunito_900Black });
@@ -27,6 +39,7 @@ export default function RootLayout() {
       <PrefsProvider>
         <ThemeProvider value={theme}>
           <StatusBar style="light" />
+          <NotificationTaps />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.page } }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="onboarding" options={{ animation: "fade" }} />

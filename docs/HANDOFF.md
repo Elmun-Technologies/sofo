@@ -120,4 +120,6 @@ Kod tayyor: `mobile/` (qarang `mobile/README.md`). Sizdan kerak:
 - Ilova ikonkasi va splash logodan yasalgan (`mobile/scripts/make-icons.py`); dizayner varianti bo'lsa `mobile/assets/` dagi fayllarni almashtiring.
 - EAS env: `EXPO_PUBLIC_SOFO_API=https://<production domen>` (saytning `/api/app/v1/*` ishlashi kerak).
 - Build: `cd mobile && npx eas-cli@latest build --platform all` → TestFlight / Play internal testing.
-- Push xabarlar hali yo'q (alertlar ilova ichida): push xizmati tanlansa, keyingi bosqich.
+- Bildirishnomalar push xizmatisiz ishlaydi: tekshiruvni telefonning o'zi bajaradi (fon vazifasi, OS taxminan har 12 soatda ishga tushiradi), ro'yxat serverga saqlanmaydi. Sizdan hech narsa kerak emas; Expo Go'da emas, faqat EAS build'da sinab ko'riladi.
+- Sayt havolalari ilovada ochilishi (universal / app links, faqat title sahifalar): build'dan keyin sayt env'iga qo'shing —
+  `APP_APPLE_TEAM_ID` (Apple Developer → Membership, 10 belgi) va `APP_ANDROID_SHA256` (Play Console → App integrity → App signing: SHA-256; upload kaliti ham bo'lsa vergul bilan). Shunda `/.well-known/apple-app-site-association` va `/.well-known/assetlinks.json` javob beradi (o'rnatilmaguncha 404). Domen `EXPO_PUBLIC_SOFO_API` dan olinadi (`mobile/app.config.ts`).
