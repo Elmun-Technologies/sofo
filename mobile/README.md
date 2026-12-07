@@ -1,0 +1,51 @@
+# Sofo app (Expo)
+
+The mobile app from the A→Z design canvas (https://claude.ai/artifact/UxgzuazYARHsSENtFYMuFp). It reads the
+site's read-only **app API v1** (`/api/app/v1/*`, see the root `CLAUDE.md`). Expo SDK 58, Expo Router, TypeScript.
+
+## Run
+
+```bash
+npm install
+EXPO_PUBLIC_SOFO_API=http://localhost:3000 npx expo start   # site running with `pnpm dev` in the repo root
+```
+
+`EXPO_PUBLIC_SOFO_API` = the site origin (default `http://localhost:3000`). For a store build set it to the
+production domain in EAS env. A device on Wi-Fi needs the computer's LAN address, not `localhost`.
+
+Checks (run before calling a change done): `npm run typecheck`, `npm run lint`,
+`EXPO_PUBLIC_SOFO_API=… npm run export:web` (web build in `dist/`).
+
+## Screens (`src/app/`)
+
+| Route | Screen |
+| --- | --- |
+| `onboarding` | welcome (poster mosaic) → country & audio → services → alerts |
+| `(tabs)/index` | Tonight: hero (Ken Burns, cheapest legal CTA), live changes strip, your services, last chance, just dubbed, trending, new |
+| `(tabs)/browse` | type / dub / subtitles / free / service filters, grid, "Show more" |
+| `(tabs)/ask` | Ask sofo: search + the short answer card for the top hit |
+| `(tabs)/alerts` | inbox of real changes on saved titles (last 30 days), unread dot on the tab |
+| `(tabs)/me` | My list, country & audio, services, lens, alerts, how Sofo works |
+| `title/[type]/[slug]` | short answer, where to watch (cheapest highlighted), language matrix, story + trailer, what changed, cast, more like this, sticky CTA |
+| `changes` | New & leaving calendar |
+| `list` | My list |
+| `settings` | country & audio + services (modal) |
+
+## Rules the app keeps
+
+- Every watch button opens the licensed service's own URL (`openService`); nothing else.
+- A language shows only when the service lists it; otherwise "not confirmed" (grey), never "not available".
+- "Checked …" travels with every answer; a title never checked → "Sofo hasn't checked this yet" (API 404).
+- No catalogue counts. The only numbers are the user's own (saved titles, chosen services).
+- Everything personal (edition, services, lens, saved ids, alerts) stays in AsyncStorage (`src/lib/prefs.tsx`);
+  requests carry only public filters.
+- Demo servers (`sample: true`) show a "Sample data" note on every data screen.
+- Reduce Motion turns off the hero drift, the live strip scroll and the poster lift.
+
+## Not built yet
+
+- Push notifications (needs a push service + server-side subscriptions; alerts are in-app for now).
+- Store builds: `npx eas-cli@latest build` needs the founder's Expo account, bundle ids `tv.sofo.app`, icons.
+- Share cards, widgets, the season/episode level and US Ask intent parsing (the site's `/us/search`).
+
+`src/api/types.ts` is a copy of the site's `lib/app-api/types.ts` — change both together.

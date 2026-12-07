@@ -111,3 +111,13 @@ Bu ma'lumot ikki xil ishlatiladi:
    - **Kattaroq SA tarifi.** AQSh katalogi katta. 6 sahifa (120 ta mashhur nom) faqat boshlanish uchun yetadi.
 3. **Scheduled task.** Coolify'da `pnpm selfhost:refresh:us` ni TR'dan keyin qo'ying, masalan `47 3 * * *`. Bu buyruq faqat ichki bazaga yozadi. Tashqi deploy'ga `pnpm ingest:push -- --region=us --target=<domen>` bilan yuboriladi.
 4. **Tekshirish.** `/api/mcp` ga `where_to_watch` so'rovini `country: "US"` bilan yuboring. Javobda AQSh servislari va `checked_at` bo'lishi kerak. Saytda: `/us/spanish-audio` ro'yxati to'ladi, `sitemap.xml` da `/us/movie/…` URL'lari chiqadi, `pnpm smoke -- --base=<domen>` US tekshiruvlari yashil.
+
+## 11. Mobil ilova (Expo) — do'konga chiqarish (2026-12-07)
+
+Kod tayyor: `mobile/` (qarang `mobile/README.md`). Sizdan kerak:
+- Expo hisobi (expo.dev) va `npx eas-cli@latest login`; Apple Developer (99 $/yil) va Google Play Console (25 $ bir marta).
+- Bundle id: `tv.sofo.app` (iOS va Android) — boshqasini xohlasangiz `mobile/app.json`.
+- Ilova ikonkasi va splash (hozir Expo standart rasmlari) — logo asosida tayyorlash.
+- EAS env: `EXPO_PUBLIC_SOFO_API=https://<production domen>` (saytning `/api/app/v1/*` ishlashi kerak).
+- Build: `cd mobile && npx eas-cli@latest build --platform all` → TestFlight / Play internal testing.
+- Push xabarlar hali yo'q (alertlar ilova ichida): push xizmati tanlansa, keyingi bosqich.

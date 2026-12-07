@@ -82,6 +82,10 @@ export async function getHomeData(e: Edition) {
     orderBy: [{ popularity: "desc" }, { id: "asc" }],
     take: 6,
   });
+  // Same ranking as the title page's short answer: a subscription is ranked by the service's plan price.
+  const plans = new Map(
+    (await db.serviceCountry.findMany({ where: { countryCode: e.country }, select: { serviceId: true, priceFrom: true } })).map((r) => [r.serviceId, r.priceFrom ? Number(r.priceFrom) : null]),
+  );
   const spotlight: SpotlightItem[] = spotlightRows.flatMap((row) => {
     const card = toCard(row);
     if (!card) return [];
@@ -89,7 +93,7 @@ export async function getHomeData(e: Edition) {
       serviceSlug: o.service.slug,
       serviceName: o.service.name,
       type: o.type,
-      price: o.price ? Number(o.price) : null,
+      price: o.price ? Number(o.price) : (plans.get(o.serviceId) ?? null),
       currency: o.currency,
       url: o.url,
       audio: o.languages.find((l) => l.kind === "audio")?.status ?? "unknown",
