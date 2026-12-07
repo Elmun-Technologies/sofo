@@ -19,6 +19,8 @@ const BRIDGE_TR = "Sofo Tatbikat Köprü";
 const SERIES_ID = 990_000_125;
 const SERIES_EN = "Sofo Drill Dizi";
 const DAY = 86_400_000;
+/** The page body only: the sitewide live ticker (header) may name any recently changed title. */
+const main = (html: string) => html.slice(html.indexOf("<main"), html.indexOf("</main>"));
 
 async function sql<T>(text: string, ...params: unknown[]): Promise<T[]> {
   const file = openSqliteFile(dbPath);
@@ -216,9 +218,9 @@ test("Spanish-audio hub and /us home list the US title; filters narrow and are n
   const hulu = await (await request.get("/us/spanish-audio?service=hulu")).text();
   expect(hulu).toContain(NAME);
   // Peacock carries the title with English audio only.
-  const peacock = await (await request.get("/us/spanish-audio?service=peacock")).text();
+  const peacock = main(await (await request.get("/us/spanish-audio?service=peacock")).text());
   expect(peacock).not.toContain(NAME);
-  expect(await (await request.get("/us/spanish-audio?type=series")).text()).not.toContain(NAME);
+  expect(main(await (await request.get("/us/spanish-audio?type=series")).text())).not.toContain(NAME);
 
   const home = await (await request.get("/us")).text();
   expect(home).toContain(NAME);
@@ -226,7 +228,7 @@ test("Spanish-audio hub and /us home list the US title; filters narrow and are n
 });
 
 test("Turkish-series hub: Turkish originals only, language and type filters, breadcrumbs, /us home row", async ({ request }) => {
-  const page = async (q = "") => (await request.get(`/us/turkish-series${q}`)).text();
+  const page = async (q = "") => main(await (await request.get(`/us/turkish-series${q}`)).text());
   const series = await page();
   expect(series.match(/<h1[\s>]/g)?.length).toBe(1);
   expect(series).toContain(SERIES_EN);
@@ -254,7 +256,7 @@ test("Turkish-series hub: Turkish originals only, language and type filters, bre
 });
 
 test("Free hub: free/ads offers only; type, service and Spanish-audio filters", async ({ request }) => {
-  const page = async (q = "") => (await request.get(`/us/free${q}`)).text();
+  const page = async (q = "") => main(await (await request.get(`/us/free${q}`)).text());
   const all = await page();
   expect(all.match(/<h1[\s>]/g)?.length).toBe(1);
   expect(all).toContain('"@type":"FAQPage"');
@@ -297,7 +299,7 @@ test("Ask sofo: one title's answer under service / free / language, list questio
   // A list question: filters only, a hub link with the same filters.
   const list = await ask("turkish series with english subtitles");
   expect(list.text).toContain(SERIES_EN);
-  expect(list.text).not.toContain(NAME);
+  expect(main(list.text)).not.toContain(NAME);
   expect(list.html).toContain('href="/us/turkish-series?language=english-subtitles"');
 
   const empty = await ask("");

@@ -71,6 +71,13 @@ Qaror va sabablar: `docs/adr/0001-tech-stack.md`, `docs/adr/0002-cloudflare-d1.m
 - Har bir title sahifasida `hreflang` (tr, en, x-default).
 - Slug: lotin, kichik harf, defis; TR harflari transliteratsiya (ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u).
 
+## Design v4 "Live cinema" (2026-12-07 — v3 ranglari o'rniga)
+
+Founder (2026-12-06): v3 och bento "soxta" ko'rindi — raqobat kuchli, saytni jonli qilib qayta qur (savolsiz). v3 tuzilmasi va komponentlari qoladi; material va harakat o'zgardi. To'liq qoidalar: `docs/design-system.md` (v4).
+- Dark-first tokenlar: page #0A0B0D, panel #131418 (`bento`), kino orollari `bg-cinema island` (#060708 + rim), text-2 #B6BAC4, text-3 #959BA7 (AA), accent-text #FF8A5C. Hard-code och rang (`bg-white`, `#F1F2F4`) taqiqlangan — tokenlar; oq faqat pill tugma/tab va edition chip.
+- Jonlilik: sitewide **Live ticker** (`components/live/live-ticker.tsx` + `lib/queries/live.ts`, faqat haqiqiy `availability_event`, 3 tadan kam bo'lsa yo'q), scroll reveal (faqat transform — opacity emas, aks holda Lighthouse kontrast xatosi), Ken Burns hero/backdrop, poster lift + to'q sariq glow, pointer spotlight (`components/live/spotlight.tsx`), suzuvchi shisha mobil tab bar (body pb 84px, sticky CTA undan yuqorida), onboarding aksenti. Hammasi `prefers-reduced-motion`ni hurmat qiladi.
+- E2E: US hub "yo'q" tekshiruvlari faqat `<main>` ichida (ticker istalgan nomni ko'rsatishi mumkin). Tekshiruv: unit 403, E2E 104/104, smoke 98/98, Lighthouse mobil a11y 100 (6 sahifa), CLS 0.
+
 ## Design v3 "Cinema bento" (2026-12-05 — DS4 ko'rinishi o'rniga)
 
 Founder qarori (2026-12-05): QClay deck uslubidagi v3 maket tasdiqlandi (https://claude.ai/artifact/33GnGBsafVNxtQBbEfqiui). To'liq qoidalar: `docs/design-system.md` (v3 bo'limi). DS4 tuzilmasi (Catalogue mega-menyu, filtr paneli, title tablar) qoladi, ko'rinish o'zgaradi.

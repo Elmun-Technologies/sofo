@@ -1,4 +1,53 @@
-# Sofo design system — v3 "Cinema bento" (2026-12-05, current)
+# Sofo design system — v4 "Live cinema" (2026-12-07, current)
+
+Founder brief (2026-12-06): the v3 light bento "looked fake" — the market is crowded and only a strong,
+systematic, *alive* UX wins; keep the QClay structure, make it feel like a real product (reference: the
+founder's dark mobile apps — near-black surfaces, rounded graphite cards, white pill actions, one accent
+colour, floating glass tab bar, full-bleed imagery). v4 keeps every v3 layout and component and changes
+the material and the motion.
+
+## Tokens (app/globals.css `@theme`)
+
+- **Dark-first.** `page #0A0B0D` (html background), `panel #131418` (`bento` and `bento-stack > .wrap`, with a
+  5 % white inset rim), `cinema #060708` (dark islands → `bg-cinema island`: deepest black + 7 % rim + drop
+  shadow). Surfaces `#1A1B20 / #222329 / #2C2E35`, hairlines white 8 % / 16 %.
+- **Text.** `text #F5F6F8`, `text-2 #B6BAC4`, `text-3 #959BA7` (≥ 4.5:1 on panel and every surface).
+  `accent-text #FF8A5C` (orange as text). Semantic: dub `#6B9BFF`, available `#3DDC97`, leaving `#FBBF24`,
+  free `#B197FC`. Pastel tile tints became dark washes (`#1E1833` violet, `#0F2A1C` green, `#2A210D` amber,
+  `orange-deep #241109`).
+- **Actions.** Orange stays the only CTA colour (dark text `#111317`). Neutral primary = white pill
+  (`bg-text text-ink`), active segments/tabs = white pill; inactive = `bg-surface`.
+- `theme-dark` still exists (deeper base) for islands; `bento-page` adds the ambient glow (orange top-left,
+  blue top-right radial washes). `glass` = graphite 78 % + blur. Viewport `themeColor #0A0B0D`, `color-scheme: dark`.
+- Never hard-code light fills (`bg-white`, `#F1F2F4`, `#111317` as a background): use tokens so islands,
+  panels and future light editions keep working. White is allowed for pill actions and edition chips only.
+
+## Life (motion and real-time)
+
+1. **Live ticker** (`components/live/live-ticker.tsx`, `lib/queries/live.ts`): under the header on every
+   TR and US page — the latest real `availability_event` lines (added / + dub / + subtitles / leaving / left,
+   edition language only, one per title × type), slow marquee, pauses on hover/focus, static under reduced
+   motion, hidden with fewer than 3 events. The "LIVE" label links to New & leaving. Data only — no invented
+   activity.
+2. **Scroll reveal**: `bento-stack` children, `.bento` panels and `.reveal` rise into place via CSS view
+   timelines (transform only — never opacity, so content and contrast audits stay intact).
+3. **Ken Burns** (`kenburns`): the active hero slide and title-page backdrops drift slowly (18 s).
+4. **Poster lift**: cards rise 4 px with an orange glow on hover (fine pointers only).
+5. **Spotlight** (`components/live/spotlight.tsx`): a soft light follows the cursor over panels
+   (desktop, fine pointer, motion allowed).
+6. **Floating tab bar**: mobile tabs are a glass pill 10 px above the bottom edge; the active tab is a
+   lit cell with an orange icon. The sticky title CTA floats above it. Body padding 84 px on phones.
+7. **Onboarding**: split heading with the last word in orange, orange progress and radio states, panel
+   with an orange glow; all dialogs use the same panel.
+8. Everything respects `prefers-reduced-motion`.
+
+Verified (2026-12-07): unit 403, E2E 104/104, demo smoke 98/98, Lighthouse mobile a11y 100 on home, film,
+series, dub hub, /us, /us/spanish-audio; perf 75–96 (demo images), CLS 0; 16 page types re-checked
+on desktop, no overflow.
+
+---
+
+# Archive: v3 "Cinema bento" (2026-12-05) — layouts still current, colours superseded by v4
 
 Founder brief (2026-12-04/05): the site must look global and dense, with as much as possible on the first desktop
 screen. Style source: the QClay capabilities deck (light display type with one bold word, rounded bento
