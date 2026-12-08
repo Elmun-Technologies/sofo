@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { submitReport, type ReportState } from "@/app/actions/report";
 import { buttonClass } from "@/components/ui/button";
 
@@ -17,6 +17,9 @@ export function ReportButton({ titleId, titleName, offers }: { titleId: number; 
   const ref = useRef<HTMLDialogElement>(null);
   const [state, action, pending] = useActionState<ReportState, FormData>(submitReport, null);
   const [open, setOpen] = useState(false);
+  // Unique per instance: a title page can render the button twice (duplicate ids break aria-labelledby).
+  // The form stays in the SSR HTML — the no-JS POST path needs it.
+  const headingId = useId();
 
   useEffect(() => {
     if (open) ref.current?.showModal();
@@ -31,12 +34,12 @@ export function ReportButton({ titleId, titleName, offers }: { titleId: number; 
       <dialog
         ref={ref}
         onClose={() => setOpen(false)}
-        aria-labelledby="report-dialog-heading"
+        aria-labelledby={headingId}
         className="m-auto w-full max-w-md rounded-panel border border-hairline-strong bg-surface p-0 text-text shadow-pop backdrop:bg-black/70 backdrop:backdrop-blur-sm max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none"
       >
         <form action={action} className="p-5">
           <div className="flex items-start gap-3">
-            <h2 id="report-dialog-heading" className="text-h3 flex-1">
+            <h2 id={headingId} className="text-h3 flex-1">
               What&apos;s wrong with “{titleName}”?
             </h2>
             <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="text-text-2">

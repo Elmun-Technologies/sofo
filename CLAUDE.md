@@ -139,6 +139,7 @@ Founder qarori (2026-11-25): DS3 "Netflix shabloni"dek ko'rindi. Yangi yo'nalish
 - 2026-12-04 SEO spot-audit (`scripts/seo-audit.py`, drill vositasi): 18 public sahifada one-h1/sarlavha ierarxiyası/lang/title/JSON-LD turlari/img-alt yashil; title sahifalari to'la OG+twitter+canonical+hreflang. Demo `noindex` guard'i non-title sahifalarda OG/canonical yo'qligining sababi — xato emas. **404 upstream regresiyasi:** mos kelgan route'dagi `notFound()` SSR'da bo'sh `<html id="__next_error__">` shell qaytaradi ([lang]/not-found.tsx faqat hidratatsiyada ko'rinadi; mos kelmayan URL esa to'la custom `app/global-not-found.tsx` bilan keladi) — Next 16.3.0+ upstream xatosi (next.js #99287, #100596; fix PR #98583/#98455 open), ≤16.2.11'da ishlagan; patch qilmaymiz, upstream fix kutiladi.
 - 2026-12-04 indexed-rejim SEO: `robots.txt` va layout `robots` **build-time bake** — demo/indexed rejimlar alohida build talab qiladi (rejim aralashsa demo smoke 6 fail). Layout'da default OG qo'shildi (`openGraph: website + /og-default.png`, `twitter: summary`) — title'ga kirmagan sahifalarda ham OG to'la; title sahifalarida `twitter: summary_large_image` aniq berildi. Default kartochka `scripts/seo/og-default.tsx` (next/og + brend fontlar) → `public/og-default.png`. Indexed smoke 42/42 (robots `Sitemap:` qatori + sitemap URL 200-indexable), probe indexed 18/18.
 - 2026-12-04 smoke OG qamrovi: `pnpm smoke` endi `/og-default.png` 200, non-title sahifalarda `og:image` borligi **va** uning 200 qaytarishi, title sahifalarida per-title og:image + `summary_large_image` tekshiradi (demo 62, indexed 55). `SHARE_CARD_RENDER=true` lokal drill: satori real render ishlaydi (og 1200×630, story 1080×1920; 0.3–0.7 s izolyatsiyada, 4-parallel da ~1.4 s; RSS ~786 MB bounded) — Freebuff'da off qoladi. Upstream 404 fix (#98583) hali open.
+- 2026-12-08 SEO audit (indexed build, e2e DB): `python3 scripts/seo-audit.py BASE --sitemap` now covers TR + 10 US pages + every sitemap URL (59 pages) and also checks meta description, canonical = own URL, `html lang` per edition (tr / en-US / en) and duplicate titles/descriptions across indexable pages → 0 failures. Fixed: edition picker `/` had no OG/twitter card; report dialog heading had a fixed `id` repeated when a title page renders the button twice (now `useId`; the form stays in the SSR HTML for the no-JS POST). New optional env `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` / `YANDEX_SITE_VERIFICATION` (`lib/site.ts#siteVerification`, unit-tested). Indexed smoke 112/112, unit 420.
 
 ## Key documents
 
@@ -167,6 +168,9 @@ SOFO_DEMO_DATA=         # Sites var — 0 once real data is loaded
 SOFO_SQLITE_PATH=       # self-host only (Docker default /data/sofo.db); unset = Cloudflare D1
 APP_APPLE_TEAM_ID=      # optional: serves /.well-known/apple-app-site-association (app universal links)
 APP_ANDROID_SHA256=     # optional: comma-separated signing cert SHA-256s → /.well-known/assetlinks.json
+GOOGLE_SITE_VERIFICATION= # optional (build + runtime): Search Console HTML-tag token → <meta> on every root layout (lib/site.ts#siteVerification)
+BING_SITE_VERIFICATION=   # optional: Bing Webmaster token → msvalidate.01
+YANDEX_SITE_VERIFICATION= # optional: Yandex Webmaster token
 STREAMING_AVAILABILITY_API_KEY=
 TMDB_API_KEY=
 NEXT_PUBLIC_SITE_URL=

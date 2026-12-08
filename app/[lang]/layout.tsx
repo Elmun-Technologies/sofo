@@ -14,7 +14,7 @@ import { getServices } from "@/lib/catalog";
 import { getEdition } from "@/lib/editions";
 import { getMegaMenu } from "@/lib/queries/mega-menu";
 import { manrope, nunito } from "@/lib/fonts";
-import { DEMO_DATA, SITE_NAME, siteUrl } from "@/lib/site";
+import { DEMO_DATA, SITE_NAME, siteUrl, siteVerification } from "@/lib/site";
 import "../globals.css";
 
 // No build-time params (D1 isn't reachable during the build — ADR 0002). Returning [] still makes the
@@ -40,6 +40,7 @@ export const metadata: Metadata = {
     images: [{ url: "/og-default.png", width: 1200, height: 630, alt: "sofo — nerede izlenir?" }],
   },
   twitter: { card: "summary" },
+  ...siteVerification(),
   ...(DEMO_DATA ? { robots: { index: false, follow: false } } : {}),
 };
 

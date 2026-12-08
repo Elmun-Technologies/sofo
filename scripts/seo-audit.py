@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """SEO/semantics spot-audit probe (phase 22, drill tooling — run with python3, not part of CI).
 
+Usage: python3 scripts/seo-audit.py BASE [--sitemap]  (TR + US pages; --sitemap adds every sitemap URL)
+
 Checks per page: exactly one <h1>, no skipped heading levels, og:/twitter meta, canonical/hreflang,
 JSON-LD parses with expected @types, images carry alt text. Prints PASS/FAIL lines and a summary.
 """
@@ -11,8 +13,22 @@ import sys
 from html.parser import HTMLParser
 from urllib.parse import urljoin
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3000"
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+FLAGS = {a for a in sys.argv[1:] if a.startswith("--")}
+BASE = ARGS[0] if ARGS else "http://127.0.0.1:3000"
+US_PAGES = ["/us", "/us/movies", "/us/series", "/us/anime", "/us/spanish-audio", "/us/turkish-series", "/us/free", "/us/public-domain", "/us/new-and-leaving", "/us/search"]
 PAGES = ["/tr", "/tr/filmler", "/tr/diziler", "/tr/anime", "/tr/cocuk", "/tr/turkce-dublaj", "/tr/turkce-altyazi", "/tr/yeni-ve-ayrilanlar", "/tr/fragmanlar", "/tr/yakinda-dijitalde", "/tr/netflix", "/tr/film/vahsi-robot", "/tr/dizi/arcane", "/tr/hakkinda", "/tr/gizlilik", "/tr/ara", "/tr/listem", "/tr/turkce-dublaj/pixar-filmleri-hangi-platformda"]
+
+PAGES += US_PAGES
+
+
+def expected_lang(path):
+    if path.startswith("/us"):
+        return "en-US"
+    if path.startswith("/tr"):
+        return "tr"
+    return "en"
+
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 
@@ -94,7 +110,17 @@ def fetch(path):
     return r.stdout
 
 
+if "--sitemap" in FLAGS:
+    # --sitemap: also audit every URL the sitemap lists (indexed builds only; demo sitemaps are empty).
+    sm = fetch("/sitemap.xml")
+    for loc in re.findall(r"<loc>([^<]+)</loc>", sm):
+        path = "/" + loc.split("/", 3)[3] if loc.count("/") >= 3 else "/"
+        if path not in PAGES:
+            PAGES.append(path)
+
 results = []
+seen_titles = {}
+seen_descs = {}
 for page in PAGES:
     html = fetch(page)
     p = PageParser()
@@ -132,9 +158,14 @@ for page in PAGES:
         "canonical": bool(canonical) if not noindex else True,
         "jsonld parses": ld_ok,
         "img alt": p.imgs == 0 or p.imgs_no_alt == 0,
-        "html lang": p.lang == "tr",
+        "html lang": p.lang == expected_lang(page),
+        "meta description": bool(p.metas.get("description")) if not noindex else True,
+        "canonical is self": (canonical or "").split("?")[0].rstrip("/").endswith(page.split("?")[0].rstrip("/")) if canonical and not noindex else True,
         "title tag": bool(p.title and p.title.strip()),
     }
+    if not noindex:
+        seen_titles.setdefault((p.title or "").strip(), []).append(page)
+        seen_descs.setdefault(p.metas.get("description") or "", []).append(page)
     results.append((page, checks, p, ld_types, canonical, og_title))
     fails = [k for k, v in checks.items() if not v]
     print(f"== {page}: {'OK' if not fails else 'FAIL ' + ', '.join(fails)}")
@@ -143,7 +174,10 @@ for page in PAGES:
     if og_title:
         print(f"   og:title={og_title[:60]}")
 
-total_fail = sum(1 for _, c, *_ in results for v in c.values() if not v)
+dupes = [(k, v) for k, v in list(seen_titles.items()) + list(seen_descs.items()) if k and len(v) > 1]
+for text, pages in dupes:
+    print(f"DUPLICATE title/description on indexable pages {pages}: {text[:70]!r}")
+total_fail = sum(1 for _, c, *_ in results for v in c.values() if not v) + len(dupes)
 print(f"\nSUMMARY: {total_fail} failed checks across {len(results)} pages")
 
 # 404 spot-check (phase 22): routing-level unmatched URL must serve the custom global

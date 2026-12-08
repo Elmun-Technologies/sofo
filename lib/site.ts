@@ -19,3 +19,22 @@ const DEFAULT_SITE_URL = "https://site-ba9127d751304bfab1b5d5927e2fbb88.freebuff
 export function siteUrl(): URL {
   return new URL(process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL);
 }
+
+/**
+ * Search-engine ownership tags (Google Search Console, Bing Webmaster Tools, Yandex Webmaster) for every
+ * root layout. Set the token each console gives for the "HTML tag" method; unset → no tag. Read when the
+ * layouts are built, so set them for the build (Coolify: build + runtime). DNS verification needs none.
+ */
+export function siteVerification(env: Record<string, string | undefined> = process.env) {
+  const google = env.GOOGLE_SITE_VERIFICATION?.trim();
+  const yandex = env.YANDEX_SITE_VERIFICATION?.trim();
+  const bing = env.BING_SITE_VERIFICATION?.trim();
+  if (!google && !yandex && !bing) return {};
+  return {
+    verification: {
+      ...(google ? { google } : {}),
+      ...(yandex ? { yandex } : {}),
+      ...(bing ? { other: { "msvalidate.01": bing } } : {}),
+    },
+  };
+}

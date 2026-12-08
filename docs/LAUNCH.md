@@ -29,7 +29,7 @@ Kod, testlar, hujjatlar va do'kon materiallari tayyor. Quyidagilarni men qila ol
 | A4 | Scheduled Tasks: `pnpm selfhost:refresh` (`17 3 * * *`), `pnpm selfhost:refresh:us` (`47 3 * * *`), `pnpm selfhost:backup` (`47 2 * * *`). Ixtiyoriy: `pnpm alerts:dispatch` har soatda (Telegram bog'lash tezroq tasdiqlanadi; alertlar baribir refresh oxirida yuboriladi) | §0.6, §10 |
 | A5 | US + public domain metadata: `pnpm ingest:push -- --source=pd --target=<domen>` bir marta | §9 |
 | A6 | Tekshiruv: konteynerda `pnpm smoke -- --base=http://localhost:3000` (hammasi ✓) | §0.7 |
-| A7 | Domen `sofo.tv` + HTTPS, Search Console, `sitemap.xml` yuborish | §2 |
+| A7 | Domen `sofo.tv` + HTTPS, Search Console (+ Bing / Yandex Webmaster), `sitemap.xml` yuborish. Tasdiqlash: DNS TXT yozuvi **yoki** HTML-tag usuli — Coolify env `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` / `YANDEX_SITE_VERIFICATION` (build + runtime, faqat token qiymati), keyin redeploy | §2 |
 | A8 | Env: `NEXT_PUBLIC_GA_ID` (GA4), `TELEGRAM_BOT_TOKEN` + `ALERTS_SECRET`; ilova build'dan keyin `APP_APPLE_TEAM_ID`, `APP_ANDROID_SHA256` | §3, §11 |
 
 ### B. Hisoblar va yuridik (siz)

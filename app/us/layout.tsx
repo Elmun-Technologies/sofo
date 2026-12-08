@@ -11,7 +11,7 @@ import { manrope, nunito } from "@/lib/fonts";
 import { getLiveChanges } from "@/lib/queries/live";
 import { getMegaMenu } from "@/lib/queries/mega-menu";
 import { US_EDITION, usPaths } from "@/lib/us/edition";
-import { DEMO_DATA, SITE_NAME, siteUrl } from "@/lib/site";
+import { DEMO_DATA, SITE_NAME, siteUrl, siteVerification } from "@/lib/site";
 import "../globals.css";
 
 /**
@@ -25,6 +25,7 @@ export const metadata: Metadata = {
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US", images: [{ url: "/og-default.png", width: 1200, height: 630, alt: "sofo — where to watch, legally" }] },
   twitter: { card: "summary" },
+  ...siteVerification(),
   ...(DEMO_DATA ? { robots: { index: false, follow: false } } : {}),
 };
 
