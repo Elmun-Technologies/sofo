@@ -15,9 +15,17 @@ COPY . .
 ARG NEXT_PUBLIC_SITE_URL
 ARG NEXT_PUBLIC_GA_ID
 ARG SOFO_DEMO_DATA=0
+# Search-engine ownership tags: "/" is prerendered at build, so the tokens must reach the build too
+# (set them in Coolify as build + runtime variables; empty = no tag).
+ARG GOOGLE_SITE_VERIFICATION
+ARG BING_SITE_VERIFICATION
+ARG YANDEX_SITE_VERIFICATION
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_PUBLIC_GA_ID=$NEXT_PUBLIC_GA_ID \
-    SOFO_DEMO_DATA=$SOFO_DEMO_DATA
+    SOFO_DEMO_DATA=$SOFO_DEMO_DATA \
+    GOOGLE_SITE_VERIFICATION=$GOOGLE_SITE_VERIFICATION \
+    BING_SITE_VERIFICATION=$BING_SITE_VERIFICATION \
+    YANDEX_SITE_VERIFICATION=$YANDEX_SITE_VERIFICATION
 RUN pnpm build
 
 # Run: slim image + OpenSSL (Prisma's query engine links libssl) and CA certificates.

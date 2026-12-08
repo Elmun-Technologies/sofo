@@ -1,6 +1,6 @@
 # Sofo — topshirish ro'yxati (founder tomonidan qilinadigan ishlar)
 
-**Qisqa tartib: `docs/LAUNCH.md`** (2026-12-07, kod yakunlangan; qadamlar ketma-ketligi va kim bajaradi).
+> **2026-12-08: amaldagi yo'riqnomalar — [`docs/instructions/`](instructions/README.md)** (bosqichma-bosqich, yangilangan). Qisqa ro'yxat: `docs/LAUNCH.md`. Holat va topilmalar: `docs/STATUS.md`. Bu fayl tarixiy batafsil tavsif sifatida qoladi; farq bo'lsa `instructions/` to'g'ri.
 
 Kod va UI tayyor holatga keltirildi (DS3, `docs/design-system.md`). Quyidagilar **faqat sizning tomoningizdan** bog'lanadi — har biri uchun: nima kerak, qayerga qo'yiladi, nimani ochadi.
 
@@ -8,7 +8,7 @@ Kod va UI tayyor holatga keltirildi (DS3, `docs/design-system.md`). Quyidagilar 
 
 2026-11-25 dagi tarixiy Docker sinovi: build → konteyner → migratsiya → 314 nom yuklandi → restart'dan keyin saqlangan. 2026-12-04 QA lokal Node/SQLite'da o'tkazildi; hozirgi Docker image qayta sinalmagan (natijalar: [QA](qa-2026-12-04.md)).
 
-1. **Coolify → Projects → + New → Resource → Public Repository:** `https://github.com/Elmun-Technologies/sofo`, branch `main`, build pack **Dockerfile**, port **3000**.
+1. **Coolify → Projects → + New → Resource → Public Repository:** `https://github.com/Elmun-Technologies/sofo`, branch `main` (avval `claude/laughing-planck-n1fm5o` ni `main` ga birlashtiring), build pack **Dockerfile**, port **3000**.
 2. **Persistent Storage:** volume, destination path `/data` (baza `sofo.db` shu yerda — o'chirsangiz ma'lumot yo'qoladi).
 3. **Environment variables** (tokenlar 32+ belgi, tasodifiy):
    - `SOFO_DEMO_DATA=0` — build va runtime;
@@ -23,7 +23,7 @@ Kod va UI tayyor holatga keltirildi (DS3, `docs/design-system.md`). Quyidagilar 
 
 **v3 release (2026-12-06):** v3 "Cinema bento" dizayni `main` ga birlashtirildi. Agar Coolify'da auto-deploy (webhook) yoqilmagan bo'lsa: Coolify → sofo-web → **Redeploy**. Deploy'dan keyin: (1) Terminal → `pnpm smoke -- --base=http://localhost:3000` (`--demo`siz — 66 tekshiruv; production headerlari ham tekshiriladi); (2) brauzerda `/tr`, bitta film, `/tr/filmler`, `/tr/ara?q=...` ochib ko'ring; (3) PageSpeed Insights'da real domen bilan mobil o'lchang (lokal demo o'lchovlari `/sample` rasmlari sabab past va shovqinli). Agar baza hali bo'sh bo'lsa — 6-qadam (`pnpm selfhost:refresh`).
 
-Zaxira: `pnpm selfhost:backup` (online, tekshirilgan, default 7 nusxa); kunlik task va off-server nusxa sozlang. Ishlayotgan SQLite faylini oddiy ko'chirmang — WAL yozuvlari tushib qolishi mumkin. Tekshirish va xavfsiz tiklash: [backup runbook](selfhost-backup.md). Limit: Streaming Availability oyiga 1 000 so'rov; kunlik ishga tushirish ~540/oy.
+Zaxira: `pnpm selfhost:backup` (online, tekshirilgan, default 7 nusxa); kunlik task va off-server nusxa sozlang. Ishlayotgan SQLite faylini oddiy ko'chirmang — WAL yozuvlari tushib qolishi mumkin. Tekshirish va xavfsiz tiklash: [backup runbook](selfhost-backup.md). Limit: Streaming Availability oyiga 1 000 so'rov; TR kunlik `selfhost:refresh` ≈ 840–930/oy, US bilan birga limitdan oshadi → TR uchun `selfhost:refresh:shared` (instructions/02 §4).
 
 ## 0b. Zaxira yo'l — Freebuff Sites (ADR 0002)
 
@@ -39,13 +39,13 @@ Zaxira: `pnpm selfhost:backup` (online, tekshirilgan, default 7 nusxa); kunlik t
 | `STREAMING_AVAILABILITY_API_KEY` (Movie of the Night; RapidAPI bo'lsa `STREAMING_AVAILABILITY_API_URL` ham) | xuddi shunday | Servis × til × narx (`pnpm ingest:availability`); TR qamrovi tekshirildi — `docs/research/2026-11-25-streaming-availability-tr.md` (TOD/tabii/Exxen/Gain yo'q) |
 | `data/titles.csv` ro'yxati (`tmdb_id,type`) | repo | Qaysi nomlar ingest bo'ladi |
 | Production DB'ga haqiqiy ingest tushgach `SOFO_DEMO_DATA=0` | Sites o'zgaruvchisi | Demo banner o'chadi, `noindex` olinadi, sitemap to'ladi |
-| Streaming Availability tarifi: hozir oyiga 1 000 so'rov | movieofthenight.com | Kunlik katalog yangilash ~540/oy; 500+ nom uchun pullik tarif kerak bo'ladi |
+| Streaming Availability tarifi: hozir oyiga 1 000 so'rov | movieofthenight.com | TR kunlik ≈ 840–930/oy; TR + US birga — `selfhost:refresh:shared` yoki pullik tarif (instructions/02 §4) |
 
 ## 2. Domen va hosting
 
-- `sofo.tv` (+ sub-domenlar 301 → `sofo.tv/{bo'lim}`, CLAUDE.md ro'yxati) — ro'yxatdan o'tkazish va Freebuff Sites'ga ulash.
+- `sofo.tv` (+ sub-domenlar 301 → `sofo.tv/{bo'lim}`, CLAUDE.md ro'yxati) — ro'yxatdan o'tkazish va Coolify'ga ulash (instructions/03 §1; Freebuff Sites — faqat zaxira yo'l).
 - `NEXT_PUBLIC_SITE_URL=https://sofo.tv` (canonical, hreflang, sitemap, OG uchun).
-- Sites secretlari: `SETUP_TOKEN`, `ADMIN_USER`, `ADMIN_PASSWORD` (aks holda `/admin` production'da 404), `CRON_SECRET`, `ALERTS_SECRET`.
+- Coolify env (Freebuff'da Sites secretlari): `SETUP_TOKEN`, `ADMIN_USER`, `ADMIN_PASSWORD` (aks holda `/admin` production'da 404), `ALERTS_SECRET` (`CRON_SECRET` — eski zaxira).
 - Deploy tartibi — CLAUDE.md "Deploy" bo'limi; sxema o'zgarsa `POST /api/setup {"action":"migrate"}`.
 - Google Search Console: domenni tasdiqlash, `sitemap.xml` yuborish, indeksatsiya bosqichlari 100 → 250 → 500.
 
@@ -60,14 +60,14 @@ Zaxira: `pnpm selfhost:backup` (online, tekshirilgan, default 7 nusxa); kunlik t
 - Pochta qutilari ishlashi kerak: `hello@sofo.tv`, `partners@sofo.tv`, `privacy@sofo.tv` (sahifalarda ko'rsatilgan).
 - `/tr/gizlilik` (KVKK/GDPR) va shartlar matnini yurist ko'rib chiqishi kerak.
 - Tovar belgisi: TÜRKPATENT / EUIPO rasmiy qidiruvi (9/38/41/42 sinflar).
-- Servis logotiplari: hozir faqat 3 ta namuna fayl (`public/sample/lg-*.png`), qolganlari rangli matn belgisi. Rasmiy brend-kit'lar (Netflix, Prime Video, Disney+, HBO Max, TOD, tabii, Exxen, Gain) — ularning press sahifalaridan, foydalanish shartlariga rioya qilib.
+- Servis logotiplari: hozir faqat 3 ta namuna fayl (`public/sample/lg-*.png`), qolganlari rangli matn belgisi. Rasmiy brend-kit'lar (TR: Netflix, Prime Video, Disney+, HBO Max, Crunchyroll; US: Hulu, Peacock, Paramount+, Tubi, Pluto TV va boshqalar) — ularning press sahifalaridan, foydalanish shartlariga rioya qilib.
 - TMDB atributsiyasi (footer'da bor) — litsenziya shartlariga moslash.
 
 ## 5. Kontent va tasvirlar
 
 - Muharrir to'plamlari (`/admin/lists`) — hozir namuna. Haqiqiy to'plamlarni yozish (har biri noyob kirish matni, avtomatik AI matn yo'q).
 - Brend tasvirlari: edition tanlash sahifasi, About sahifasi uchun stok foto/illyustratsiya kerak bo'lsa — litsenziyali manba (Pexels/Unsplash) va API kaliti sizdan; hozir UI faqat poster/backdrop va tipografiyaga tayanadi, stok rasm shart emas.
-- Favicon / PWA ikonkalar to'plami (hozir logo komponenti; `app/icon` fayllari yo'q) va `og` default rasm — brend fayllaringiz bo'lsa qo'shiladi.
+- Favicon: `app/icon.svg` (logo) va default OG rasm `public/og-default.png` bor. Dizayner varianti bo'lsa almashtiriladi.
 
 ## 6. Server actionlar va reverse proxy
 

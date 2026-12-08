@@ -2,11 +2,13 @@
 
 **Every movie. Every service. Your language.**
 
-Sofo — film yoki serialni **qaysi legal servisda**, **qaysi davlatda** va **qaysi audio/subtitr tilida** ko'rish mumkinligini ko'rsatadigan qidiruv. Birinchi bozor — Türkiye (`/tr`, "Türkçe dublaj rehberi").
+Sofo — film yoki serialni **qaysi legal servisda**, **qaysi davlatda** va **qaysi audio/subtitr tilida** ko'rish mumkinligini ko'rsatadigan gid. Editionlar: **Türkiye** (`/tr`, "Türkçe dublaj rehberi") va **AQSh** (`/us`, Spanish audio, Turkish series, Free, Public domain). Mobil ilova (iPhone, iPad, Android) va AI assistentlar uchun MCP server.
 
 - Video saqlamaymiz — faqat rasmiy servisga yo'naltiramiz. Pirat havolalar yo'q.
-- Til ma'lumoti **hech qachon taxmin qilinmaydi**: `confirmed_yes` / `confirmed_no` / `unknown` → "Not confirmed by the service".
+- Til ma'lumoti **hech qachon taxmin qilinmaydi**: servis tasdiqlamasa → "Not confirmed by the service".
 - Har bir mavjudlik yozuvida `checked_at` ko'rsatiladi; har o'zgarish tarixga yoziladi.
+
+> **Founder uchun boshlash nuqtasi:** [`docs/instructions/`](docs/instructions/README.md) — deploy, ma'lumot, SEO, analytics, ilova, yuridik, MCP va muntazam ishlar bosqichma-bosqich. Holat, tekshiruvlar va topilmalar: [`docs/STATUS.md`](docs/STATUS.md). Qisqa ro'yxat: [`docs/LAUNCH.md`](docs/LAUNCH.md).
 
 <p>
   <img src="docs/screenshots/home-desktop.jpg" width="49%" alt="Bosh sahifa (desktop)">
@@ -19,37 +21,33 @@ Sofo — film yoki serialni **qaysi legal servisda**, **qaysi davlatda** va **qa
 
 > Skrinshotlardagi ma'lumotlar — **namuna** (seed). Haqiqiy ma'lumot TMDB + Streaming Availability ingest orqali keladi.
 
-**Demo:** https://site-ba9127d751304bfab1b5d5927e2fbb88.freebuff.page/tr — Freebuff Sites (production), namuna ma'lumot, `noindex`.
+> Skrinshotlardagi ma'lumotlar — **namuna** (seed). Haqiqiy ma'lumot TMDB + Streaming Availability ingest orqali keladi.
 
 ---
 
 ## Imkoniyatlar
 
-| Bo'lim | URL (TR) | Nima bor |
+| Bo'lim | URL | Nima bor |
 |---|---|---|
-| Bosh sahifa | `/tr` | Qidiruv, Top 10, "Just dubbed", ketayotganlar, anime/kids qatorlari, servislarim, to'plamlar, obuna |
-| Film / serial | `/tr/film/{slug}`, `/tr/dizi/{slug}` | **Qisqa javob** (deterministik), Stream/Rent/Buy, audio × subtitr matritsasi, mavjudlik tarixi + change log, treylerlar, cast (fotosiz), FAQ, JSON-LD (`Movie`/`TVSeries` + `WatchAction`) |
-| Sezon | `/tr/dizi/{slug}/sezon-{n}` | Qismlar, sezon darajasidagi til holati (noindex) |
-| Katalog | `/tr/filmler`, `/tr/diziler`, `/tr/anime` | URL-param filtrlar (janr, servis, audio, taklif, o'n yillik, saralash), mobil bottom sheet |
-| Til hublari | `/tr/turkce-dublaj`, `/tr/turkce-altyazi` | Tasdiqlangan dublaj/subtitrli nomlar, to'plamlar |
-| To'plam | `/tr/turkce-dublaj/{list}` | Muharrir yozgan kirish matni, raqamlangan ro'yxat |
-| Servis | `/tr/{netflix…gain}` | 8 servis: yangi, Top 10, dublajlilar, ketayotganlar, taqqoslash |
-| Kids | `/tr/cocuk` | Bolalar uchun, dublajli birinchi |
-| Yangi va ketayotganlar | `/tr/yeni-ve-ayrilanlar` | Haftalik kalendar, "Remind me" |
-| Treylerlar | `/tr/fragmanlar` | Faqat rasmiy YouTube (nocookie, click-to-load, autoplay o'chiq) |
-| Chiqish kuzatuvchisi | `/tr/yakinda-dijitalde` | Kinoteatr → raqamli → obuna → dublaj, taxmin "~" bilan |
-| Franshiza | `/tr/seri/{slug}` | Chiqish / hikoya tartibi |
-| Shaxs | `/tr/kisi/{slug}` | Initsiallar, filmografiya (noindex) |
-| Qidiruv | `/tr/ara` | `pg_trgm` + `unaccent` ("vahsi" = "Vahşi"), autocomplete, "Did you mean", "Request this title" |
-| My list | `/tr/listem` | Login'siz (localStorage), alertlar, servislarim, o'zgarishlar |
-| Alertlar | — | Email/Telegram obuna, dispetcher (kuniga max 3 Telegram, juma 18:00 dayjest) |
-| Admin | `/admin` | KPI, "Something wrong?" navbati (SLA 24 soat), TMDB bog'lash, to'plam muharriri, sahifa inventari |
-| SEO | `/sitemap.xml`, `/robots.txt` | Sifat darvozasi: faqat indekslanadigan sahifalar; hreflang; OG/Story rasmlari `/og|story/{edition}/{movie|tv}/{slug}` |
-| Huquqiy | `/tr/hakkinda`, `/tr/gizlilik` | KVKK cookie banner (rad etish — default), GA4 faqat roziligidan keyin |
+| Bosh sahifa | `/tr`, `/us` | Hero, Top 10, live changes (haqiqiy `availability_event`), last chance, coming to digital |
+| Film / serial | `/tr/film\|dizi/{slug}`, `/us/movie\|tv/{slug}` | **Qisqa javob**, "Where to watch" (eng arzon yo'l), audio × subtitr matritsasi, mavjudlik tarixi, sezonlar va qismlar, rasmiy treylerlar, cast, FAQ, JSON-LD (`Movie`/`TVSeries` + `WatchAction`) |
+| Katalog | `/tr/filmler\|diziler\|anime`, `/us/movies\|series\|anime` | Janr, servis, audio, taklif turi, saralash (filtrlar `noindex`) |
+| Til hublari | `/tr/turkce-dublaj`, `/tr/turkce-altyazi`, `/us/spanish-audio`, `/us/turkish-series` | Faqat tasdiqlangan til |
+| Bepul | `/us/free`, `/us/public-domain` | FAST servislar; 1931-yil filmlari 1 yanvar 2027 da o'zi ochiladi (Internet Archive pleyeri) |
+| Servislar | `/tr/{netflix, prime-video, disney-plus, hbo-max, crunchyroll}` | Yangi, Top 10, dublajlilar, ketayotganlar |
+| Yangi va ketayotganlar | `/tr/yeni-ve-ayrilanlar`, `/us/new-and-leaving` | Kunlik o'zgarishlar |
+| Boshqa (TR) | `/tr/cocuk`, `/tr/fragmanlar`, `/tr/yakinda-dijitalde`, `/tr/seri/{slug}`, `/tr/kisi/{slug}` | Kids, treylerlar, chiqish kuzatuvchisi, franshiza, shaxs |
+| Qidiruv | `/tr/ara`, `/us/search` (Ask sofo) | Trigram qidiruv ("vahsi" = "Vahşi"), US savol tahlili LLM'siz |
+| My list + alertlar | `/tr/listem` | Login'siz (localStorage), Telegram alertlar |
+| Admin | `/admin` | KPI, "Something wrong?" navbati, to'plam muharriri, sahifa inventari, AI chaqiruvlari |
+| AI | `/api/mcp`, `/llms.txt` | MCP server: `search_titles`, `where_to_watch`, `new_and_leaving` (TR + US) |
+| Ilova API | `/api/app/v1/*` | Read-only, mobil ilova uchun |
+| Mobil ilova | `mobile/` | Expo: Tonight, Ask, Browse, title, My list, Alerts, offline, share karta, mahalliy bildirishnomalar, widget |
+| SEO | `/sitemap.xml`, `/robots.txt` | Sifat darvozasi: faqat indekslanadigan sahifalar; hreflang `tr` ↔ `en-US` |
 
 ## Texnologiyalar
 
-Next.js 16 (App Router, ISR) · React 19 · TypeScript (strict) · Tailwind CSS v4 · **Cloudflare Workers (OpenNext) + D1 (SQLite) + Prisma 6** · Vitest. Hosting — Freebuff Sites. Qarorlar: [`docs/adr/0001-tech-stack.md`](docs/adr/0001-tech-stack.md), [`docs/adr/0002-cloudflare-d1.md`](docs/adr/0002-cloudflare-d1.md).
+Next.js 16 (App Router, ISR) · React 19 · TypeScript (strict) · Tailwind CSS v4 · **SQLite + Prisma 7** (production: Coolify + Docker, `better-sqlite3`, fayl `/data/sofo.db`; zaxira yo'l: Cloudflare Workers + D1) · Vitest · Playwright · Expo SDK 58 (ilova). Qarorlar: [`docs/adr/`](docs/adr/) (0001 stack, 0002 D1, **0003 self-host Coolify**).
 
 ## Ishga tushirish (lokal)
 
@@ -59,7 +57,7 @@ Talab: **Node 20+**, **pnpm 9**. Docker kerak emas — lokal D1 (SQLite) `.wrang
 pnpm install                 # bog'liqliklar + prisma generate
 cp .env.example .env.local   # ixtiyoriy kalitlar (TMDB, Telegram, admin…)
 pnpm db:migrate              # lokal D1 ← migrations/*.sql
-pnpm db:seed                 # namuna: 36 nom, 8 servis, sezonlar, tarix, to'plamlar
+pnpm db:seed                 # namuna ma'lumot: nomlar, servislar, sezonlar, tarix, to'plamlar
 pnpm dev                     # http://localhost:3000/tr
 ```
 
@@ -131,71 +129,42 @@ Admin: `.env.local` ga `ADMIN_USER` / `ADMIN_PASSWORD` qo'ying (developmentda ul
 |---|---|
 | `pnpm dev` / `pnpm build` / `pnpm start` | Next.js |
 | `pnpm lint` · `pnpm typecheck` · `pnpm test` | Tekshiruvlar (ESLint, tsc, Vitest) |
-| `pnpm db:migrate` | Lokal D1 migratsiyalari (`migrations/*.sql`) |
-| `pnpm db:seed` | Namuna ma'lumot lokal D1'ga (idempotent) |
-| `python3 scripts/d1/build-bundle.py` | Deploy uchun migratsiya + demo to'plami (`lib/generated/d1-bundle.ts`) |
-| `pnpm ingest:metadata` | TMDB → nomlar, lokalizatsiya, sezonlar, treylerlar, franshizalar |
-| `pnpm ingest:availability` | Streaming Availability → offerlar, tillar, tarix (diff → event) |
-| `pnpm search:bench` | 50 so'rovlik qidiruv testi (p95 < 150 ms) |
-| `pnpm seo:sync-pages` | Sahifa inventari → `page` jadvali |
-| `pnpm alerts:dispatch` | Alert dispetcheri (`--dry-run`, `--digest`) |
-
-Ingest flaglari: `-- --limit=50 --dry-run --file=data/titles.csv --edition=tr`. Nomlar ro'yxati: [`data/titles.csv`](data/titles.csv).
+| `pnpm test:e2e` · `pnpm test:app` | Brauzer testlari (sayt; ilovaning web build'i) |
+| `pnpm smoke -- --base=<url> [--demo]` | Istalgan deploy'ga qarshi HTTP smoke |
+| `python3 scripts/seo-audit.py <url> [--sitemap]` | SEO probe (H1, title/description, canonical, hreflang, JSON-LD, OG, alt) |
+| `pnpm db:migrate` · `pnpm db:seed` | Lokal D1 migratsiyalari va namuna ma'lumot |
+| `pnpm selfhost:refresh` | Production (konteyner): TR crawl → metadata → availability → qayta tekshiruvlar → kesh → alertlar |
+| `pnpm selfhost:refresh:shared` | Xuddi shu, kamroq so'rov (US bilan bepul kvotada) |
+| `pnpm selfhost:refresh:us` | US yangilash |
+| `pnpm selfhost:backup` · `pnpm selfhost:backup:verify <fayl>` | SQLite zaxira |
+| `pnpm ingest:catalog` · `ingest:metadata` · `ingest:availability` · `ingest:push` | Ingest bosqichlari (`--region=tr\|us`) |
+| `pnpm pd:build` | US public domain ro'yxati (Wikidata + Internet Archive) |
+| `pnpm app:store-shots` | Do'kon skrinshotlari |
+| `pnpm seo:sync-pages` · `pnpm alerts:dispatch` · `pnpm search:bench` | Sahifa inventari, alert dispetcheri, qidiruv benchmark |
 
 ## Muhit o'zgaruvchilari
 
-To'liq ro'yxat — [`.env.example`](.env.example). Sirlar **faqat** `.env.local`, Vercel env yoki GitHub Actions secrets'da; repo'ga commit qilinmaydi.
-
-| O'zgaruvchi | Kerak bo'lganda |
-|---|---|
-| `SETUP_TOKEN` | Deploy: `/api/setup` (migratsiya, demo) — Sites secret |
-| `NEXT_PUBLIC_SITE_URL` | Canonical, sitemap, OG |
-| `TMDB_API_KEY`, `STREAMING_AVAILABILITY_API_KEY` | Ingest |
-| `ADMIN_USER`, `ADMIN_PASSWORD` | `/admin` (production) |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `ALERTS_SECRET` | Alertlar |
-| `NEXT_PUBLIC_GA_ID` | GA4 (faqat cookie roziligidan keyin yuklanadi) |
+To'liq ro'yxat — [`.env.example`](.env.example); production uchun jadval — [`docs/instructions/01-deploy.md`](docs/instructions/01-deploy.md) §3. Sirlar **faqat** `.env.local` yoki Coolify env'da; repo'ga commit qilinmaydi.
 
 ## Loyiha tuzilishi
 
 ```
-app/                 marshrutlar: (editions)/ → "/", [lang]/ → editionlar, admin/, api/, og/, story/
-components/          UI: ui/ (Poster, Chip, badges…), title/, catalog/, search/, value/, retention/, admin/
-lib/                 domen: catalog, editions, short-answer, quality-gate, search, alerts/, ingest/, sources/, seo/
-prisma/              schema.prisma (26 model), migrations/, seed.ts
-scripts/             ingest/, seo/, alerts/, search-bench.ts
-data/                titles.csv (ingest ro'yxati)
-design/              dizayn ekranlari, tokenlar, boardlar (ma'lumot uchun)
-docs/                PRD, data model, ADR, dizayn indeksi
-prompts/             bosqichma-bosqich Claude Code promptlari (00 → 08)
+app/                 marshrutlar: (editions)/ → "/", [lang]/ → TR edition, us/ → US edition, admin/, api/, og/, story/
+components/          UI: ui/, title/, catalog/, home/, live/, us/, search/, value/, retention/, admin/
+lib/                 domen: catalog, editions, short-answer, quality-gate, search, alerts/, ingest/, sources/, seo/, mcp/, app-api/, pd/, us/
+prisma/, migrations/ schema.prisma, SQL migratsiyalar
+scripts/             ingest/, selfhost/, seo/, pd/, alerts/, e2e/ (smoke), app/
+tests/               e2e/ (sayt), app-e2e/ (ilova)
+mobile/              Expo ilova (alohida npm loyiha)
+data/                titles.csv, titles-us.csv, public-domain/
+docs/                instructions/ (founder), STATUS, LAUNCH, PRD, data model, ADR, research, design system
 ```
 
 Loyiha qoidalari va qarorlar jurnali: **[`CLAUDE.md`](CLAUDE.md)** — yagona bilim manbai.
 
 ## Holat
 
-| Bosqich | Holat |
-|---|---|
-| 01 Setup | ✅ |
-| 02 Asosiy sahifalar · 03 Qidiruv | ✅ |
-| 04 Ingest | ✅ kod + testlar (mock) — **jonli kalitlar bilan hali yurgizilmagan** |
-| 05 Qiymat funksiyalari | ✅ |
-| 06 Retention | ✅ UI + dispetcher — email provayder tanlanmagan, Telegram token kerak |
-| 07 Admin | ✅ |
-| 08 Ishga tushirish | 🟡 Freebuff Sites production (demo) ✅ · domen, Search Console, GA, haqiqiy ingest ⏳ |
-
-### Founder qiladigan ishlar
-
-- [ ] TMDB API kaliti (tijoriy litsenziya — TASK-005) → `.env.local` + GitHub secrets
-- [ ] Streaming Availability API kaliti (TR qamrovi — TASK-006)
-- [ ] sofo.tv ni Freebuff Sites'ga ulash; `ADMIN_USER` / `ADMIN_PASSWORD` (Sites → Secrets)
-- [ ] sofo.tv (+ sub-brend domenlar) ro'yxatdan o'tkazish
-- [ ] Telegram bot (`@BotFather`) va email provayder
-- [ ] KVKK matnlari (yurist) — `/tr/gizlilik` hozir qoralama
-- [ ] TÜRKPATENT / EUIPO brend qidiruvi
-
-## Handoff paketi
-
-Dastlabki paket `sofo-handoff.zip` da (PRD, dizayn, promptlar) — uning mazmuni `docs/`, `design/`, `prompts/` ga yoyilgan.
+Kod yakunlangan; testlar yashil (sayt unit 420, E2E 112/112, smoke demo 98/98 va indexed 112/112, SEO probe 59 sahifa 0 xato; ilova unit 28, E2E 23/23). Qolgani — deploy, kalitlar, domen, do'kon hisoblari va yuridik tasdiq: [`docs/instructions/`](docs/instructions/README.md). Batafsil: [`docs/STATUS.md`](docs/STATUS.md).
 
 ## SQLite backup va tiklash (self-host)
 

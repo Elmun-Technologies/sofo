@@ -25,6 +25,7 @@
     "alerts:dispatch": "dotenv -e .env.local -- tsx scripts/alerts/dispatch.ts",
     "db:migrate": "wrangler d1 migrations apply DB --local --config freebuff.wrangler.jsonc",
     "selfhost:refresh": "pnpm ingest:catalog -- --pages=12 --kids-pages=3 --rotate=8 && pnpm ingest:metadata -- --refresh-days=7 && pnpm ingest:availability -- --from-cache=latest --stale=5 --stale-days=9 --reports=3 && tsx scripts/selfhost/revalidate.ts && pnpm alerts:dispatch",
+    "selfhost:refresh:shared": "pnpm ingest:catalog -- --pages=10 --kids-pages=2 --rotate=4 && pnpm ingest:metadata -- --refresh-days=7 && pnpm ingest:availability -- --from-cache=latest --stale=4 --stale-days=9 --reports=2 && tsx scripts/selfhost/revalidate.ts && pnpm alerts:dispatch",
     "selfhost:refresh:us": "pnpm ingest:catalog -- --region=us --pages=6 --kids-pages=0 && pnpm ingest:metadata -- --region=us && pnpm ingest:availability -- --region=us --from-cache=latest --reports=2",
     "selfhost:backup": "tsx scripts/selfhost/backup.ts",
     "selfhost:backup:verify": "tsx scripts/selfhost/verify-backup.ts",

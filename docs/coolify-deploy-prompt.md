@@ -4,7 +4,7 @@ You are deploying the web app "Sofo" on my Coolify server, which is open in this
 1. Projects → "+" → create project **Sofo** (environment: production).
 2. In it: "+ New" → **Public Repository**.
    - Repository URL: `https://github.com/Elmun-Technologies/sofo`
-   - Branch: `claude/hopeful-ramanujan-l6hvnb` (later we switch to `main`)
+   - Branch: `main` (the founder merges `claude/laughing-planck-n1fm5o` into `main` first — check that the latest `main` commit is newer than 2026-12-08)
    - Server: localhost · Build Pack: **Dockerfile** (not Nixpacks) · Port: **3000**
    - Continue / Save.
 
@@ -35,12 +35,17 @@ You are deploying the web app "Sofo" on my Coolify server, which is open in this
 4. Open `<DOMAIN>/robots.txt` and `<DOMAIN>/admin` (login with ADMIN_USER / ADMIN_PASSWORD) — both should work.
 5. If the build fails: copy the last ~40 lines of the log and show them to me. Don't change the Dockerfile or the repository.
 
-## 4. GitHub secrets for the daily data import
-Open https://github.com/Elmun-Technologies/sofo/settings/secrets/actions (I'm logged in). Add repository secrets:
-- `INGEST_TOKEN` = the same token A
-- `INGEST_URL` = `<DOMAIN>`
-Then tell me to add the two API keys myself (`TMDB_API_KEY` — the long "API Read Access Token" from themoviedb.org/settings/api, and `STREAMING_AVAILABILITY_API_KEY` from movieofthenight.com). Do not open or copy those keys yourself.
-After I confirm they are added: Actions → **ingest** → Run workflow (branch `claude/hopeful-ramanujan-l6hvnb`). When it finishes green, reload `<DOMAIN>/tr` — ~300 real titles with posters should appear.
+## 4. Real data and daily tasks (inside Coolify — GitHub Actions is not used)
+1. Tell me to add the two API keys myself as **runtime** environment variables: `TMDB_API_KEY` (the long "API Read Access Token" from themoviedb.org/settings/api) and `STREAMING_AVAILABILITY_API_KEY` (movieofthenight.com). Do not open or copy those keys yourself. Wait until I confirm, then **Redeploy**.
+2. sofo-web → **Terminal** → `pnpm selfhost:refresh` (5–10 minutes). Then `pnpm selfhost:refresh:us`, then `pnpm ingest:push -- --source=pd --target=http://localhost:3000`.
+3. Reload `<DOMAIN>/tr` and `<DOMAIN>/us` — real titles with posters must appear.
+4. sofo-web → **Scheduled Tasks** → add three tasks (the free API plan has 1 000 requests a month, so TR uses the "shared" variant):
+   | Name | Command | Frequency |
+   |---|---|---|
+   | refresh-tr | `pnpm selfhost:refresh:shared` | `17 3 * * *` |
+   | refresh-us | `pnpm selfhost:refresh:us` | `47 3 * * *` |
+   | backup | `pnpm selfhost:backup` | `47 2 * * *` |
+5. Terminal → `pnpm smoke -- --base=http://localhost:3000` — every line must be ✓. Show me any ✗ line.
 
 ## 5. Report back
 Tell me in Uzbek: the domain, deploy status, what you checked, and the ADMIN_PASSWORD (so I can save it in my password manager). Do not put any token in a GitHub issue, commit or chat other than this one.
