@@ -11,8 +11,8 @@ export function ZuuMark({ className = "", title = "zuu" }: { className?: string;
         <path d="M128 40V88a35 35 0 0 0 70 0V40" />
         <path d="M238 40V88a35 35 0 0 0 70 0V40" />
       </g>
-      <circle cx="167" cy="84" r="11" fill="var(--color-orange, #FF5A1F)" />
-      <circle cx="277" cy="84" r="11" fill="var(--color-orange, #FF5A1F)" />
+      <circle cx="169" cy="85" r="12" fill="var(--color-orange, #FF5A1F)" />
+      <circle cx="279" cy="85" r="12" fill="var(--color-orange, #FF5A1F)" />
     </svg>
   );
 }
