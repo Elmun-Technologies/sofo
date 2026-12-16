@@ -11,8 +11,8 @@ import { localLangName } from "@/lib/lang";
 import { buildAlternates } from "@/lib/seo/hreflang";
 
 export const metadata: Metadata = {
-  title: { absolute: "sofo — choose your edition" },
-  description: "Find where to watch any movie or series — in your country and your language. Pick your sofo edition.",
+  title: { absolute: "zuu — choose your edition" },
+  description: "Find where to watch any movie or series — in your country and your language. Pick your zuu edition.",
   alternates: buildAlternates(
     "/",
     Object.fromEntries(Object.values(EDITIONS).map((e) => [e.hreflang, e.routes.home])),
@@ -82,12 +82,12 @@ export default function EditionPicker() {
             </h1>
             <div>
               <p className="max-w-md text-base text-text-2 md:text-lg md:leading-relaxed">
-                sofo shows where a movie or series is streaming legally — and whether it has audio or subtitles in your language.
+                zuu shows where a movie or series is streaming legally — and whether it has audio or subtitles in your language.
               </p>
               {first ? (
                 <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
                   <Link href={first.routes.home} className={`${buttonClass("primary", "lg")} max-sm:w-full`}>
-                    Open sofo {first.countryName}
+                    Open zuu {first.countryName}
                     <ArrowRightIcon className="size-[18px]" />
                   </Link>
                   <a href="#editions" className="link !font-medium max-sm:hidden">

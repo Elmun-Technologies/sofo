@@ -35,11 +35,8 @@ async function main() {
         padding: "80px 96px",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-        <div style={{ width: 22, height: 64, backgroundColor: orange, display: "flex" }} />
-        <div style={{ display: "flex", fontSize: 96, fontWeight: 900, color: text, fontFamily: "Nunito", letterSpacing: "-0.03em" }}>
-          sofo
-        </div>
+      <div style={{ display: "flex", alignItems: "center" }}>
+        <svg width={96 * 2.72} height={96} viewBox="0 22 332 122"><g fill="none" stroke={text} strokeWidth="26" strokeLinecap="round" strokeLinejoin="round"><path d="M18 40H88L18 120H88" /><path d="M128 40V88a35 35 0 0 0 70 0V40" /><path d="M238 40V88a35 35 0 0 0 70 0V40" /></g><circle cx="167" cy="84" r="11" fill={orange} /><circle cx="277" cy="84" r="11" fill={orange} /></svg>
       </div>
       <div
         style={{

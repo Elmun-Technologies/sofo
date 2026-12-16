@@ -1,6 +1,6 @@
 import type { LangState } from "@/lib/short-answer";
 
-// Poster badges (ivi-style): small solid pills, one colour per meaning — language first, it is sofo's wedge.
+// Poster badges (ivi-style): small solid pills, one colour per meaning — language first, it is zuu's wedge.
 const base = "inline-flex items-center whitespace-nowrap rounded-full px-2 py-[2px] text-[10.5px] font-bold leading-[15px] text-white shadow-[0_1px_4px_rgb(0_0_0/0.25)]";
 
 export function DubBadge({ children = "türkçe dublaj", className = "" }: { children?: React.ReactNode; className?: string }) {

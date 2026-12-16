@@ -7,7 +7,7 @@ import { manrope, nunito } from "@/lib/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Page not found · sofo",
+  title: "Page not found · zuu",
   robots: { index: false },
 };
 

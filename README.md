@@ -1,8 +1,8 @@
-# sofo
+# zuu (avval: sofo)
 
 **Every movie. Every service. Your language.**
 
-Sofo — film yoki serialni **qaysi legal servisda**, **qaysi davlatda** va **qaysi audio/subtitr tilida** ko'rish mumkinligini ko'rsatadigan qidiruv. Birinchi bozor — Türkiye (`/tr`, "Türkçe dublaj rehberi").
+Zuu (avvalgi nomi Sofo) — film yoki serialni **qaysi legal servisda**, **qaysi davlatda** va **qaysi audio/subtitr tilida** ko'rish mumkinligini ko'rsatadigan qidiruv. Birinchi bozor — Türkiye (`/tr`, "Türkçe dublaj rehberi").
 
 - Video saqlamaymiz — faqat rasmiy servisga yo'naltiramiz. Pirat havolalar yo'q.
 - Til ma'lumoti **hech qachon taxmin qilinmaydi**: `confirmed_yes` / `confirmed_no` / `unknown` → "Not confirmed by the service".

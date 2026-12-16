@@ -6,7 +6,7 @@ import { jsonNumber, jsonString, type AlertEvent } from "./match";
 import type { DigestPlan, Match, TelegramPlan } from "./plan";
 
 export type CopyCtx = {
-  /** Absolute site origin, e.g. https://sofo.tv */
+  /** Absolute site origin, e.g. https://zuu.tv */
   siteUrl: string;
   /** Edition content language, e.g. "tr" */
   lang: string;
@@ -98,7 +98,7 @@ export function digestSubject(plan: DigestPlan, ctx: CopyCtx): string {
   if (c.dubs) parts.push(`${c.dubs} new ${langName(ctx.lang)} dub${c.dubs === 1 ? "" : "s"}`);
   if (c.leaving) parts.push(`${c.leaving} leaving soon`);
   if (c.other) parts.push(`${c.other} more update${c.other === 1 ? "" : "s"}`);
-  return parts.join(", ") || "Your week on sofo";
+  return parts.join(", ") || "Your week on zuu";
 }
 
 type Row = { title: string; meta: string; url: string | null };
@@ -130,7 +130,7 @@ export function digestEmail(plan: DigestPlan, ctx: CopyCtx, now: Date): { subjec
   const groups = digestRows(plan, ctx);
   const listUrl = withUtm(abs(ctx, ctx.myListPath), "email", "digest");
   const manageUrl = withUtm(abs(ctx, `${ctx.myListPath}#alerts`), "email", "manage");
-  const footer = `You get this because you follow titles or ${langName(ctx.lang)} dubs on sofo. Change alerts or unsubscribe: ${manageUrl}. sofo never hosts video. KVKK: we store only your email and alert settings.`;
+  const footer = `You get this because you follow titles or ${langName(ctx.lang)} dubs on zuu. Change alerts or unsubscribe: ${manageUrl}. zuu never hosts video. KVKK: we store only your email and alert settings.`;
 
   const text = [
     `${date} · ${ctx.countryName}`,
@@ -145,7 +145,7 @@ export function digestEmail(plan: DigestPlan, ctx: CopyCtx, now: Date): { subjec
   const html = `<!doctype html><html><body style="margin:0;background:#f4f4f5;font-family:Manrope,Arial,sans-serif;color:#0a0a0d">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:16px;overflow:hidden">
-<tr><td style="background:#0a0a0d;padding:20px 28px;color:#fff;font-weight:900;font-size:22px"><span style="background:#ff5a1f;border-radius:6px;padding:0 7px;margin-right:6px">s</span>sofo</td></tr>
+<tr><td style="background:#0a0a0d;padding:20px 28px;color:#fff;font-weight:900;font-size:26px;letter-spacing:-0.5px">zuu<span style="color:#ff5a1f">.</span></td></tr>
 <tr><td style="padding:28px">
 <p style="margin:0;color:#ff5a1f;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">${esc(date)} · ${esc(ctx.countryName)}</p>
 <h1 style="margin:10px 0 20px;font-size:26px">${esc(subject)}</h1>
@@ -160,7 +160,7 @@ ${groups
         .join("")}`,
   )
   .join("\n")}
-<p style="margin:24px 0 0"><a href="${esc(listUrl)}" style="display:inline-block;background:#ff5a1f;color:#0a0a0d;font-weight:800;padding:12px 20px;border-radius:12px;text-decoration:none">See everything on sofo</a></p>
+<p style="margin:24px 0 0"><a href="${esc(listUrl)}" style="display:inline-block;background:#ff5a1f;color:#0a0a0d;font-weight:800;padding:12px 20px;border-radius:12px;text-decoration:none">See everything on zuu</a></p>
 </td></tr>
 <tr><td style="background:#f4f4f5;padding:16px 28px;font-size:12px;color:#6e6e7a">${esc(footer)}</td></tr>
 </table></td></tr></table></body></html>`;

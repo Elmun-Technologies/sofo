@@ -216,24 +216,10 @@ export async function loadShareData(editionCode: string, type: string, rawSlug: 
 // ───────────────────────── Pieces ─────────────────────────
 
 function Logo({ size }: { size: number }) {
+  // "zuu" wordmark, "Ko‘zlar" direction (same geometry as components/logo.tsx).
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: size * 0.22, fontFamily: "Nunito", fontWeight: 900, fontSize: size, color: C.text, letterSpacing: "-0.03em" }}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          width: size * 1.12,
-          height: size * 1.12,
-          borderRadius: size * 0.3,
-          background: C.orange,
-          paddingBottom: size * 0.08,
-          lineHeight: 1,
-        }}
-      >
-        s
-      </div>
-      <div style={{ display: "flex" }}>sofo</div>
+    <div style={{ display: "flex", alignItems: "center" }}>
+      <svg width={size * 2.72} height={size} viewBox="0 22 332 122"><g fill="none" stroke={C.text} strokeWidth="26" strokeLinecap="round" strokeLinejoin="round"><path d="M18 40H88L18 120H88" /><path d="M128 40V88a35 35 0 0 0 70 0V40" /><path d="M238 40V88a35 35 0 0 0 70 0V40" /></g><circle cx="167" cy="84" r="11" fill={C.orange} /><circle cx="277" cy="84" r="11" fill={C.orange} /></svg>
     </div>
   );
 }

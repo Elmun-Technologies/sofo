@@ -1,4 +1,4 @@
-export const SITE_NAME = "sofo";
+export const SITE_NAME = "zuu";
 
 /**
  * Demo mode: the database holds SAMPLE data (prisma/sample-data.ts), not verified availability.
@@ -13,7 +13,7 @@ export const DEMO_DATA = process.env.SOFO_DEMO_DATA !== "0";
  */
 export const SHARE_CARD_RENDER = false;
 
-/** Public origin until sofo.tv is connected (Freebuff Sites production). Override with NEXT_PUBLIC_SITE_URL. */
+/** Public origin until zuu.tv is connected (Freebuff Sites production). Override with NEXT_PUBLIC_SITE_URL. */
 const DEFAULT_SITE_URL = "https://site-ba9127d751304bfab1b5d5927e2fbb88.freebuff.page";
 
 export function siteUrl(): URL {

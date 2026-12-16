@@ -311,7 +311,7 @@ async function Results({ edition, result, audio }: { edition: Edition; result: S
                 <ul>
                   {collections.map((c) => (
                     <li key={c.id}>
-                      <RowLink href={paths.list(edition, c.slug)} icon={<ListIcon className="size-[18px]" />} name={c.name} meta="Collection · sofo editors" localLang={edition.hreflang} />
+                      <RowLink href={paths.list(edition, c.slug)} icon={<ListIcon className="size-[18px]" />} name={c.name} meta="Collection · zuu editors" localLang={edition.hreflang} />
                     </li>
                   ))}
                 </ul>

@@ -7,7 +7,7 @@ import { EditorialBody, EditorialHero, EditorialSection } from "@/components/sta
 import { getEdition } from "@/lib/editions";
 import { buildAlternates } from "@/lib/seo/hreflang";
 
-const CONTACT = "privacy@sofo.tv";
+const CONTACT = "privacy@zuu.tv";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/gizlilik">): Promise<Metadata> {
   const { lang } = await params;
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/gizlilik">
   if (!e) return {};
   return {
     title: "Privacy, cookies & terms",
-    description: "What sofo stores, which cookies it uses and your rights under KVKK. No account, no password; analytics only after your consent.",
+    description: "What zuu stores, which cookies it uses and your rights under KVKK. No account, no password; analytics only after your consent.",
     // Draft legal text — keep out of the index until legal review (KVKK) is done.
     robots: { index: false, follow: true },
     alternates: buildAlternates(e.routes.privacy, { [e.hreflang]: e.routes.privacy }),
@@ -47,11 +47,11 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/gizlili
   return (
     <div className="bento-page pb-6 md:pb-10">
       <div className="bento-stack">
-      <EditorialHero eyebrow="Legal" title={<>Privacy, cookies &amp; terms</>} intro="What sofo stores, why, and the rules for using the guide — in plain language.">
+      <EditorialHero eyebrow="Legal" title={<>Privacy, cookies &amp; terms</>} intro="What zuu stores, why, and the rules for using the guide — in plain language.">
         <div role="note" className="mt-8 flex max-w-3xl items-start gap-3 rounded-card border border-leaving/35 px-4 py-3.5 text-sm text-leaving md:mt-12 md:px-5 md:py-4">
           <InfoIcon className="mt-0.5 size-4 shrink-0" />
           <p>
-            <strong className="font-semibold">Draft — pending legal review (KVKK).</strong> This text describes how sofo works today. It is not yet the final legal
+            <strong className="font-semibold">Draft — pending legal review (KVKK).</strong> This text describes how zuu works today. It is not yet the final legal
             notice (aydınlatma metni) and may change before launch.
           </p>
         </div>
@@ -133,7 +133,7 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/gizlili
         <EditorialSection id="terms" n={7} title="Terms of use">
           <div className="prose-sofo">
             <ul>
-              <li>sofo is a free guide. We don&apos;t host, stream or sell video; titles play on the official services.</li>
+              <li>zuu is a free guide. We don&apos;t host, stream or sell video; titles play on the official services.</li>
               <li>
                 We only link to legal services. Prices, availability and languages come from the services and may change — always check the service before
                 you pay.

@@ -32,7 +32,7 @@ export function SiteFooter({ edition }: { edition: Edition }) {
             <Logo className="text-[28px]" />
           </Link>
           <p className="mt-4 text-sm leading-relaxed text-text-2">
-            Find where to watch any movie or series — in your language. sofo doesn&apos;t host video: every title plays on the
+            Find where to watch any movie or series — in your language. zuu doesn&apos;t host video: every title plays on the
             official service.
           </p>
           <p className="mt-5 inline-flex items-center gap-2 rounded-chip bg-text/5 py-1.5 pr-3.5 pl-2.5 text-xs font-bold text-text-2 ring-1 ring-hairline ring-inset">
@@ -62,7 +62,7 @@ export function SiteFooter({ edition }: { edition: Edition }) {
               </Link>
             ))}
           </FooterCol>
-          <FooterCol heading="sofo">
+          <FooterCol heading="zuu">
             <Link href={`${r.about}#how-we-verify`}>How it works</Link>
             <Link href={r.about}>About</Link>
             <Link href={`${r.about}#services`}>For streaming services</Link>
@@ -91,7 +91,7 @@ export function SiteFooter({ edition }: { edition: Edition }) {
             ))}
           </div>
           <p className="md:text-right">
-            © {new Date().getFullYear()} sofo.tv · We never host video · Metadata &amp; images: TMDB
+            © {new Date().getFullYear()} zuu.tv · We never host video · Metadata &amp; images: TMDB
           </p>
         </div>
       </div>

@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
   if (!edition) notFound();
   const home = edition.routes.home;
   return {
-    title: { absolute: `Türkçe dublaj filmler ve diziler hangi platformda? · sofo ${edition.countryName}` },
+    title: { absolute: `Türkçe dublaj filmler ve diziler hangi platformda? · zuu ${edition.countryName}` },
     description: `Netflix, Disney+, Prime Video, HBO Max ve diğer yasal platformlarda hangi film ve dizinin Türkçe dublaj ya da altyazıyla olduğunu her gün kontrol ediyoruz.`,
     alternates: buildAlternates(home, { [edition.hreflang]: home }),
   };
@@ -310,7 +310,7 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
           <section lang={L} className="bento p-5 md:p-[26px] lg:col-span-5">
             <h2 className="text-[18px] leading-snug font-extrabold tracking-[-0.02em] md:text-[19px]">Türkçe dublaj filmler ve diziler — hangi platformda?</h2>
             <p className="mt-2.5 text-sm leading-relaxed text-text-2">
-              sofo; Netflix, Disney+, Prime Video, HBO Max ve Crunchyroll gibi Türkiye&apos;deki yasal platformları her gün kontrol eder ve hangi film ve dizinin Türkçe dublaj ya da
+              zuu; Netflix, Disney+, Prime Video, HBO Max ve Crunchyroll gibi Türkiye&apos;deki yasal platformları her gün kontrol eder ve hangi film ve dizinin Türkçe dublaj ya da
               altyazıyla izlenebildiğini gösterir.
             </p>
             <details className="group mt-1 text-sm leading-relaxed text-text-2">
@@ -325,7 +325,7 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
               </p>
             </details>
             <div className="mt-4">
-              <SeeAll href={r.about} label="How sofo works" showLabel />
+              <SeeAll href={r.about} label="How zuu works" showLabel />
             </div>
           </section>
         </div>
@@ -335,7 +335,7 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
         data={{
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "sofo",
+          name: "zuu",
           url: new URL(r.home, siteUrl()).toString(),
           potentialAction: {
             "@type": "SearchAction",

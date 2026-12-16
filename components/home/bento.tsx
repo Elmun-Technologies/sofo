@@ -464,7 +464,7 @@ export function CollectionsPanel({ items, edition, wide }: { items: CollectionTi
       <div className="flex items-end justify-between gap-3">
         <div>
           <h2 className="text-[20px] leading-tight font-extrabold tracking-[-0.03em] md:text-[26px]">Collections</h2>
-          <p className="mt-0.5 text-xs text-text-3 md:text-[13px]">Hand-picked by sofo editors</p>
+          <p className="mt-0.5 text-xs text-text-3 md:text-[13px]">Hand-picked by zuu editors</p>
         </div>
         <SeeAll href={edition.routes.collections} label="All collections" />
       </div>
@@ -486,11 +486,11 @@ export function CollectionsPanel({ items, edition, wide }: { items: CollectionTi
   );
 }
 
-// ───────────────────────── Why sofo ─────────────────────────
+// ───────────────────────── Why zuu ─────────────────────────
 
 export function WhyPills({ items }: { items: { k: string; v: string }[] }) {
   return (
-    <ul aria-label="Why sofo" className="no-scrollbar -mx-2.5 flex gap-2 overflow-x-auto px-2.5 md:mx-0 md:grid md:grid-cols-5 md:gap-3 md:px-0">
+    <ul aria-label="Why zuu" className="no-scrollbar -mx-2.5 flex gap-2 overflow-x-auto px-2.5 md:mx-0 md:grid md:grid-cols-5 md:gap-3 md:px-0">
       {items.map((w) => (
         <li key={w.v} className="flex w-[200px] shrink-0 items-end justify-between gap-2.5 rounded-[20px] bg-white px-4 py-3.5 md:w-auto md:rounded-[22px] md:px-5 md:py-[18px]">
           <span className="text-[13px] leading-snug text-text-2 italic">{w.k}</span>
