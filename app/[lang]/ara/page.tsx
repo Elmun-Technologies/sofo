@@ -23,6 +23,7 @@ import { imageUrl } from "@/lib/images";
 import { dubTerm, langName, subTerm } from "@/lib/lang";
 import { getTopOffer, getTrendingSearches, parseAudio, recordSearch, searchAll, type AudioFilter, type SearchResult } from "@/lib/search";
 import { offerVerb } from "@/lib/services";
+import { EDITORS_NAME } from "@/lib/site";
 import { requestTitle } from "./actions";
 
 // Reads searchParams → rendered per request (the [lang] segment is otherwise ISR-cached; ADR 0002).
@@ -311,7 +312,7 @@ async function Results({ edition, result, audio }: { edition: Edition; result: S
                 <ul>
                   {collections.map((c) => (
                     <li key={c.id}>
-                      <RowLink href={paths.list(edition, c.slug)} icon={<ListIcon className="size-[18px]" />} name={c.name} meta="Collection · zuu editors" localLang={edition.hreflang} />
+                      <RowLink href={paths.list(edition, c.slug)} icon={<ListIcon className="size-[18px]" />} name={c.name} meta={`Collection · ${EDITORS_NAME}`} localLang={edition.hreflang} />
                     </li>
                   ))}
                 </ul>
