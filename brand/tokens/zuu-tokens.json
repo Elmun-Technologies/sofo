@@ -1,0 +1,53 @@
+{
+  "color": {
+    "orange": "#FF5A1F",
+    "orange-deep": "#C2410C",
+    "orange-tint": "#FFE3D6",
+    "ink": "#111317",
+    "graphite": "#25272E",
+    "slate": "#5C6476",
+    "fog": "#A1A7B4",
+    "line": "#E2E6EE",
+    "mist": "#EEF0F3",
+    "paper": "#FFFFFF",
+    "tv": "#00C2A8",
+    "tv-deep": "#00796B",
+    "toons": "#FFC21A",
+    "toons-deep": "#946200",
+    "games": "#7B61FF",
+    "games-deep": "#5B3FE0",
+    "baby": "#6CCBFF",
+    "baby-deep": "#0B6FA4"
+  },
+  "font": {
+    "display": "'Nunito', 'Noto Sans', system-ui, sans-serif",
+    "text": "'Inter', 'Noto Sans', system-ui, sans-serif"
+  },
+  "radius": {
+    "xs": "6px",
+    "sm": "10px",
+    "md": "16px",
+    "lg": "24px",
+    "xl": "32px",
+    "pill": "999px"
+  },
+  "space": {
+    "1": "4px",
+    "2": "8px",
+    "3": "12px",
+    "4": "16px",
+    "5": "24px",
+    "6": "32px",
+    "7": "48px",
+    "8": "64px",
+    "9": "96px"
+  },
+  "motion": {
+    "dur-fast": "120ms",
+    "dur-base": "200ms",
+    "dur-slow": "360ms",
+    "ease-glance": "cubic-bezier(.2,.8,.2,1)",
+    "ease-snap": "cubic-bezier(.34,1.56,.64,1)",
+    "ease-out": "cubic-bezier(.16,1,.3,1)"
+  }
+}

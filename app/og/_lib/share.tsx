@@ -219,7 +219,7 @@ function Logo({ size }: { size: number }) {
   // "zuu" wordmark, "Ko‘zlar" direction (same geometry as components/logo.tsx).
   return (
     <div style={{ display: "flex", alignItems: "center" }}>
-      <svg width={size * 2.72} height={size} viewBox="0 22 332 122"><g fill="none" stroke={C.text} strokeWidth="26" strokeLinecap="round" strokeLinejoin="round"><path d="M18 40H88L18 120H88" /><path d="M128 40V88a35 35 0 0 0 70 0V40" /><path d="M238 40V88a35 35 0 0 0 70 0V40" /></g><circle cx="167" cy="84" r="11" fill={C.orange} /><circle cx="277" cy="84" r="11" fill={C.orange} /></svg>
+      <svg width={size * 2.72} height={size} viewBox="0 22 332 122"><g fill="none" stroke={C.text} strokeWidth="26" strokeLinecap="round" strokeLinejoin="round"><path d="M18 40H88L18 120H88" /><path d="M128 40V88a35 35 0 0 0 70 0V40" /><path d="M238 40V88a35 35 0 0 0 70 0V40" /></g><circle cx="169" cy="85" r="12" fill={C.orange} /><circle cx="279" cy="85" r="12" fill={C.orange} /></svg>
     </div>
   );
 }
