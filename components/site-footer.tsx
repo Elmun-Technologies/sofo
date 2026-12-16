@@ -91,7 +91,7 @@ export function SiteFooter({ edition }: { edition: Edition }) {
             ))}
           </div>
           <p className="md:text-right">
-            © {new Date().getFullYear()} zuu.tv · We never host video · Metadata &amp; images: TMDB
+            © {new Date().getFullYear()} zuu.tv · We never host video · Metadata &amp; images: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
           </p>
         </div>
       </div>
