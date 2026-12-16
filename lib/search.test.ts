@@ -44,6 +44,8 @@ describe("parseQuery", () => {
   it("removes watch-intent words and detects the audio hint", () => {
     expect(parseQuery("Arcane Türkçe Dublaj")).toEqual({ display: "arcane türkçe dublaj", match: "arcane", audioHint: "dub" });
     expect(parseQuery("vahşi robot nerede izlenir").match).toBe("vahsi robot");
+    expect(parseQuery("vahşi robot nereden izlenir").match).toBe("vahsi robot");
+    expect(parseQuery("vahşi robot hangi platformda izleyebilirim").match).toBe("vahsi robot");
     expect(parseQuery("one piece türkçe altyazılı").audioHint).toBe("sub");
   });
   it("drops season / episode markers", () => {
