@@ -90,6 +90,11 @@ Qaror va sabablar: `docs/adr/0001-tech-stack.md`, `docs/adr/0002-cloudflare-d1.m
 - hreflang: cross-edition alternates from `title.localizations`; x-default = en/en-US page, else `/`.
 - Data: `migrations/0004_base_us.sql` (country US + service_country for 5 services); `restoreBaseData` runs every `NNNN_base_*` migration. US offers need `pnpm ingest:catalog -- --edition=en` — the 1 000/month SA quota is already used by TR, so US needs a bigger plan (founder decision). US-only services (Hulu, Peacock, Paramount+, Apple TV+) are not in the ingest service map yet.
 
+## Starter lists (SEO plan, 2026-12-16)
+
+- `lib/admin/list-presets.ts`: first list pages from the keyword map (TR: kore-dizileri-netflix, hint-filmleri-netflix, aksiyon-filmleri, anime; EN: crunchyroll-anime). A preset matches type / original language / TMDB genre / animation / service and needs a **confirmed** edition-language offer (`confirmed_yes`) — unknown never counts.
+- `/admin/lists` → "Starter lists" panel shows matching counts; "Create draft" (`createListFromPreset`) makes an **unpublished** list with the top 30 by TMDB popularity. The editor checks titles, writes the intro (human-written rule stands) and publishes. `MIN_LIST_ITEMS = 12` (proposed, founder may change) — the panel marks lists below it.
+
 ## Design v3 "Cinema bento" (2026-12-05 — DS4 ko'rinishi o'rniga)
 
 Founder qarori (2026-12-05): QClay deck uslubidagi v3 maket tasdiqlandi (https://claude.ai/artifact/33GnGBsafVNxtQBbEfqiui). To'liq qoidalar: `docs/design-system.md` (v3 bo'limi). DS4 tuzilmasi (Catalogue mega-menyu, filtr paneli, title tablar) qoladi, ko'rinish o'zgaradi.
