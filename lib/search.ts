@@ -46,7 +46,7 @@ export function foldQuery(input: string): string {
 
 /** Intent words that describe *how* to watch, not *what* ("arcane türkçe dublaj nerede izlenir"). */
 const STOPWORDS = new Set([
-  "turkce", "dublaj", "dublajli", "altyazi", "altyazili", "izle", "izlenir", "nerede", "hangi",
+  "turkce", "dublaj", "dublajli", "altyazi", "altyazili", "izle", "izlenir", "nerede", "nereden", "izleyebilirim", "izlenebilir", "hangi",
   "platformda", "platformunda", "var", "mi", "full", "hd", "film", "dizi", "where", "to", "watch",
   "stream", "online", "dub", "dubbed", "sub", "subbed", "subtitles",
 ]);

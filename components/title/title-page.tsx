@@ -57,7 +57,9 @@ export async function titleMetadata(params: Promise<Params>, type: "movie" | "tv
     ? `${local.name}${title.year ? ` (${title.year})` : ""} ${edition.countryName}'de ${services.join(", ")} üzerinde. ${dub.length ? `Türkçe dublaj: ${dub.join(", ")}.` : "Türkçe dublaj henüz doğrulanmadı."} Fiyatlar, altyazı ve tarihçe.`
     : `${local.name} şu an ${edition.countryName}'de yasal olarak yayında değil. Geldiğinde haber verelim.`;
   return {
-    title: `${local.name}${title.year ? ` (${title.year})` : ""} nerede izlenir? ${dub.length ? "Türkçe dublaj" : "Platformlar"}`,
+    // Matches the real queries ("{ad} nereden izlenir", "türkçe dublaj var mı", autocomplete 2026-12-16);
+    // "var" only when a service confirms the dub, otherwise the question the page answers.
+    title: `${local.name}${title.year ? ` (${title.year})` : ""} nereden izlenir? ${dub.length ? "Türkçe dublaj var" : "Türkçe dublaj var mı?"}`,
     description,
     alternates: buildAlternates(path, { [edition.hreflang]: path }),
     robots: robotsForPage(data.gate.index),

@@ -156,11 +156,15 @@ STREAMING_AVAILABILITY_API_KEY=
 TMDB_API_KEY=
 NEXT_PUBLIC_SITE_URL=
 NEXT_PUBLIC_GA_ID=
+NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=   # optional, build-time (GSC can verify by DNS instead)
+NEXT_PUBLIC_BING_SITE_VERIFICATION=     # optional, build-time
 ```
 
 Sirlar faqat `.env.local`, Coolify env yoki GitHub Actions secrets'da. Repo'ga commit qilinmaydi.
 
 ## SEO rules
+
+- Launch prep (2026-12-16): title tag `{Ad} (yıl) nereden izlenir? Türkçe dublaj var` (dub confirmed) / `… Türkçe dublaj var mı?` (not confirmed) — from Google autocomplete ("nereden izlenir", "türkçe dublaj var mı"); search stopwords include "nereden", "izleyebilirim", "izlenebilir". Verification meta via `siteVerification()` (`lib/site.ts`). `app/manifest.ts` + `app/apple-icon.png` + `public/icon-192/512.png` (from `app/icon.svg`); home WebSite JSON-LD carries `publisher` Organization with logo. Keyword map and first-pages plan: `/mnt/project-files/zuu-seo/keyword-research-2026-12-16.md` (project files, not in repo).
 
 - Scaled content abuse'dan himoya: har sahifada noyob ma'lumot (servislar, audio/subtitr, narx turi, checked_at), avtomatik tarjima matnlari yo'q.
 - Schema.org: `Movie` / `TVSeries` + `potentialAction: WatchAction`.

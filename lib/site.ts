@@ -22,3 +22,15 @@ const DEFAULT_SITE_URL = "https://site-ba9127d751304bfab1b5d5927e2fbb88.freebuff
 export function siteUrl(): URL {
   return new URL(process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL);
 }
+
+/**
+ * Search-engine ownership tags (Google Search Console, Bing Webmaster Tools). Optional: Search
+ * Console can also verify the whole domain by DNS TXT record, which needs nothing here.
+ * NEXT_PUBLIC_* values are baked in at build time.
+ */
+export function siteVerification(env: Record<string, string | undefined> = process.env) {
+  const google = env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+  const bing = env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
+  if (!google && !bing) return undefined;
+  return { ...(google ? { google } : {}), ...(bing ? { other: { "msvalidate.01": bing } } : {}) };
+}

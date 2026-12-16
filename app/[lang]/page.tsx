@@ -337,6 +337,7 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
           "@type": "WebSite",
           name: "zuu",
           url: new URL(r.home, siteUrl()).toString(),
+          publisher: { "@type": "Organization", name: "zuu", url: siteUrl().toString(), logo: new URL("/icon-512.png", siteUrl()).toString() },
           potentialAction: {
             "@type": "SearchAction",
             target: { "@type": "EntryPoint", urlTemplate: `${new URL(r.search, siteUrl()).toString()}?q={search_term_string}` },
