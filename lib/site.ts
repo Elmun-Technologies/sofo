@@ -1,5 +1,8 @@
 export const SITE_NAME = "zuu";
 
+/** Byline for editor-made collections (DB column default is still the legacy "sofo editors"). */
+export const EDITORS_NAME = `${SITE_NAME} editors`;
+
 /**
  * Demo mode: the database holds SAMPLE data (prisma/sample-data.ts), not verified availability.
  * Shows a site-wide banner, noindexes every page and empties the sitemap. On by default; set
