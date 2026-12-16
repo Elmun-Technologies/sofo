@@ -39,7 +39,7 @@ export function EditionSuggest({ editions }: { editions: LiveEdition[] }) {
       <p className="flex flex-1 items-start gap-3 text-sm text-text-2 md:items-center md:text-[15px]">
         <GlobeIcon className="mt-0.5 size-[18px] shrink-0 text-text md:mt-0" />
         <span>
-          <span className="font-medium text-text">Looks like you&apos;re in {e.countryName}.</span> Catalogs differ by country — go to sofo {e.countryName}?
+          <span className="font-medium text-text">Looks like you&apos;re in {e.countryName}.</span> Catalogs differ by country — go to zuu {e.countryName}?
         </span>
       </p>
       <div className="flex items-center gap-2">

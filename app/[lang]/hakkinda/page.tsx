@@ -9,16 +9,16 @@ import { getEdition } from "@/lib/editions";
 import { dubTerm, langName } from "@/lib/lang";
 import { buildAlternates } from "@/lib/seo/hreflang";
 
-const CONTACT = "hello@sofo.tv";
-const PARTNERS = "partners@sofo.tv";
+const CONTACT = "hello@zuu.tv";
+const PARTNERS = "partners@zuu.tv";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/hakkinda">): Promise<Metadata> {
   const { lang } = await params;
   const e = getEdition(lang);
   if (!e) return {};
   return {
-    title: "About sofo — how it works",
-    description: `sofo shows where a movie or series is streaming in ${e.countryName} and whether it has ${dubTerm(e.contentLang)}. Checked daily, legal services only.`,
+    title: "About zuu — how it works",
+    description: `zuu shows where a movie or series is streaming in ${e.countryName} and whether it has ${dubTerm(e.contentLang)}. Checked daily, legal services only.`,
     alternates: buildAlternates(e.routes.about, { [e.hreflang]: e.routes.about }),
   };
 }
@@ -46,7 +46,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/hakkinda"
     <div className="bento-page pb-6 md:pb-10">
       <div className="bento-stack">
       <EditorialHero
-        eyebrow="About sofo"
+        eyebrow="About zuu"
         title={
           <>
             One search. Every service. <span className="text-text-3">Your language.</span>
@@ -54,7 +54,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/hakkinda"
         }
         intro={
           <>
-            sofo tells you where a movie or series is streaming in your country — and whether you can watch it dubbed or subtitled in your language. It&apos;s
+            zuu tells you where a movie or series is streaming in your country — and whether you can watch it dubbed or subtitled in your language. It&apos;s
             free, and it works with the services you already pay for.
           </>
         }
@@ -105,7 +105,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/hakkinda"
               We don&apos;t host or stream video. We don&apos;t link to pirate sites. If a service doesn&apos;t confirm a language, we don&apos;t show it —
               you&apos;ll see “Not confirmed by the service” instead of a guess.
             </Row>
-            <Row title="How sofo makes money">
+            <Row title="How zuu makes money">
               Today: it doesn&apos;t. Later, some links may become affiliate links — they will never change the order or what we show.
             </Row>
             <Row title="When something looks wrong">

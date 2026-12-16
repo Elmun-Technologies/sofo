@@ -64,7 +64,7 @@ export function NotFoundContent() {
         <div className="rule" />
         <div className="flex flex-col gap-5 pt-6 md:flex-row md:items-center md:gap-8">
           <p lang="en" className="overline shrink-0 text-text-3">
-            Popular on sofo
+            Popular on zuu
           </p>
           <ul className="flex flex-wrap gap-2">
             {popular.map((p) => (
@@ -77,7 +77,7 @@ export function NotFoundContent() {
           </ul>
           <Link href={r.home} className="inline-flex items-center gap-2 text-sm font-medium text-text-2 md:ml-auto">
             <ArrowLeftIcon className="size-4" />
-            Back to sofo {edition.countryName}
+            Back to zuu {edition.countryName}
           </Link>
         </div>
       </div>

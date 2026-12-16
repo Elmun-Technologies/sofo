@@ -20,7 +20,7 @@ export function ShareButton({ edition, type, slug, name }: { edition: string; ty
       if (res.ok && navigator.canShare) {
         const blob = await res.blob();
         const ext = blob.type === "image/png" ? "png" : "jpg";
-        const file = new File([blob], `${slug}-sofo-story.${ext}`, { type: blob.type || "image/jpeg" });
+        const file = new File([blob], `${slug}-zuu-story.${ext}`, { type: blob.type || "image/jpeg" });
         if (navigator.canShare({ files: [file] })) {
           await navigator.clipboard?.writeText(url).catch(() => {});
           await navigator.share({ files: [file], title: name, text: url });

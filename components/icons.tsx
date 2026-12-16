@@ -69,7 +69,7 @@ export const ChevronDownIcon = (p: IconProps) => (
   </svg>
 );
 
-/** Outbound link (leaves sofo for the service). */
+/** Outbound link (leaves zuu for the service). */
 export const ArrowUpRightIcon = (p: IconProps) => (
   <svg {...base} {...p}>
     <path d="M7 17 17 7M8 7h9v9" />

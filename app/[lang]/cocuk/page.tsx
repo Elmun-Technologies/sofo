@@ -51,7 +51,7 @@ export default async function KidsPage({ params }: PageProps<"/[lang]/cocuk">) {
           <div className="min-w-0 flex-1">
             <p className="tag">
               <ShieldCheckIcon className="size-3.5 text-available" />
-              sofo kids
+              zuu kids
             </p>
             <h1 className="text-split text-[34px] md:text-[56px] mt-6 max-w-[14ch] md:mt-8">
               Cartoons in {lang}. <b>Only official services.</b>

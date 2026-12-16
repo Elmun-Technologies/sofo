@@ -14,7 +14,7 @@ export async function proxy(request: NextRequest) {
     if (!ok) {
       return new NextResponse("Authentication required", {
         status: 401,
-        headers: { "WWW-Authenticate": 'Basic realm="sofo admin", charset="UTF-8"', "Cache-Control": "no-store" },
+        headers: { "WWW-Authenticate": 'Basic realm="zuu admin", charset="UTF-8"', "Cache-Control": "no-store" },
       });
     }
   }

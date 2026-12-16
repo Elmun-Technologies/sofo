@@ -133,7 +133,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/[
       {/* With one or two credits the filmography below already says it all. */}
       {titles.length >= 3 ? (
         <section aria-labelledby="known" className="wrap pt-12 md:pt-20">
-          <SectionHead id="known" title="Known for" sub="Most popular titles on sofo" />
+          <SectionHead id="known" title="Known for" sub="Most popular titles on zuu" />
           <ul className="grid grid-cols-3 gap-x-3 gap-y-6 md:grid-cols-6 md:gap-x-4">
             {knownFor.map((t) => (
               <li key={t.card.id}>

@@ -9,7 +9,7 @@ import { manrope, nunito } from "@/lib/fonts";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Admin · sofo", template: "%s · Admin · sofo" },
+  title: { default: "Admin · zuu", template: "%s · Admin · zuu" },
   robots: { index: false, follow: false, nocache: true },
 };
 

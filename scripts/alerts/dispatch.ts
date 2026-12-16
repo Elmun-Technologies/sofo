@@ -99,7 +99,7 @@ async function processUpdates() {
     if (cmd === "/start") {
       const userId = verifyUserRef(payload);
       if (!userId) {
-        await send({ chatId: String(chatId), text: "Hi! Open sofo and tap “Notify me” on a title to connect alerts.", buttons: [{ text: "Open sofo", url: SITE }] });
+        await send({ chatId: String(chatId), text: "Hi! Open zuu and tap “Notify me” on a title to connect alerts.", buttons: [{ text: "Open zuu", url: SITE }] });
         continue;
       }
       await linkChat(userId, chatId);

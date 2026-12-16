@@ -1,4 +1,4 @@
-# Sofo (Global Movie Search) — CLAUDE.md
+# Zuu, avval Sofo (Global Movie Search) — CLAUDE.md
 
 Loyihaning yagona bilim manbai. Muhim qaror o'zgarsa — shu fayl va Notion "Qarorlar jurnali" birga yangilanadi.
 
@@ -70,6 +70,15 @@ Qaror va sabablar: `docs/adr/0001-tech-stack.md`, `docs/adr/0002-cloudflare-d1.m
 - UI: dark kino uslubi (Netflix/Kinopoisk/JustWatch/Letterboxd g'oyalari). Dizayn canvas'i: https://claude.ai/artifact/QjjfE8kYPKjasiVwjSFEUS
 - Har bir title sahifasida `hreflang` (tr, en, x-default).
 - Slug: lotin, kichik harf, defis; TR harflari transliteratsiya (ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u).
+
+## Brend: Zuu (founder qarori, 2026-12-16 — Sofo o'rniga)
+
+- Sabab: sofo.tv boshqa "Sofo" IPTV ilovasida band; nom global bo'lishi, bitta tilga bog'lanmasligi va sub-brendlarga cho'zilishi kerak: Zuu Cinema, Zuu Toons, Zuu Games (keyin o'yinlar → Steam), Zuu Baby, Zuu TV. To'liq tahlil (4 raund, 170+ nom): https://claude.ai/artifact/9Bt3AU7taPykVLxjTkp14y
+- Tekshiruv (2026-12-16, RDAP): zuu.tv yozuvsiz (premium narx bo'lishi mumkin), watchzuu.com / getzuu.com / zuucinema.com / zuugames.com bo'sh; zuu.com, zuu.app band. ZUUS Media (AQSh musiqa-video tarmog'i) 2016-yil yanvarida yopilgan; ZUU Co. (Yaponiya) — fintech media, boshqa soha. Kio rad etildi: MTS KION (Rossiya onlayn-kinoteatri) bilan bir harf farq. Rasmiy tovar belgisi qidiruvi (WIPO/EUIPO/TÜRKPATENT/Rospatent/JP) hali qilinmagan.
+- Logo — "Ko'zlar" yo'nalishi: kichik harfli yumaloq "zuu" so'z-belgisi (stroke, `currentColor`), "uu" ichida ikki to'q sariq qorachiq o'ngga qaraydi ("qidiryapmiz"). Kod: `components/logo.tsx` (`ZuuMark`, `Logo`), favicon `app/icon.svg` (to'q sariq kvadrat + "uu" ko'zlar), share karta `app/og/_lib/share.tsx`, `public/og-default.png` (`scripts/seo/og-default.tsx` bilan qayta yaratiladi). Belgi media turiga bog'lanmagan (kino lentasi yo'q) — Games ham sig'adi.
+- Rang: asosiy to'q sariq #FF5A1F qoladi (token nomi `orange`, hujjatlarda "Sofo Orange" deb qolgan). Sub-brend = faqat aksent rangi: Cinema to'q sariq, Toons #FFC21A, Games #7C5CFF, Baby #38BDF8, TV #3A50F5.
+- Ichki nomlar ataylab o'zgartirilmadi (deploy va foydalanuvchi ma'lumotini buzmaslik uchun): `SOFO_*` env o'zgaruvchilari, `sofo.db`, backup fayl nomlari, `sofo:*` localStorage kalitlari, `x-sofo-admin-auth`, `prose-sofo`, package nomi, repo nomi. DB'dagi ro'yxat muallifi default'i `'sofo editors'` (migration talab qiladi) — admin'da qo'lda o'zgartiriladi yoki keyingi migration.
+- Kontakt manzillar `hello@ / privacy@ / partners@zuu.tv` — domen olinib, pochta ulanmaguncha ishlamaydi.
 
 ## Design v3 "Cinema bento" (2026-12-05 — DS4 ko'rinishi o'rniga)
 
@@ -285,7 +294,7 @@ pnpm smoke -- --base=http://localhost:3000   # HTTP smoke test (also against pro
 
 - TASK-006 tekshirildi (2026-11-25, `docs/research/2026-11-25-streaming-availability-tr.md`): API TR'da Netflix, Prime Video, Disney+, HBO Max (+ Mubi, Crunchyroll, Curiosity, Zee5) — **TOD, tabii, Exxen, Gain yo'q**. 30 nomdan 30 tasi mavjud, 26 tasida türkçe dublaj, 28 tasida altyazı tasdiqlangan; Crunchyroll anime'da til ro'yxati bo'sh (= unknown). Qaror (2026-11-25, founder tavsiyani qabul qildi): 4 mahalliy servis MVP ro'yxatidan olib turildi, Crunchyroll qo'shildi; keyin Watchmode tekshiriladi. API limiti: oyiga 1 000 so'rov. Lokal D1'da birinchi haqiqiy ingest: 343 nom, 472 taklif, sitemap'da 394 indekslanadigan URL.
 - TMDB tijoriy litsenziyasi (TASK-005).
-- Brend: **Sofo** (founder qarori, 2026-11-03). "Sof" — toza/halol (legal), "sofa" — uyda tomosha. Sub-brendlar: Sofo Cinema, Serial, Toons, Kids, Anime. Domenlar (RDAP bo'sh, 2026-11-03): sofo.tv (asosiy), sofocinema.com, sofoserial.com, sofotoons.com, sofokids.com, sofoanime.com, sofowatch.com, sofodub.com — sub-domenlar 301 redirect → sofo.tv/{bo'lim}. Ro'yxatdan o'tkazish — founder. Logo (tasdiqlangan 2026-11-03): to'q sariq kvadrat ikonka ichida oq "s" + "sofo" yozuvi, shrift Nunito Black 900, ikonka burchagi 27%. Asosiy rang — Sofo Orange #FF5A1F (yalpiz #1FD1A5 o'rniga). Semantik ranglar: dublaj #3B82F6, mavjud #4ADE80, ketayotgan #FBBF24, bepul #A78BFA. Interfeys shrifti — Manrope. TM tekshiruvi: USPTO'da SOFO belgilari boshqa sinflarda (19, 35, 7, 17, 25) — 9/38/41/42 bo'yicha to'qnashuv topilmadi; TÜRKPATENT/EUIPO rasmiy qidiruv kerak.
+- ~~Brend: **Sofo**~~ — 2026-12-16 da **Zuu** bilan almashtirildi (yuqoridagi "Brend: Zuu" bo'limi). Tarix: brend **Sofo** (founder qarori, 2026-11-03). "Sof" — toza/halol (legal), "sofa" — uyda tomosha. Sub-brendlar: Sofo Cinema, Serial, Toons, Kids, Anime. Domenlar (RDAP bo'sh, 2026-11-03): sofo.tv (asosiy), sofocinema.com, sofoserial.com, sofotoons.com, sofokids.com, sofoanime.com, sofowatch.com, sofodub.com — sub-domenlar 301 redirect → sofo.tv/{bo'lim}. Ro'yxatdan o'tkazish — founder. Logo (tasdiqlangan 2026-11-03): to'q sariq kvadrat ikonka ichida oq "s" + "sofo" yozuvi, shrift Nunito Black 900, ikonka burchagi 27%. Asosiy rang — Sofo Orange #FF5A1F (yalpiz #1FD1A5 o'rniga). Semantik ranglar: dublaj #3B82F6, mavjud #4ADE80, ketayotgan #FBBF24, bepul #A78BFA. Interfeys shrifti — Manrope. TM tekshiruvi: USPTO'da SOFO belgilari boshqa sinflarda (19, 35, 7, 17, 25) — 9/38/41/42 bo'yicha to'qnashuv topilmadi; TÜRKPATENT/EUIPO rasmiy qidiruv kerak.
 
 ## Future improvements
 
