@@ -14,11 +14,12 @@ import { PosterImage } from "@/components/ui/poster-image";
 import { PosterRow } from "@/components/ui/poster-row";
 import { BentoHead } from "@/components/ui/bento-head";
 import { TrailerPlayer } from "@/components/value/trailer-player";
-import { getEdition, paths, type Edition } from "@/lib/editions";
+import { EDITIONS, getEdition, paths, type Edition } from "@/lib/editions";
 import { formatRuntime } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
 import { dubTerm, langName, subTerm } from "@/lib/lang";
 import { getSimilar, getTitlePage, type TitlePageData } from "@/lib/queries/title";
+import { titleDescription, titleTag } from "@/lib/seo/edition-copy";
 import { buildAlternates } from "@/lib/seo/hreflang";
 import { robotsForPage } from "@/lib/seo/robots";
 import { siteUrl } from "@/lib/site";
@@ -52,16 +53,19 @@ export async function titleMetadata(params: Promise<Params>, type: "movie" | "tv
   const lang = edition.contentLang;
   const dub = [...new Set(offers.filter((o) => o.audio[lang] === "confirmed_yes").map((o) => o.service.name))];
   const services = [...new Set(offers.map((o) => o.service.name))];
-  // Title/description in the edition language: they target local queries ("… hangi platformda").
-  const description = services.length
-    ? `${local.name}${title.year ? ` (${title.year})` : ""} ${edition.countryName}'de ${services.join(", ")} üzerinde. ${dub.length ? `Türkçe dublaj: ${dub.join(", ")}.` : "Türkçe dublaj henüz doğrulanmadı."} Fiyatlar, altyazı ve tarihçe.`
-    : `${local.name} şu an ${edition.countryName}'de yasal olarak yayında değil. Geldiğinde haber verelim.`;
+  // Title/description follow local search phrasing (lib/seo/edition-copy.ts); never claim an unconfirmed dub.
+  const copyInput = { name: local.name, year: title.year, originalLang: title.originalLang, services, dubServices: dub };
+  const description = titleDescription(edition, copyInput);
+  // hreflang: the same title in every edition where it has a localization (slugs differ per language).
+  const alternates: Record<string, string> = {};
+  for (const ed of Object.values(EDITIONS)) {
+    const l = ed.code === edition.code ? local : title.localizations.find((x) => x.lang === ed.contentLang);
+    if (l) alternates[ed.hreflang] = paths.title(ed, type, l.slug);
+  }
   return {
-    // Matches the real queries ("{ad} nereden izlenir", "türkçe dublaj var mı", autocomplete 2026-12-16);
-    // "var" only when a service confirms the dub, otherwise the question the page answers.
-    title: `${local.name}${title.year ? ` (${title.year})` : ""} nereden izlenir? ${dub.length ? "Türkçe dublaj var" : "Türkçe dublaj var mı?"}`,
+    title: titleTag(edition, copyInput),
     description,
-    alternates: buildAlternates(path, { [edition.hreflang]: path }),
+    alternates: buildAlternates(path, alternates),
     robots: robotsForPage(data.gate.index),
     openGraph: {
       title: local.name,
@@ -304,7 +308,7 @@ export async function TitlePage({ params, type }: { params: Promise<Params>; typ
             <div className="mt-auto rounded-[18px] bg-[#f6f7f9] p-4 text-sm text-text-2">
               <p className="font-bold text-text">In other countries</p>
               <p className="mt-1">
-                sofo checks the {edition.countryName} catalogue today. More editions are on the way — availability depends on the country you watch from.
+                zuu checks the {edition.countryName} catalogue today. More editions are on the way — availability depends on the country you watch from.
               </p>
             </div>
           </section>

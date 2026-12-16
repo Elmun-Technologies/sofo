@@ -3,6 +3,7 @@ import { ArrowLeftIcon, SearchIcon } from "@/components/icons";
 import { buttonClass } from "@/components/ui/button";
 import { ChipLink } from "@/components/ui/chip";
 import { EDITIONS, editionCodes } from "@/lib/editions";
+import { dubTerm } from "@/lib/lang";
 
 // not-found.tsx receives no params; only the TR edition is live, so its routes are used.
 const edition = EDITIONS[editionCodes()[0] ?? "tr"]!;
@@ -14,7 +15,7 @@ export default function NotFound() {
 export function NotFoundContent() {
   const r = edition.routes;
   const popular: { href: string; label: string; local?: boolean }[] = [
-    { href: r.dubHub, label: "Türkçe dublaj", local: true },
+    { href: r.dubHub, label: dubTerm(edition.contentLang).replace(/^./, (c) => c.toUpperCase()), local: true },
     { href: r.movies, label: "Movies" },
     { href: r.series, label: "Series" },
     { href: r.newLeaving, label: "New & leaving" },

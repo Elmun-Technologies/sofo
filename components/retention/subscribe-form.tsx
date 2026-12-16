@@ -109,7 +109,7 @@ export function SubscribeForm({ titleId, kinds, alerts, variant = "inline", edit
       {variant === "card" ? (
         <>
           <p className="text-h3">Get alerts on Telegram</p>
-          <p className="mt-1 text-sm text-text-2">New Turkish dubs and titles leaving your services. Email gets a Friday digest.</p>
+          <p className="mt-1 text-sm text-text-2">New {editionCode === "tr" ? "Turkish dubs" : "dubs"} and titles leaving your services. Email gets a Friday digest.</p>
         </>
       ) : null}
       <div className={`flex gap-2 ${stacked ? "mt-4 flex-col" : "flex-col sm:flex-row"}`}>
@@ -140,7 +140,7 @@ export function SubscribeForm({ titleId, kinds, alerts, variant = "inline", edit
         </button>
       </div>
       <p id={`${id}-help`} className={`mt-2.5 text-xs leading-relaxed ${error ? "font-semibold text-leaving" : "text-text-3"}`} aria-live="polite">
-        {error ?? "Telegram: instant, max 3 a day. Email: Friday digest. No password, unsubscribe anytime (KVKK)."}
+        {error ?? `Telegram: instant, max 3 a day. Email: Friday digest. No password, unsubscribe anytime${editionCode === "tr" ? " (KVKK)" : ""}.`}
       </p>
     </form>
   );

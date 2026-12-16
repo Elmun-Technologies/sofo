@@ -1,6 +1,8 @@
 import { ChevronDownIcon } from "@/components/icons";
 import { LangMark } from "@/components/ui/badges";
-import { langName, localLangName } from "@/lib/lang";
+import { dubTerm, langName, subTerm } from "@/lib/lang";
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 import type { OfferView } from "@/lib/queries/title";
 import type { LangState } from "@/lib/short-answer";
 
@@ -26,8 +28,8 @@ export function LangMatrix({ offers, editionLang, originalLang }: { offers: Offe
   type Row = { label: string; get: (c: Col) => LangState | undefined };
   // Key rows first (edition dub/subs, original audio, English); every other language goes in the fold.
   const keyRows: Row[] = [
-    { label: `${localLangName(editionLang)} dublaj`, get: (c) => c.audio[editionLang] },
-    { label: `${localLangName(editionLang)} altyazı`, get: (c) => c.subtitle[editionLang] },
+    { label: cap(dubTerm(editionLang)), get: (c) => c.audio[editionLang] },
+    { label: cap(subTerm(editionLang)), get: (c) => c.subtitle[editionLang] },
     ...(originalLang !== editionLang ? [{ label: `${langName(originalLang)} (original audio)`, get: (c: Col) => c.audio[originalLang] }] : []),
     ...(originalLang !== "en" && editionLang !== "en" && others.has("en") ? [{ label: "English subtitles", get: (c: Col) => c.subtitle.en }] : []),
     { label: "4K / UHD", get: (c) => (c.uhd ? "confirmed_yes" : "confirmed_no") },

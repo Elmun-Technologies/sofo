@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { EDITIONS, PLANNED_EDITIONS, paths, type Edition } from "@/lib/editions";
-import { dubTerm, subTerm } from "@/lib/lang";
+import { dubTerm, langName, subTerm } from "@/lib/lang";
 import { ShieldCheckIcon, TelegramIcon } from "./icons";
 import { Logo } from "./logo";
 
@@ -20,7 +20,7 @@ export function SiteFooter({ edition }: { edition: Edition }) {
           <span className="inline-flex size-10 items-center justify-center rounded-full bg-[#229ED9] text-white">
             <TelegramIcon className="size-5" />
           </span>
-          Get new Turkish dubs first
+          Get new {langName(edition.contentLang)} dubs first
         </p>
         <Link href={`${r.myList}#alerts`} className="inline-flex h-11 w-fit items-center rounded-button bg-orange px-5 text-sm font-extrabold text-[#111317] hover:bg-orange-hover md:ml-auto [&:hover]:!text-[#111317]">
           Turn on alerts

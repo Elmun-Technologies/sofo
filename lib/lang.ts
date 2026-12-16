@@ -36,7 +36,7 @@ export function localLangName(code: string): string {
 
 /** Edition-local term for a dub / subtitle in the edition language, e.g. "türkçe dublaj". */
 export function dubTerm(editionLang: string): string {
-  return editionLang === "tr" ? "türkçe dublaj" : `${langName(editionLang)} audio`;
+  return editionLang === "tr" ? "türkçe dublaj" : `${langName(editionLang)} dub`;
 }
 
 export function subTerm(editionLang: string): string {

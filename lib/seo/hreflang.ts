@@ -14,6 +14,6 @@ export function buildAlternates(
 ): NonNullable<Metadata["alternates"]> {
   return {
     canonical,
-    languages: { ...paths, "x-default": paths.en ?? fallback },
+    languages: { ...paths, "x-default": paths.en ?? paths["en-US"] ?? fallback },
   };
 }
