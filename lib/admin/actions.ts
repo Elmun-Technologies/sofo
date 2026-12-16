@@ -9,6 +9,7 @@ import { redirect } from "next/navigation";
 import { db } from "../db";
 import { paths } from "../editions";
 import { slugify } from "../slug";
+import { EDITORS_NAME } from "../site";
 import { editionForList } from "./edition";
 import { requireAdmin } from "./guard";
 import { parseTmdbInput, posInt, SLUG_RE, str, type ActionState } from "./validate";
@@ -98,7 +99,7 @@ export async function createList(_prev: ActionState, fd: FormData): Promise<Acti
   if (!editionForList(lang, countryCode)) return fail("Unknown edition");
   if (name.length < 3) return fail("Name must be at least 3 characters");
   const slug = await uniqueSlug(lang, slugify(name));
-  const list = await db.list.create({ data: { lang, countryCode, name, slug, intro: "", isPublished: false } });
+  const list = await db.list.create({ data: { lang, countryCode, name, slug, intro: "", author: EDITORS_NAME, isPublished: false } });
   revalidatePath("/admin/lists");
   redirect(`/admin/lists/${list.id}`);
 }

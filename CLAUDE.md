@@ -135,8 +135,8 @@ Founder qarori (2026-11-25): DS3 "Netflix shabloni"dek ko'rindi. Yangi yo'nalish
 - `docs/HANDOFF.md` — founder tomonidan ulanadigan narsalar ro'yxati.
 - `docs/PRD.md` — PRD v2 (Sofo, 20 sahifa turi, qiymatlar, bosqichlar, acceptance criteria).
 - `docs/data-model.md` — ma'lumotlar modeli, ingest diff → event, qisqa javob algoritmi, sifat darvozasi.
-- `prisma/schema.prisma` — sxema (PostgreSQL + pg_trgm + unaccent).
-- `docs/adr/0001-tech-stack.md` — Next.js + Postgres + Prisma + Vercel.
+- `prisma/schema.prisma` — sxema (SQLite: self-host better-sqlite3 yoki D1; qidiruv — `lib/search.ts` TypeScript trigram).
+- `docs/adr/0001-tech-stack.md` — dastlabki stack (Postgres/Vercel); keyin ADR 0002 (D1) va ADR 0003 (Coolify, production) bilan almashgan.
 
 ## Naming & coding standards
 
@@ -158,7 +158,7 @@ NEXT_PUBLIC_SITE_URL=
 NEXT_PUBLIC_GA_ID=
 ```
 
-Sirlar faqat `.env.local` / Vercel env'da. Repo'ga commit qilinmaydi.
+Sirlar faqat `.env.local`, Coolify env yoki GitHub Actions secrets'da. Repo'ga commit qilinmaydi.
 
 ## SEO rules
 
@@ -264,7 +264,8 @@ pnpm smoke -- --base=http://localhost:3000   # HTTP smoke test (also against pro
 - Coolify → resource from Git (public repo), build pack **Dockerfile**, port 3000, persistent storage → `/data`.
 - Env: `SOFO_DEMO_DATA=0` (build + runtime), `NEXT_PUBLIC_SITE_URL` (build time — canonical/hreflang/sitemap), `INGEST_TOKEN`, `SETUP_TOKEN`, `ADMIN_USER`, `ADMIN_PASSWORD`. `SOFO_SQLITE_PATH=/data/sofo.db` is the image default.
 - Start: `scripts/selfhost/migrate.ts` (idempotent migrations; demo data only in demo mode on an empty DB) → `next start`. Healthcheck `/robots.txt`.
-- Fill the DB (primary, 2026-11-25 — GitHub Actions is disabled on the founder's account): Coolify env `TMDB_API_KEY` + `STREAMING_AVAILABILITY_API_KEY` (runtime), then in the container `pnpm selfhost:refresh` = catalogue crawl (12 popular + 3 animation + 8 rotation pages = 23 SA requests; see Ingest → Coverage & cost) → TMDB metadata → availability from the cache → **stale sweep** (`--stale=5`: re-checks the 5 oldest titles not checked for 9+ days via `/shows/{id}`, so titles that fell out of the popular pages still get deactivated when they leave; `lib/ingest/stale.ts`) → `POST /api/revalidate` (drops the ISR cache; pages otherwise keep an empty render for up to 1 h). Daily: Coolify Scheduled Task `pnpm selfhost:refresh` at `17 3 * * *` (≈ 28 requests/day ≈ 840/month of the 1 000 quota).
+- **Quota warning (2026-12-16):** GitHub Actions `ingest.yml` is active again since PR #25 (daily 03:17 UTC, ≈ 540 SA requests/month). Running it together with the Coolify task (≈ 840/month) exceeds the 1 000 quota — once the Coolify Scheduled Task runs on Hetzner, make `ingest.yml` `workflow_dispatch`-only (branch `claude/fix-ingest-pnpm` has that commit).
+- Fill the DB (primary, 2026-11-25): Coolify env `TMDB_API_KEY` + `STREAMING_AVAILABILITY_API_KEY` (runtime), then in the container `pnpm selfhost:refresh` = catalogue crawl (12 popular + 3 animation + 8 rotation pages = 23 SA requests; see Ingest → Coverage & cost) → TMDB metadata → availability from the cache → **stale sweep** (`--stale=5`: re-checks the 5 oldest titles not checked for 9+ days via `/shows/{id}`, so titles that fell out of the popular pages still get deactivated when they leave; `lib/ingest/stale.ts`) → `POST /api/revalidate` (drops the ISR cache; pages otherwise keep an empty render for up to 1 h). Daily: Coolify Scheduled Task `pnpm selfhost:refresh` at `17 3 * * *` (≈ 28 requests/day ≈ 840/month of the 1 000 quota).
 - Alternative: GitHub Actions `ingest` (secrets incl. `INGEST_URL`) or `pnpm ingest:push -- --target=<domain>` from any machine; `/api/ingest` revalidates pages itself after writes.
 - **Backup (QA 2026-12-04):** `pnpm selfhost:backup` — online SQLite snapshot, unique UTC millisecond + UUID name, exclusive directory lock, private staging → integrity/FK checks → atomic no-overwrite publication → retention. `SOFO_BACKUP_KEEP` must be a positive safe integer (default 7); invalid config fails before writes. Legacy minute names also rotate; source inode and symlinks are protected. `pnpm selfhost:backup:verify <file>` checks a snapshot non-destructively. Daily task example `47 2 * * *`; copy completed files off-server. Never plain-copy a running WAL database or restore while writers run. Full recovery/stale-lock procedure: `docs/selfhost-backup.md`. Local restore drill: all rows in 26 tables identical, restored app 49/49 smoke. Current Docker/off-server restore not tested.
 - **Accessibility baseline (Lighthouse mobile, local build, 2026-11-29):** a11y 97, best-practices 100. Keep text ≥ 4.5:1 (`--color-text-3` #667085 on light), badge fills dark enough for white 10.5px text, interactive targets ≥ 24px, no `aria-label` that omits the visible text.

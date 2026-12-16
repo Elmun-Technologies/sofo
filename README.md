@@ -40,7 +40,7 @@ Zuu (avvalgi nomi Sofo) — film yoki serialni **qaysi legal servisda**, **qaysi
 | Chiqish kuzatuvchisi | `/tr/yakinda-dijitalde` | Kinoteatr → raqamli → obuna → dublaj, taxmin "~" bilan |
 | Franshiza | `/tr/seri/{slug}` | Chiqish / hikoya tartibi |
 | Shaxs | `/tr/kisi/{slug}` | Initsiallar, filmografiya (noindex) |
-| Qidiruv | `/tr/ara` | `pg_trgm` + `unaccent` ("vahsi" = "Vahşi"), autocomplete, "Did you mean", "Request this title" |
+| Qidiruv | `/tr/ara` | TypeScript trigram reyting (`lib/search.ts`), aksentsiz moslik ("vahsi" = "Vahşi"), autocomplete, "Did you mean", "Request this title" |
 | My list | `/tr/listem` | Login'siz (localStorage), alertlar, servislarim, o'zgarishlar |
 | Alertlar | — | Email/Telegram obuna, dispetcher (kuniga max 3 Telegram, juma 18:00 dayjest) |
 | Admin | `/admin` | KPI, "Something wrong?" navbati (SLA 24 soat), TMDB bog'lash, to'plam muharriri, sahifa inventari |
@@ -49,7 +49,7 @@ Zuu (avvalgi nomi Sofo) — film yoki serialni **qaysi legal servisda**, **qaysi
 
 ## Texnologiyalar
 
-Next.js 16 (App Router, ISR) · React 19 · TypeScript (strict) · Tailwind CSS v4 · **Cloudflare Workers (OpenNext) + D1 (SQLite) + Prisma 6** · Vitest. Hosting — Freebuff Sites. Qarorlar: [`docs/adr/0001-tech-stack.md`](docs/adr/0001-tech-stack.md), [`docs/adr/0002-cloudflare-d1.md`](docs/adr/0002-cloudflare-d1.md).
+Next.js 16 (App Router, ISR) · React 19 · TypeScript (strict) · Tailwind CSS v4 · **SQLite + Prisma 7** (self-host: better-sqlite3 `/data/sofo.db`; zaxira: Cloudflare D1) · Vitest · Playwright. Hosting — **Coolify (Docker) founder serverida, Hetzner**; zaxira yo'l — Freebuff Sites (Workers + D1). Qarorlar: [`docs/adr/0001-tech-stack.md`](docs/adr/0001-tech-stack.md), [`docs/adr/0002-cloudflare-d1.md`](docs/adr/0002-cloudflare-d1.md), [`docs/adr/0003-self-host-coolify.md`](docs/adr/0003-self-host-coolify.md).
 
 ## Ishga tushirish (lokal)
 
@@ -144,7 +144,7 @@ Ingest flaglari: `-- --limit=50 --dry-run --file=data/titles.csv --edition=tr`. 
 
 ## Muhit o'zgaruvchilari
 
-To'liq ro'yxat — [`.env.example`](.env.example). Sirlar **faqat** `.env.local`, Vercel env yoki GitHub Actions secrets'da; repo'ga commit qilinmaydi.
+To'liq ro'yxat — [`.env.example`](.env.example). Sirlar **faqat** `.env.local`, Coolify env yoki GitHub Actions secrets'da; repo'ga commit qilinmaydi.
 
 | O'zgaruvchi | Kerak bo'lganda |
 |---|---|
@@ -195,7 +195,7 @@ Loyiha qoidalari va qarorlar jurnali: **[`CLAUDE.md`](CLAUDE.md)** — yagona bi
 
 ## Handoff paketi
 
-Dastlabki paket `sofo-handoff.zip` da (PRD, dizayn, promptlar) — uning mazmuni `docs/`, `design/`, `prompts/` ga yoyilgan.
+Dastlabki handoff paketi (PRD, dizayn, promptlar) `docs/`, `design/`, `prompts/` ga yoyilgan; zip arxivi 2026-12-16 da repodan olib tashlandi (Git tarixida qoladi).
 
 ## SQLite backup va tiklash (self-host)
 
