@@ -30,11 +30,11 @@ const NOUN: Record<CatalogKind, { plural: string; one: string }> = {
 
 const ABOUT: Record<CatalogKind, string> = {
   movies:
-    "Every movie you can watch legally in {country}, with the services that carry it and — where the service confirms it — Turkish dub and subtitles. Tick a service or an audio option to see only what you can actually watch tonight.",
+    "Every movie you can watch legally in {country}, with the services that carry it and — where the service confirms it — {lang} dub and subtitles. Tick a service or an audio option to see only what you can actually watch tonight.",
   series:
-    "Series streaming legally in {country}. We show which service carries each show and whether Turkish audio or subtitles are confirmed by the service — never guessed. Season-level language details live on each series page.",
+    "Series streaming legally in {country}. We show which service carries each show and whether {lang} audio or subtitles are confirmed by the service — never guessed. Season-level language details live on each series page.",
   anime:
-    "Japanese animation on legal services in {country}. Many anime come with Turkish subtitles first and a Turkish dub later — filter by audio to see which is confirmed today on each service.",
+    "Japanese animation on legal services in {country}. Many anime come with {lang} subtitles first and a {lang} dub later — filter by audio to see which is confirmed today on each service.",
 };
 
 /** H1 / <title> from the active filters, e.g. "Animation movies with Turkish dub on Netflix". */
@@ -236,7 +236,7 @@ export async function CatalogPage({ edition: e, kind, base, searchParams }: { ed
               <h2 id="about-catalog" className="text-split text-[22px] md:col-span-5 md:text-[26px]">
                 About this <b>catalogue</b>
               </h2>
-              <p className="text-[15px] leading-relaxed text-text-2 md:col-span-7">{ABOUT[kind].replace("{country}", e.countryName)}</p>
+              <p className="text-[15px] leading-relaxed text-text-2 md:col-span-7">{ABOUT[kind].replace("{country}", e.countryName).replaceAll("{lang}", langName(e.contentLang))}</p>
             </section>
           </div>
         </div>

@@ -20,7 +20,7 @@ type Props = {
 };
 
 type Option =
-  | { id: string; kind: "query"; label: string; group: "Recent" | "Trending in Türkiye" | "Did you mean"; rank?: number }
+  | { id: string; kind: "query"; label: string; group: "Recent" | "Trending" | "Did you mean"; rank?: number }
   | { id: string; kind: "title"; t: SuggestPayload["titles"][number] }
   | { id: string; kind: "item"; label: string; meta: string; href: string; icon: "franchise" | "person" | "list" | "category" | "platform"; service?: string }
   | { id: string; kind: "all"; label: string };
@@ -107,7 +107,7 @@ export function SearchCombobox({ action, variant = "header", defaultValue = "", 
       const seen = new Set(recent.items.map((r) => r.toLocaleLowerCase("tr")));
       const trend = data.trending
         .filter((t) => !seen.has(t))
-        .map((label, i): Option => ({ id: `${uid}-t${i}`, kind: "query", label, group: "Trending in Türkiye", rank: i + 1 }));
+        .map((label, i): Option => ({ id: `${uid}-t${i}`, kind: "query", label, group: "Trending", rank: i + 1 }));
       return [...rec, ...trend];
     }
     // Ignore stale data from a previous query.

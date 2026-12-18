@@ -30,7 +30,8 @@ import { imageUrl } from "@/lib/images";
 import { dubTerm, langName, subTerm } from "@/lib/lang";
 import { getHomeData, getServiceShelves } from "@/lib/queries/home";
 import { buildAlternates } from "@/lib/seo/hreflang";
-import { siteUrl } from "@/lib/site";
+import { homeCopy } from "@/lib/seo/edition-copy";
+import { SITE_NAME, siteUrl } from "@/lib/site";
 
 export const revalidate = 3600;
 
@@ -40,8 +41,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
   if (!edition) notFound();
   const home = edition.routes.home;
   return {
-    title: { absolute: `Türkçe dublaj filmler ve diziler hangi platformda? · zuu ${edition.countryName}` },
-    description: `Netflix, Disney+, Prime Video, HBO Max ve diğer yasal platformlarda hangi film ve dizinin Türkçe dublaj ya da altyazıyla olduğunu her gün kontrol ediyoruz.`,
+    title: { absolute: homeCopy(edition, SITE_NAME).title },
+    description: homeCopy(edition, SITE_NAME).description,
     alternates: buildAlternates(home, { [edition.hreflang]: home }),
   };
 }
@@ -61,6 +62,7 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
   const dub = dubTerm(edition.contentLang);
   const sub = subTerm(edition.contentLang);
   const L = edition.hreflang;
+  const intro = homeCopy(edition, SITE_NAME);
 
   const slides: HeroSlide[] = data.spotlight.map(({ card: c, runtimeMin, best }) => ({
     id: c.id,
@@ -223,7 +225,7 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
 
         <FeatureCards
           items={[
-            { href: r.dubHub, title: `${cap(dub)} guide`, text: "Movies and series with a Turkish dub confirmed by the service", tone: "bg-[#2563eb] text-white hover:text-white", btn: "bg-white text-[#111317]", lang: L },
+            { href: r.dubHub, title: `${cap(dub)} guide`, text: `Movies and series with a ${langName(edition.contentLang)} dub confirmed by the service`, tone: "bg-[#2563eb] text-white hover:text-white", btn: "bg-white text-[#111317]", lang: L },
             { href: `${r.myList}#alerts`, title: "Telegram alerts", text: "A message when a title gets a dub or is about to leave", tone: "bg-white hover:text-text", btn: "bg-orange text-[#111317]" },
             { href: r.releases, title: "Coming to digital", text: "Cinema releases and when they reach a service", tone: "bg-[#111317] text-white hover:text-white", btn: "bg-orange text-[#111317]" },
             { href: r.about, title: "How we check", text: "Only legal services, re-checked every day — never guessed", tone: "bg-orange text-[#111317] hover:text-[#111317]", btn: "bg-[#111317] text-white" },
@@ -308,21 +310,25 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
             </div>
           </section>
           <section lang={L} className="bento p-5 md:p-[26px] lg:col-span-5">
-            <h2 className="text-[18px] leading-snug font-extrabold tracking-[-0.02em] md:text-[19px]">Türkçe dublaj filmler ve diziler — hangi platformda?</h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-text-2">
-              zuu; Netflix, Disney+, Prime Video, HBO Max ve Crunchyroll gibi Türkiye&apos;deki yasal platformları her gün kontrol eder ve hangi film ve dizinin Türkçe dublaj ya da
-              altyazıyla izlenebildiğini gösterir.
-            </p>
+            <h2 className="text-[18px] leading-snug font-extrabold tracking-[-0.02em] md:text-[19px]">{intro.introHeading}</h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-text-2">{intro.introText}</p>
             <details className="group mt-1 text-sm leading-relaxed text-text-2">
               <summary className="list-none">
                 <span lang="en" className="inline-block font-extrabold text-accent-text group-open:hidden">
                   Read more →
                 </span>
               </summary>
-              <p className="mt-1">
-                Dil bilgisi yalnızca platform onayladığında gösterilir; doğrulanmamışsa “Not confirmed by the service” yazarız ve asla tahmin etmeyiz. Her sonuçta son kontrol zamanı yer
-                alır. Video barındırmayız; izleme her zaman resmi platformda gerçekleşir. Korsan sitelere bağlantı vermeyiz.
-              </p>
+              {edition.contentLang === "tr" ? (
+                <p className="mt-1">
+                  Dil bilgisi yalnızca platform onayladığında gösterilir; doğrulanmamışsa “Not confirmed by the service” yazarız ve asla tahmin etmeyiz. Her sonuçta son kontrol zamanı
+                  yer alır. Video barındırmayız; izleme her zaman resmi platformda gerçekleşir. Korsan sitelere bağlantı vermeyiz.
+                </p>
+              ) : (
+                <p className="mt-1">
+                  We show a language only when the service confirms it; otherwise we say “Not confirmed by the service” and never guess. Every result shows when it was last
+                  checked. We never host video: you always watch on the official service, and we never link to pirate sites.
+                </p>
+              )}
             </details>
             <div className="mt-4">
               <SeeAll href={r.about} label="How zuu works" showLabel />

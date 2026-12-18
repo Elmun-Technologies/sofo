@@ -82,6 +82,19 @@ Qaror va sabablar: `docs/adr/0001-tech-stack.md`, `docs/adr/0002-cloudflare-d1.m
 - Ichki nomlar ataylab o'zgartirilmadi (deploy va foydalanuvchi ma'lumotini buzmaslik uchun): `SOFO_*` env o'zgaruvchilari, `sofo.db`, backup fayl nomlari, `sofo:*` localStorage kalitlari, `x-sofo-admin-auth`, `prose-sofo`, package nomi, repo nomi. DB'dagi ro'yxat muallifi default'i `'sofo editors'` (migration talab qiladi) — admin'da qo'lda o'zgartiriladi yoki keyingi migration.
 - Kontakt manzillar `hello@ / privacy@ / partners@zuu.tv` — domen olinib, pochta ulanmaguncha ishlamaydi.
 
+## EN edition (US, 2026-12-16 — PR claude/en-edition)
+
+- `lib/editions.ts` `en`: country US, contentLang en, hreflang `en-US`, 5 coreServices. Routes: `/en`, `/en/movies`, `/en/tv-shows`, `/en/anime`, `/en/kids`, `/en/search`, `/en/english-dub`, `/en/english-subtitles`, `/en/new-and-leaving`, `/en/trailers`, `/en/coming-to-digital`, `/en/my-list`, `/en/browse`, `/en/about`, `/en/privacy`; title `/en/movie/{slug}`, `/en/tv/{slug}`, `/season-{n}`, franchise `/en/watch-order/{slug}`, person `/en/person/{slug}`.
+- App folders stay Turkish (`app/[lang]/film`, `dizi`, `ara`…): `editionRewrites()` → `next.config.ts` beforeFiles rewrites (local path → folder) + 308 redirects (folder path under /en → local path). Query params stay Turkish (`tip`, `servis`, `dublaj`…).
+- Copy per edition: `lib/seo/edition-copy.ts` (`titleTag`, `titleDescription`, `homeCopy`); EN never claims an unconfirmed dub. `dubTerm` for non-TR = "{Lang} dub". KVKK texts only on TR. Privacy page (`app/[lang]/gizlilik`) is edition-aware (KVKK only on TR), still a noindex draft pending legal review; processors = Hetzner (Germany) self-host. TMDB attribution notice ("This product uses the TMDB API but is not endorsed or certified by TMDB.") is in the footer and the privacy terms — required by TMDB's API terms.
+- hreflang: cross-edition alternates from `title.localizations`; x-default = en/en-US page, else `/`.
+- Data: `migrations/0004_base_us.sql` (country US + service_country for 5 services); `restoreBaseData` runs every `NNNN_base_*` migration. US offers need `pnpm ingest:catalog -- --edition=en` — the 1 000/month SA quota is already used by TR, so US needs a bigger plan (founder decision). US-only services (Hulu, Peacock, Paramount+, Apple TV+) are not in the ingest service map yet.
+
+## Starter lists (SEO plan, 2026-12-16)
+
+- `lib/admin/list-presets.ts`: first list pages from the keyword map (TR: kore-dizileri-netflix, hint-filmleri-netflix, aksiyon-filmleri, anime; EN: crunchyroll-anime). A preset matches type / original language / TMDB genre / animation / service and needs a **confirmed** edition-language offer (`confirmed_yes`) — unknown never counts.
+- `/admin/lists` → "Starter lists" panel shows matching counts; "Create draft" (`createListFromPreset`) makes an **unpublished** list with the top 30 by TMDB popularity. The editor checks titles, writes the intro (human-written rule stands) and publishes. `MIN_LIST_ITEMS = 12` (proposed, founder may change) — the panel marks lists below it.
+
 ## Design v3 "Cinema bento" (2026-12-05 — DS4 ko'rinishi o'rniga)
 
 Founder qarori (2026-12-05): QClay deck uslubidagi v3 maket tasdiqlandi (https://claude.ai/artifact/33GnGBsafVNxtQBbEfqiui). To'liq qoidalar: `docs/design-system.md` (v3 bo'limi). DS4 tuzilmasi (Catalogue mega-menyu, filtr paneli, title tablar) qoladi, ko'rinish o'zgaradi.
@@ -225,7 +238,7 @@ pnpm smoke -- --base=http://localhost:3000   # HTTP smoke test (also against pro
 - Prisma pinned to **7.10.1** (D1 adapter; 8.0.0-rc'da adapterlar hali 7.x — major yangilanish keyingi task).
 - Env: only `.env.local` (no `.env`); D1 needs no URL.
 - ~~Postgres search/`NULLS NOT DISTINCT`~~ — superseded by ADR 0002 (D1). `release_track` unique with NULL `lang` is not enforced by SQLite → check in app code.
-- Editions: `lib/editions.ts` (only `tr` live; `dynamicParams=false` → other codes 404). Two root layouts: `app/(editions)` for `/` (edition picker, no IP redirect) and `app/[lang]` (header, footer, mobile tab bar < 768px). `<html lang>` = edition hreflang (`tr`), UI copy English.
+- Editions: `lib/editions.ts` (`tr` live, `en` added 2026-12-16; `dynamicParams=false` → other codes 404). Two root layouts: `app/(editions)` for `/` (edition picker, no IP redirect) and `app/[lang]` (header, footer, mobile tab bar < 768px). `<html lang>` = edition hreflang (`tr`), UI copy English.
 - Edition routes (TR): `/tr/ara`, `/tr/katalog` (`?tip=film|dizi`, `?tur=anime` — provisional, revisit in 02 for SEO), `/tr/cocuk`, `/tr/turkce-dublaj`, `/tr/yeni-ve-ayrilanlar`, `/tr/listem`, `/tr/hakkinda`.
 - hreflang: `lib/seo/hreflang.ts#buildAlternates` → canonical + languages + `x-default` (EN page, else `/`).
 - Images: `lib/images.ts` — `/sample/*` (seed, `public/sample`) or TMDB paths.

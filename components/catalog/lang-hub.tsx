@@ -22,6 +22,11 @@ import { ServiceTile } from "./service-tile";
 function copy(e: Edition, k: LangKindKey) {
   const lang = langName(e.contentLang);
   const term = k === "dub" ? dubTerm(e.contentLang) : subTerm(e.contentLang);
+  // TR readers search "dublaj" / "altyazı"; other editions get the plain English words.
+  const tr = e.contentLang === "tr";
+  const D = tr ? "Dublaj" : "A dub";
+  const S = tr ? "Altyazı" : "Subtitles";
+  const subWord = tr ? "altyazı" : "subtitles";
   return k === "dub"
     ? {
         term,
@@ -32,8 +37,8 @@ function copy(e: Edition, k: LangKindKey) {
         path: e.routes.dubHub,
         faq: [
           {
-            q: "Dublaj or altyazı — what's the difference?",
-            a: `Dublaj means the voices are in ${lang}. Altyazı means the original voices with ${lang} text on screen. We show both separately for every service, because a title can have one without the other.`,
+            q: tr ? "Dublaj or altyazı — what's the difference?" : "Dub or subtitles — what's the difference?",
+            a: `${D} means the voices are in ${lang}. ${S} means the original voices with ${lang} text on screen. We show both separately for every service, because a title can have one without the other.`,
           },
           {
             q: `How do you know a title has ${lang} audio?`,
@@ -54,8 +59,8 @@ function copy(e: Edition, k: LangKindKey) {
         path: e.routes.subHub,
         faq: [
           {
-            q: "Altyazı or dublaj — what's the difference?",
-            a: `Altyazı keeps the original voices and adds ${lang} text on screen. Dublaj replaces the voices with ${lang} ones. We show both separately for every service.`,
+            q: tr ? "Altyazı or dublaj — what's the difference?" : "Subtitles or dub — what's the difference?",
+            a: `${S} keep${tr ? "s" : ""} the original voices and add${tr ? "s" : ""} ${lang} text on screen. ${D} replaces the voices with ${lang} ones. We show both separately for every service.`,
           },
           {
             q: `How do you know a title has ${lang} subtitles?`,
@@ -63,7 +68,7 @@ function copy(e: Edition, k: LangKindKey) {
           },
           {
             q: "Why do anime often get subtitles first?",
-            a: "Subtitles are faster to produce, so many series arrive with altyazı and get a dub weeks or months later. We record the date a dub appears on each title's history.",
+            a: `Subtitles are faster to produce, so many series arrive with ${subWord} and get a dub weeks or months later. We record the date a dub appears on each title's history.`,
           },
         ],
       };

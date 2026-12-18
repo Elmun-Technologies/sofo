@@ -15,27 +15,29 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/gizlilik">
   if (!e) return {};
   return {
     title: "Privacy, cookies & terms",
-    description: "What zuu stores, which cookies it uses and your rights under KVKK. No account, no password; analytics only after your consent.",
-    // Draft legal text — keep out of the index until legal review (KVKK) is done.
+    description: `What zuu stores, which cookies it uses and your rights${e.code === "tr" ? " under KVKK" : ""}. No account, no password; analytics only after your consent.`,
+    // Draft legal text — keep out of the index until legal review is done.
     robots: { index: false, follow: true },
     alternates: buildAlternates(e.routes.privacy, { [e.hreflang]: e.routes.privacy }),
   };
 }
 
-const TOC = [
-  ["summary", "In short"],
-  ["data", "What we store"],
-  ["cookies", "Cookies & analytics"],
-  ["alerts", "Alerts (Telegram & email)"],
-  ["processors", "Who processes data"],
-  ["rights", "Your rights (KVKK)"],
-  ["terms", "Terms of use"],
-] as const;
+const TMDB_NOTICE = "This product uses the TMDB API but is not endorsed or certified by TMDB.";
 
 export default async function PrivacyPage({ params }: PageProps<"/[lang]/gizlilik">) {
   const { lang } = await params;
   const e = getEdition(lang);
   if (!e) notFound();
+  const tr = e.code === "tr";
+  const toc = [
+    ["summary", "In short"],
+    ["data", "What we store"],
+    ["cookies", "Cookies & analytics"],
+    ["alerts", "Alerts (Telegram & email)"],
+    ["processors", "Who processes data"],
+    ["rights", tr ? "Your rights (KVKK)" : "Your rights"],
+    ["terms", "Terms of use"],
+  ] as const;
 
   const SUMMARY = [
     "No account and no password are needed. My list, your services and preferences stay on your device.",
@@ -51,13 +53,13 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/gizlili
         <div role="note" className="mt-8 flex max-w-3xl items-start gap-3 rounded-card border border-leaving/35 px-4 py-3.5 text-sm text-leaving md:mt-12 md:px-5 md:py-4">
           <InfoIcon className="mt-0.5 size-4 shrink-0" />
           <p>
-            <strong className="font-semibold">Draft — pending legal review (KVKK).</strong> This text describes how zuu works today. It is not yet the final legal
-            notice (aydınlatma metni) and may change before launch.
+            <strong className="font-semibold">Draft — pending legal review{tr ? " (KVKK)" : ""}.</strong> This text describes how zuu works today. It is not yet
+            the final legal notice{tr ? " (aydınlatma metni)" : ""} and may change before launch.
           </p>
         </div>
       </EditorialHero>
 
-      <EditorialBody toc={TOC.map(([id, label]) => ({ id, label }))}>
+      <EditorialBody toc={toc.map(([id, label]) => ({ id, label }))}>
         <EditorialSection id="summary" n={1} title="In short" wide>
           <ul className="grid gap-3 sm:grid-cols-2 md:gap-4">
             {SUMMARY.map((t) => (
@@ -104,7 +106,7 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/gizlili
                 3 messages a day; send /stop to unsubscribe.
               </li>
               <li>
-                <strong>Email</strong>: your address and a weekly digest on Fridays at 18:00 (Türkiye time). We will ask you to confirm the address before
+                <strong>Email</strong>: your address and a weekly digest on Fridays{tr ? " at 18:00 (Türkiye time)" : ""}. We will ask you to confirm the address before
                 sending anything.
               </li>
               <li>Every message has a link to change alerts or unsubscribe. Deleting your alerts deletes the data behind them.</li>
@@ -115,17 +117,19 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/gizlili
         <EditorialSection id="processors" n={5} title="Who processes data">
           <div className="prose-sofo">
             <p>
-              Hosting (Vercel), database (Supabase or Neon), Google Analytics (only with consent), Telegram (only if you use the bot) and an email provider
-              (only for confirmed digests). Some of these process data outside Türkiye; the final notice will list transfer safeguards.
+              Hosting and database: our own server at Hetzner Online GmbH (Germany, EU); the database lives on the same server. Google Analytics (only
+              with consent), Telegram (only if you use the bot) and an email provider (only for confirmed digests; not chosen yet). Some of these process
+              data outside {tr ? "Türkiye" : "the United States"}; the final notice will list transfer safeguards.
             </p>
           </div>
         </EditorialSection>
 
-        <EditorialSection id="rights" n={6} title="Your rights (KVKK art. 11)">
+        <EditorialSection id="rights" n={6} title={tr ? "Your rights (KVKK art. 11)" : "Your rights"}>
           <div className="prose-sofo">
             <p>
               You can ask what we hold about you, have it corrected or deleted, and object to processing. Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
-              . We answer within 30 days.
+              . We answer within 30 days.{" "}
+              {tr ? null : "We do not sell or share personal information for cross-context behavioral advertising."}
             </p>
           </div>
         </EditorialSection>
@@ -139,7 +143,7 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/gizlili
                 you pay.
               </li>
               <li>Language information is shown only when the service confirms it. If something is wrong, use “Something wrong?” on the title page.</li>
-              <li>Titles, posters and descriptions: TMDB. Trademarks belong to their owners.</li>
+              <li>Titles, posters and descriptions: TMDB. {TMDB_NOTICE} Trademarks belong to their owners.</li>
               <li>
                 Questions: see <Link href={`${e.routes.about}#contact`}>Contact</Link>.
               </li>

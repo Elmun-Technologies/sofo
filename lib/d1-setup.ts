@@ -47,9 +47,10 @@ export async function hasRealData(db: SqlDb): Promise<boolean> {
 
 /** Reference services can be newer than the bundled demo snapshot. All inserts are idempotent. */
 async function restoreBaseData(db: SqlDb): Promise<number> {
-  const base = MIGRATIONS.find((m) => m.name.startsWith("0002_"));
-  if (base) await execAll(db, base.statements);
-  return base?.statements.length ?? 0;
+  // 0002_base_services (TR) and every later *_base_* migration (0004_base_us, …).
+  const base = MIGRATIONS.filter((m) => /^\d{4}_base_/.test(m.name));
+  for (const m of base) await execAll(db, m.statements);
+  return base.reduce((n, m) => n + m.statements.length, 0);
 }
 
 /** Replaces all rows with the bundled sample data, shifted so the newest check is "now". */

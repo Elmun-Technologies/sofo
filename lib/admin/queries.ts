@@ -4,6 +4,7 @@ import { db } from "../db";
 import type { Edition } from "../editions";
 import { qualityGate } from "../quality-gate";
 import { getPageInventory, summarizeInventory } from "../seo/pages";
+import { MAX_DRAFT_ITEMS, presetsFor, rankCandidates, type ListPreset, type PresetCandidate } from "./list-presets";
 
 const HOUR = 3_600_000;
 export const REPORT_SLA_HOURS = 24;
@@ -243,4 +244,62 @@ export async function searchTitlesForList(e: Edition, q: string, excludeIds: num
     orderBy: { name: "asc" },
   });
   return rows.map((r) => ({ id: r.titleId, name: r.name, year: r.title.year, type: r.title.type, posterPath: r.title.posterPath }));
+}
+
+// ───────────────────────── Starter lists (presets) ─────────────────────────
+
+/** Every title with an active title-level offer in the edition, reduced to what the presets match on. */
+export async function getPresetCandidates(e: Edition): Promise<PresetCandidate[]> {
+  const titles = await db.title.findMany({
+    where: { offers: { some: { countryCode: e.country, isActive: true, seasonId: null, episodeId: null } } },
+    select: {
+      id: true,
+      type: true,
+      originalLang: true,
+      genres: true,
+      isAnimation: true,
+      popularity: true,
+      offers: {
+        where: { countryCode: e.country, isActive: true, seasonId: null, episodeId: null },
+        select: {
+          service: { select: { slug: true } },
+          languages: { where: { lang: e.contentLang, status: "confirmed_yes" }, select: { kind: true } },
+        },
+      },
+    },
+  });
+  return titles.map((t) => {
+    const confirmed = { audio: new Set<string>(), subtitle: new Set<string>() };
+    for (const o of t.offers) for (const l of o.languages) confirmed[l.kind].add(o.service.slug);
+    return {
+      id: t.id,
+      type: t.type,
+      originalLang: t.originalLang,
+      genres: t.genres,
+      isAnimation: t.isAnimation,
+      popularity: t.popularity,
+      confirmed: { audio: [...confirmed.audio], subtitle: [...confirmed.subtitle] },
+    };
+  });
+}
+
+export type PresetSummary = { preset: ListPreset; candidates: number; listId: number | null };
+
+/** Presets with how many titles match today and whether a list with that slug already exists. */
+export async function getListPresets(e: Edition): Promise<PresetSummary[]> {
+  const presets = presetsFor(e);
+  if (presets.length === 0) return [];
+  const [all, lists] = await Promise.all([
+    getPresetCandidates(e),
+    db.list.findMany({ where: { lang: e.contentLang, slug: { in: presets.map((p) => p.slug) } }, select: { id: true, slug: true } }),
+  ]);
+  const bySlug = new Map(lists.map((l) => [l.slug, l.id]));
+  return presets.map((preset) => ({ preset, candidates: rankCandidates(all, preset).length, listId: bySlug.get(preset.slug) ?? null }));
+}
+
+/** Title ids for a new draft list, best first. */
+export async function presetDraftItems(e: Edition, preset: ListPreset): Promise<number[]> {
+  return rankCandidates(await getPresetCandidates(e), preset)
+    .slice(0, MAX_DRAFT_ITEMS)
+    .map((c) => c.id);
 }

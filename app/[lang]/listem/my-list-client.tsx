@@ -584,7 +584,7 @@ function EmptyList({ edition }: { edition: Ed }) {
   const steps = [
     { title: "Save", body: "Tap the bookmark on any movie or series." },
     { title: "Pick your services", body: "What you can watch tonight comes first." },
-    { title: "Get alerts", body: "When it lands on your services or gets Turkish dub." },
+    { title: "Get alerts", body: `When it lands on your services or gets ${langName(edition.contentLang)} dub.` },
   ];
   return (
     <div className="grid gap-3 md:gap-4">
@@ -593,7 +593,7 @@ function EmptyList({ edition }: { edition: Ed }) {
           <BookmarkIcon className="size-5" />
         </span>
         <p className="text-h1 mt-6">Your list is empty</p>
-        <p className="mt-3 max-w-md text-[15px] text-text-2 md:text-base">Tap + on any title. We&apos;ll tell you when it&apos;s on your services or gets Turkish dub.</p>
+        <p className="mt-3 max-w-md text-[15px] text-text-2 md:text-base">Tap + on any title. We&apos;ll tell you when it&apos;s on your services or gets {langName(edition.contentLang)} dub.</p>
         <Link href={edition.routes.dubHub} className={`${buttonClass("primary", "lg")} mt-8`}>
           Browse popular titles
         </Link>

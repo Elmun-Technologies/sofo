@@ -81,11 +81,82 @@ const tr: Edition = {
   coreServices: ["netflix", "prime-video", "disney-plus", "hbo-max", "crunchyroll"],
 };
 
-/** Live editions. Only TR in MVP. */
-export const EDITIONS: Record<string, Edition> = { tr };
+/**
+ * English edition = the US catalogue (IT-7, 2026-12-16). URLs are English ("/en/movie/{slug}"); the
+ * app folders stay Turkish-named, so `editionRewrites()` maps these paths onto them (next.config.ts).
+ * Content language "en": titles, slugs and the dub term ("English dub") come from the en localization.
+ */
+const en: Edition = {
+  code: "en",
+  country: "US",
+  countryName: "United States",
+  contentLang: "en",
+  hreflang: "en-US",
+  switcherLabel: "US · EN",
+  routes: {
+    home: "/en",
+    search: "/en/search",
+    movies: "/en/movies",
+    series: "/en/tv-shows",
+    anime: "/en/anime",
+    kids: "/en/kids",
+    dubHub: "/en/english-dub",
+    subHub: "/en/english-subtitles",
+    collections: "/en/english-dub#collections",
+    newLeaving: "/en/new-and-leaving",
+    trailers: "/en/trailers",
+    releases: "/en/coming-to-digital",
+    myList: "/en/my-list",
+    catalog: "/en/browse",
+    about: "/en/about",
+    privacy: "/en/privacy",
+  },
+  segments: { movie: "movie", tv: "tv", season: "season", list: "english-dub", franchise: "watch-order", person: "person" },
+  // Same five services as TR until the ingest service map covers Hulu, Peacock, Max add-ons etc.
+  coreServices: ["netflix", "prime-video", "disney-plus", "hbo-max", "crunchyroll"],
+};
+
+/** Live editions. */
+export const EDITIONS: Record<string, Edition> = { tr, en };
 
 /** Planned editions — listed in the footer, not routable yet. */
-export const PLANNED_EDITIONS = ["United States", "Deutschland", "France", "España", "Brasil"];
+export const PLANNED_EDITIONS = ["Deutschland", "France", "España", "Brasil"];
+
+/**
+ * The app's folders are the TR edition's segments (app/[lang]/film, …/ara, …). Every other edition
+ * serves its own localized paths through rewrites onto those folders, and its copies of the internal
+ * folder paths redirect to the localized ones so each page has one URL.
+ */
+export function editionRewrites(): { rewrites: { source: string; destination: string }[]; redirects: { source: string; destination: string }[] } {
+  const rewrites: { source: string; destination: string }[] = [];
+  const redirects: { source: string; destination: string }[] = [];
+  const pairs = (e: Edition): [string, string][] => {
+    const out: [string, string][] = [];
+    const strip = (route: string, code: string) => route.split("#")[0]!.slice(code.length + 2);
+    for (const key of Object.keys(e.routes) as (keyof EditionRoutes)[]) {
+      if (key === "home" || key === "collections") continue;
+      out.push([strip(e.routes[key], e.code), strip(tr.routes[key], tr.code)]);
+    }
+    for (const key of Object.keys(e.segments) as (keyof EditionSegments)[]) {
+      if (key === "season" || key === "list") continue;
+      out.push([e.segments[key], tr.segments[key]]);
+    }
+    return out;
+  };
+  for (const e of Object.values(EDITIONS)) {
+    if (e.code === tr.code) continue;
+    const seen = new Set<string>();
+    for (const [local, folder] of pairs(e)) {
+      if (local === folder || seen.has(local)) continue;
+      seen.add(local);
+      rewrites.push({ source: `/${e.code}/${local}`, destination: `/${e.code}/${folder}` });
+      rewrites.push({ source: `/${e.code}/${local}/:path*`, destination: `/${e.code}/${folder}/:path*` });
+      redirects.push({ source: `/${e.code}/${folder}`, destination: `/${e.code}/${local}` });
+      redirects.push({ source: `/${e.code}/${folder}/:path*`, destination: `/${e.code}/${local}/:path*` });
+    }
+  }
+  return { rewrites, redirects };
+}
 
 export function getEdition(code: string): Edition | undefined {
   return Object.hasOwn(EDITIONS, code) ? EDITIONS[code] : undefined;

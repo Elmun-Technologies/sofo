@@ -141,7 +141,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/hakkinda"
               <ChipLink href={`${e.routes.privacy}#terms`}>Terms</ChipLink>
             </li>
             <li>
-              <ChipLink href={e.routes.privacy}>Privacy (KVKK)</ChipLink>
+              <ChipLink href={e.routes.privacy}>{e.contentLang === "tr" ? "Privacy (KVKK)" : "Privacy"}</ChipLink>
             </li>
             <li>
               <ChipLink href={`${e.routes.privacy}#cookies`}>Cookies</ChipLink>

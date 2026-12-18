@@ -1,6 +1,9 @@
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
+import { editionRewrites } from "./lib/editions";
 import { SECURITY_HEADERS, STATIC_CACHE_RULES } from "./lib/http/security-headers";
+
+const EDITION_ROUTING = editionRewrites();
 
 const nextConfig: NextConfig = {
   images: {
@@ -17,6 +20,13 @@ const nextConfig: NextConfig = {
   // Dev only: allow opening the dev server via 127.0.0.1 and an optional preview host (comma-separated).
   allowedDevOrigins: ["127.0.0.1", ...(process.env.DEV_ALLOWED_ORIGINS?.split(",").filter(Boolean) ?? [])],
   poweredByHeader: false,
+  // Localized edition paths (/en/movie/…) → the app's folders (/en/film/…); see lib/editions.ts.
+  async rewrites() {
+    return { beforeFiles: EDITION_ROUTING.rewrites, afterFiles: [], fallback: [] };
+  },
+  async redirects() {
+    return EDITION_ROUTING.redirects.map((r) => ({ ...r, permanent: true }));
+  },
   async headers() {
     return [
       { source: "/:path*", headers: [...SECURITY_HEADERS] },

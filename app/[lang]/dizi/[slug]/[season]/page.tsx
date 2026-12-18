@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/dizi/[slug
   const { edition, data } = r;
   const path = paths.season(edition, data.title.slug, data.season.number);
   return {
-    title: `${data.title.name} — Season ${data.season.number}: where to watch, episodes, Turkish dub`,
+    title: `${data.title.name} — Season ${data.season.number}: where to watch, episodes, ${langName(edition.contentLang)} dub`,
     description: `${data.title.name} season ${data.season.number} in ${edition.countryName}: episodes, services and audio / subtitle languages per service.`,
     // MVP: season pages are not indexed (CLAUDE.md page inventory #5).
     robots: { index: false, follow: true },

@@ -29,7 +29,7 @@ export function buildFaq(data: TitlePageData, edition: Edition): FaqItem[] {
           : `${local.name} isn't legally available in ${where} right now. Follow it and we'll tell you when it arrives.`,
     },
     {
-      q: `Can I watch ${local.name} with ${L} dub (${lang === "tr" ? "türkçe dublaj" : `${L} audio`})?`,
+      q: `Can I watch ${local.name} with ${L} dub${lang === "tr" ? " (türkçe dublaj)" : ""}?`,
       a: dub.length
         ? `Yes. ${names(dub)} confirm${dub.length === 1 ? "s" : ""} ${L} audio.${sub.length ? ` ${L} subtitles: ${names(sub)}.` : ""}`
         : sub.length

@@ -80,6 +80,13 @@ export const MIGRATIONS: { name: string; statements: string[] }[] = [
   "statements": [
    "ALTER TABLE \"person\" ADD COLUMN \"photo_path\" TEXT;"
   ]
+ },
+ {
+  "name": "0004_base_us.sql",
+  "statements": [
+   "INSERT OR IGNORE INTO \"country\" (\"code\", \"name\", \"ui_langs\") VALUES ('US', 'United States', '[\"en\"]');",
+   "INSERT OR IGNORE INTO \"service_country\" (\"service_id\", \"country_code\", \"has_ads_tier\") SELECT \"id\", 'US', false FROM \"service\" WHERE \"slug\" IN ('netflix', 'prime-video', 'disney-plus', 'hbo-max', 'crunchyroll');"
+  ]
  }
 ];
 
