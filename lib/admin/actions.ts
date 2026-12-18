@@ -11,6 +11,8 @@ import { paths } from "../editions";
 import { slugify } from "../slug";
 import { EDITORS_NAME } from "../site";
 import { editionForList } from "./edition";
+import { findPreset } from "./list-presets";
+import { presetDraftItems } from "./queries";
 import { requireAdmin } from "./guard";
 import { parseTmdbInput, posInt, SLUG_RE, str, type ActionState } from "./validate";
 
@@ -100,6 +102,34 @@ export async function createList(_prev: ActionState, fd: FormData): Promise<Acti
   if (name.length < 3) return fail("Name must be at least 3 characters");
   const slug = await uniqueSlug(lang, slugify(name));
   const list = await db.list.create({ data: { lang, countryCode, name, slug, intro: "", author: EDITORS_NAME, isPublished: false } });
+  revalidatePath("/admin/lists");
+  redirect(`/admin/lists/${list.id}`);
+}
+
+/** Draft list from a starter preset, filled with today's matching titles. Never published here. */
+export async function createListFromPreset(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  if (!(fd instanceof FormData)) return fail("Invalid request");
+  const e = editionForList(str(fd, "lang", 8), str(fd, "country", 2));
+  if (!e) return fail("Unknown edition");
+  const preset = findPreset(e, str(fd, "preset", 120));
+  if (!preset) return fail("Unknown starter list");
+  const existing = await db.list.findUnique({ where: { lang_slug: { lang: e.contentLang, slug: preset.slug } }, select: { id: true } });
+  if (existing) redirect(`/admin/lists/${existing.id}`);
+  const titleIds = await presetDraftItems(e, preset);
+  if (titleIds.length === 0) return fail("No title matches this list yet — load real data first");
+  const list = await db.list.create({
+    data: {
+      lang: e.contentLang,
+      countryCode: e.country,
+      name: preset.name,
+      slug: preset.slug,
+      intro: "",
+      author: EDITORS_NAME,
+      isPublished: false,
+      items: { create: titleIds.map((titleId, i) => ({ titleId, position: i + 1 })) },
+    },
+  });
   revalidatePath("/admin/lists");
   redirect(`/admin/lists/${list.id}`);
 }

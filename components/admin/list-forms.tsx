@@ -1,5 +1,5 @@
 "use client";
-import { addListItem, createList, moveListItem, removeListItem, saveBlurb, saveList } from "@/lib/admin/actions";
+import { addListItem, createList, createListFromPreset, moveListItem, removeListItem, saveBlurb, saveList } from "@/lib/admin/actions";
 import { slugify } from "@/lib/slug";
 import { useState } from "react";
 import { ChevronDownIcon, PlusIcon, XIcon } from "@/components/icons";
@@ -20,6 +20,21 @@ export function CreateListForm({ lang, country }: { lang: string; country: strin
       <SubmitButton variant="primary" className="!h-[46px] !px-5 !text-sm">
         <PlusIcon className="size-4" />
         Create list
+      </SubmitButton>
+    </ActionForm>
+  );
+}
+
+/** One button per starter list: creates an unpublished draft filled with today's matching titles. */
+export function PresetListForm({ lang, country, preset }: { lang: string; country: string; preset: string }) {
+  return (
+    <ActionForm action={createListFromPreset} className="flex flex-col items-end gap-1" messageClassName="text-right">
+      <input type="hidden" name="lang" value={lang} />
+      <input type="hidden" name="country" value={country} />
+      <input type="hidden" name="preset" value={preset} />
+      <SubmitButton className="!h-9 !px-4 !text-[13px]">
+        <PlusIcon className="size-4" />
+        Create draft
       </SubmitButton>
     </ActionForm>
   );
