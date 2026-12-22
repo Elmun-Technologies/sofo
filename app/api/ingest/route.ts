@@ -68,6 +68,7 @@ export async function POST(req: Request) {
         totals.skipped++;
         continue;
       }
+      if (result.note) console.warn(`[ingest] ${snapshot.type} ${snapshot.tmdbId}: ${result.note}`);
       totals.created += result.created;
       totals.updated += result.updated;
       totals.deactivated += result.deactivated;
