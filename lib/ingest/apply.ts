@@ -65,6 +65,12 @@ async function loadServiceMaps(): Promise<{ idBySlug: Map<string, number>; slugB
   };
 }
 
+/**
+ * Offers on a service this database does not carry (the source covers more than the edition's service list,
+ * e.g. Gain / tabii in TR since 2026-12) are left out before the diff, so they never block the title's other offers.
+ */
+const onKnownServices = (offers: SnapshotOffer[], services: { idBySlug: Map<string, number> }) => offers.filter((o) => services.idBySlug.has(o.serviceSlug));
+
 type OfferRow = Awaited<ReturnType<typeof db.offer.findMany<{ include: { languages: true } }>>>[number];
 
 const toCurrent = (services: { slugById: Map<number, string> }) => (row: OfferRow): CurrentOfferState => ({
@@ -109,7 +115,7 @@ async function ingestSeasonOffers(titleId: number, snapshot: SnapshotTitle, now:
   const services = await loadServiceMaps();
   const seasonRows = await db.season.findMany({ where: { titleId }, select: { id: true, number: true } });
   const idByNumber = new Map(seasonRows.map((r) => [r.number, r.id]));
-  const incoming = new Map((snapshot.seasons ?? []).map((se) => [se.number, se.offers]));
+  const incoming = new Map((snapshot.seasons ?? []).map((se) => [se.number, onKnownServices(se.offers, services)]));
   const rows = await db.offer.findMany({
     where: { titleId, countryCode: snapshot.countryCode, isActive: true, seasonId: { not: null }, episodeId: null },
     include: { languages: true },
@@ -162,9 +168,10 @@ async function ingestTitleLevel(snapshot: SnapshotTitle, opts: { now: Date; dryR
 
   // Baseline = this title has never had an offer in this country (active or not).
   const baseline = rows.length === 0 && !(await db.offer.findFirst({ where: { titleId: title.id, countryCode: snapshot.countryCode }, select: { id: true } }));
-  const plan = planDiff(current, snapshot.offers, { baseline });
+  const plan = planDiff(current, onKnownServices(snapshot.offers, services), { baseline });
   const stats = planStats(plan, current.length);
-  const result: AvailabilityIngestResult = { titleId: title.id, ...stats };
+  const unknown = [...new Set(snapshot.offers.map((o) => o.serviceSlug).filter((slug) => !services.idBySlug.has(slug)))];
+  const result: AvailabilityIngestResult = { titleId: title.id, ...stats, ...(unknown.length ? { note: `ignored offers on services not in DB: ${unknown.join(", ")}` } : {}) };
   if (opts.dryRun) return { ...result, plan };
   if (plan.creates.length + plan.updates.length + plan.deactivates.length + plan.events.length === 0) {
     if (current.length) await db.offer.updateMany({ where: { id: { in: current.map((c) => c.id) } }, data: { checkedAt: now } });
@@ -179,7 +186,7 @@ async function ingestTitleLevel(snapshot: SnapshotTitle, opts: { now: Date; dryR
   await (async (tx: Db) => {
       for (const next of plan.creates) {
         const serviceId = services.idBySlug.get(next.serviceSlug);
-        if (!serviceId) throw new Error(`Service "${next.serviceSlug}" is not seeded — run pnpm db:seed`);
+        if (!serviceId) continue; // unreachable: filtered by onKnownServices
         await tx.offer.create({
           data: { titleId: title.id, countryCode: snapshot.countryCode, ...offerFields(next, serviceId, now), languages: { create: languageRows(next) } },
         });
