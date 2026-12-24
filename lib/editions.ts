@@ -14,6 +14,8 @@ export type Edition = {
   hreflang: string;
   /** Short label shown in the edition switcher, e.g. "TR · EN" */
   switcherLabel: string;
+  /** Currency of price changes that carry none (lib/alerts) */
+  currency: string;
   routes: EditionRoutes;
   segments: EditionSegments;
   /** Service slugs every title is compared against ("not on …") */
@@ -61,6 +63,7 @@ const tr: Edition = {
   contentLang: "tr",
   hreflang: "tr",
   switcherLabel: "TR · EN",
+  currency: "TRY",
   routes: {
     home: "/tr",
     search: "/tr/ara",
@@ -99,6 +102,7 @@ const en: Edition = {
   contentLang: "en",
   hreflang: "en-US",
   switcherLabel: "US · EN",
+  currency: "USD",
   routes: {
     home: "/en",
     search: "/en/search",
@@ -124,18 +128,127 @@ const en: Edition = {
   coreServices: ["netflix", "prime-video", "disney-plus", "hbo-max", "crunchyroll"],
 };
 
+/*
+ * Built but switched off until their catalogue is imported (2026-12-24): NEXT_PUBLIC_EDITIONS=fr,de,es
+ * at build time and at run time turns them on. Order of work: docs/HANDOFF.md → "Yangi davlat".
+ */
+const fr: Edition = {
+  code: "fr",
+  country: "FR",
+  countryName: "France",
+  contentLang: "fr",
+  hreflang: "fr",
+  switcherLabel: "FR · EN",
+  currency: "EUR",
+  routes: {
+    home: "/fr",
+    search: "/fr/recherche",
+    ask: "/fr/demander",
+    movies: "/fr/films",
+    series: "/fr/series",
+    anime: "/fr/anime",
+    kids: "/fr/enfants",
+    dubHub: "/fr/version-francaise",
+    subHub: "/fr/vostfr",
+    collections: "/fr/version-francaise#collections",
+    newLeaving: "/fr/nouveautes-et-departs",
+    trailers: "/fr/bandes-annonces",
+    releases: "/fr/bientot-en-streaming",
+    myList: "/fr/ma-liste",
+    catalog: "/fr/catalogue",
+    about: "/fr/a-propos",
+    widget: "/fr/widget",
+    privacy: "/fr/confidentialite",
+  },
+  segments: { movie: "film", tv: "serie", season: "saison", list: "version-francaise", franchise: "ordre", person: "personne" },
+  coreServices: ["netflix", "prime-video", "disney-plus", "hbo-max", "crunchyroll"],
+};
+
+const de: Edition = {
+  code: "de",
+  country: "DE",
+  countryName: "Deutschland",
+  contentLang: "de",
+  hreflang: "de",
+  switcherLabel: "DE · EN",
+  currency: "EUR",
+  routes: {
+    home: "/de",
+    search: "/de/suche",
+    ask: "/de/fragen",
+    movies: "/de/filme",
+    series: "/de/serien",
+    anime: "/de/anime",
+    kids: "/de/kinder",
+    dubHub: "/de/auf-deutsch",
+    subHub: "/de/deutsche-untertitel",
+    collections: "/de/auf-deutsch#collections",
+    newLeaving: "/de/neu-und-bald-weg",
+    trailers: "/de/trailer",
+    releases: "/de/bald-im-stream",
+    myList: "/de/meine-liste",
+    catalog: "/de/katalog",
+    about: "/de/ueber-uns",
+    widget: "/de/widget",
+    privacy: "/de/datenschutz",
+  },
+  segments: { movie: "film", tv: "serie", season: "staffel", list: "auf-deutsch", franchise: "reihenfolge", person: "person" },
+  coreServices: ["netflix", "prime-video", "disney-plus", "hbo-max", "crunchyroll"],
+};
+
+const es: Edition = {
+  code: "es",
+  country: "ES",
+  countryName: "España",
+  contentLang: "es",
+  hreflang: "es",
+  switcherLabel: "ES · EN",
+  currency: "EUR",
+  routes: {
+    home: "/es",
+    search: "/es/buscar",
+    ask: "/es/pregunta",
+    movies: "/es/peliculas",
+    series: "/es/series",
+    anime: "/es/anime",
+    kids: "/es/infantil",
+    dubHub: "/es/doblaje-en-espanol",
+    subHub: "/es/subtitulos-en-espanol",
+    collections: "/es/doblaje-en-espanol#collections",
+    newLeaving: "/es/novedades-y-salidas",
+    trailers: "/es/trailers",
+    releases: "/es/proximamente-en-streaming",
+    myList: "/es/mi-lista",
+    catalog: "/es/catalogo",
+    about: "/es/sobre-zuu",
+    widget: "/es/widget",
+    privacy: "/es/privacidad",
+  },
+  segments: { movie: "pelicula", tv: "serie", season: "temporada", list: "doblaje-en-espanol", franchise: "orden", person: "persona" },
+  coreServices: ["netflix", "prime-video", "disney-plus", "hbo-max", "crunchyroll"],
+};
+
+/** Editions that go live with an env switch. */
+export const READY_EDITIONS: Record<string, Edition> = { fr, de, es };
+
+/** "fr, de" → those editions; unknown codes are ignored. */
+export function liveEditions(enabled: string | undefined): Record<string, Edition> {
+  const on = (enabled ?? "").split(",").map((c) => c.trim().toLowerCase());
+  return { tr, en, ...Object.fromEntries(Object.entries(READY_EDITIONS).filter(([code]) => on.includes(code))) };
+}
+
 /** Live editions. */
-export const EDITIONS: Record<string, Edition> = { tr, en };
+export const EDITIONS: Record<string, Edition> = liveEditions(process.env.NEXT_PUBLIC_EDITIONS);
 
 /** Planned editions — listed in the footer, not routable yet. */
-export const PLANNED_EDITIONS = ["Deutschland", "France", "España", "Brasil"];
+export const PLANNED_EDITIONS: string[] = [...Object.values(READY_EDITIONS).filter((e) => !EDITIONS[e.code]).map((e) => e.countryName), "Brasil"];
 
 /**
  * The app's folders are the TR edition's segments (app/[lang]/film, …/ara, …). Every other edition
  * serves its own localized paths through rewrites onto those folders, and its copies of the internal
  * folder paths redirect to the localized ones so each page has one URL.
  */
-export function editionRewrites(): { rewrites: { source: string; destination: string }[]; redirects: { source: string; destination: string }[] } {
+export function editionRewrites(editions: Record<string, Edition> = EDITIONS): { rewrites: { source: string; destination: string }[]; redirects: { source: string; destination: string }[] } {
   const rewrites: { source: string; destination: string }[] = [];
   const redirects: { source: string; destination: string }[] = [];
   const pairs = (e: Edition): [string, string][] => {
@@ -151,7 +264,7 @@ export function editionRewrites(): { rewrites: { source: string; destination: st
     }
     return out;
   };
-  for (const e of Object.values(EDITIONS)) {
+  for (const e of Object.values(editions)) {
     if (e.code === tr.code) continue;
     const seen = new Set<string>();
     for (const [local, folder] of pairs(e)) {

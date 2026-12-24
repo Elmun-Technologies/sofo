@@ -13,7 +13,7 @@ import type { TitleCard } from "@/lib/catalog";
 import { paths, type Edition } from "@/lib/editions";
 import { daysUntil, formatDate } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
-import { dubTerm, subTerm } from "@/lib/lang";
+import { dubBadge, dubTerm, subBadge, subTerm } from "@/lib/lang";
 import type { LiveChange } from "@/lib/queries/home";
 
 const TZ = "Europe/Istanbul";
@@ -208,7 +208,7 @@ export function TopTenGrid({ cards, edition }: { cards: TitleCard[]; edition: Ed
               <span className="tnum truncate text-xs text-text-3">{[c.services[0]?.name, c.year].filter(Boolean).join(" · ")}</span>
               {c.dub || c.sub ? (
                 <span lang={edition.hreflang} className={`self-start rounded-full px-2 py-[3px] text-[10px] leading-none font-bold text-white ${c.dub ? "bg-[#2563eb]" : "bg-[#4b5263]"}`}>
-                  {c.dub ? dubTerm(edition.contentLang) : subTerm(edition.contentLang)}
+                  {c.dub ? dubBadge(edition.contentLang) : subBadge(edition.contentLang)}
                 </span>
               ) : null}
             </span>

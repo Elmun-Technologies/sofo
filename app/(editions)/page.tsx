@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 /** Planned editions (board Editions) — shown as "soon", not routable. */
-const PLANNED: { code: string; name: string; langs: string }[] = [
+const ALL_PLANNED: { code: string; name: string; langs: string }[] = [
   { code: "US", name: "United States", langs: "English · Español" },
   { code: "DE", name: "Deutschland", langs: "Deutsch · English" },
   { code: "FR", name: "France", langs: "Français" },
@@ -33,6 +33,8 @@ const PLANNED: { code: string; name: string; langs: string }[] = [
   { code: "AZ", name: "Azərbaycan", langs: "Azərbaycanca" },
   { code: "KZ", name: "Қазақстан", langs: "Қазақша · Русский" },
 ];
+
+const PLANNED = ALL_PLANNED.filter((p) => !Object.values(EDITIONS).some((e) => e.country === p.code));
 
 const PROMISES = [
   { title: "Legal services only", body: "Every link opens the title on the official service. We never host video and never link to pirate sites." },

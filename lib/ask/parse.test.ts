@@ -5,6 +5,30 @@ const services = ["netflix", "prime-video", "disney-plus", "hbo-max", "crunchyro
 const ask = (q: string, contentLang = "tr") => parseAsk(q, { contentLang, services, now: new Date("2026-12-24T00:00:00Z") });
 const names = (q: string) => ask(q).genres.map((x) => x.name);
 
+describe("parseAsk in French, German and Spanish", () => {
+  it.each([
+    ["Dessin animé en VF pour les enfants", "fr", { animation: true, kids: true, anime: undefined, audio: { lang: "fr", kind: "audio" }, ignored: [] }],
+    ["Comédie sur Netflix de moins de 2 heures", "fr", { service: "netflix", maxRuntime: 120, ignored: [] }],
+    ["Série coréenne en VOSTFR", "fr", { type: "tv", originalLang: "ko", audio: { lang: "fr", kind: "subtitle" }, ignored: [] }],
+    ["Meilleure science-fiction depuis 2015", "fr", { sort: "top", fromYear: 2015, ignored: [] }],
+    ["film français", "fr", { type: "movie", originalLang: "fr", audio: undefined, ignored: [] }],
+    ["Zeichentrick auf Deutsch für Kinder", "de", { animation: true, kids: true, audio: { lang: "de", kind: "audio" }, ignored: [] }],
+    ["Komödie auf Netflix unter 2 Stunden", "de", { service: "netflix", maxRuntime: 120, ignored: [] }],
+    ["Koreanische Serie mit deutschen Untertiteln", "de", { type: "tv", originalLang: "ko", audio: { lang: "de", kind: "subtitle" }, ignored: [] }],
+    ["Beste Science-Fiction seit 2015", "de", { sort: "top", fromYear: 2015, ignored: [] }],
+    ["Dibujos animados en español para niños", "es", { animation: true, kids: true, audio: { lang: "es", kind: "audio" }, ignored: [] }],
+    ["Comedia en Netflix de menos de 2 horas", "es", { service: "netflix", maxRuntime: 120, ignored: [] }],
+    ["Serie coreana con subtítulos en español", "es", { type: "tv", originalLang: "ko", audio: { lang: "es", kind: "subtitle" }, ignored: [] }],
+    ["La mejor ciencia ficción desde 2015", "es", { sort: "top", fromYear: 2015, ignored: [] }],
+  ])("%s", (q, lang, expected) => {
+    const blank = { audio: undefined, originalLang: undefined, anime: undefined };
+    expect({ ...blank, ...ask(q, lang) }).toMatchObject(expected);
+  });
+  it("finds the genre", () => {
+    expect([names("comédie"), names("Komödie"), names("comedia"), names("Krimi ohne Horror"), names("película de terror")]).toEqual([["Comedy"], ["Comedy"], ["Comedy"], ["Crime"], ["Horror"]]);
+  });
+});
+
 describe("parseAsk", () => {
   it.each([
     ["Netflix'te türkçe dublaj komedi filmi", { type: "movie", service: "netflix", audio: { lang: "tr", kind: "audio" }, ignored: [] }],

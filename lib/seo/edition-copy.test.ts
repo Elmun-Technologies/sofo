@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getEdition } from "../editions";
-import { titleDescription, titleTag } from "./edition-copy";
+import { getEdition, READY_EDITIONS } from "../editions";
+import { homeCopy, titleDescription, titleTag } from "./edition-copy";
 
 const tr = getEdition("tr")!;
 const en = getEdition("en")!;
@@ -23,5 +23,19 @@ describe("titleDescription", () => {
   it("never claims an unconfirmed English dub", () => {
     expect(titleDescription(en, base)).toContain("No service confirms an English dub yet.");
     expect(titleDescription(en, { ...base, services: [] })).toContain("isn't streaming legally");
+  });
+});
+
+describe("FR, DE and ES copy", () => {
+  const base = { name: "Dune", year: 2021, originalLang: "en", services: ["Netflix"], dubServices: [] as string[] };
+  it.each(Object.values(READY_EDITIONS))("$code never claims an unconfirmed dub and drops the question for local originals", (e) => {
+    const unconfirmed = titleTag(e, base) + titleDescription(e, base);
+    const confirmed = titleTag(e, { ...base, dubServices: ["Netflix"] });
+    expect(titleTag(e, base)).toContain("?");
+    expect(confirmed).not.toBe(titleTag(e, base));
+    expect(unconfirmed).toMatch(/non confirmée|nicht bestätigt|sin confirmar/);
+    expect(titleTag(e, { ...base, originalLang: e.contentLang })).not.toMatch(/VF|Deutsch|español/);
+    expect(titleDescription(e, { ...base, services: [] })).not.toContain("undefined");
+    expect(homeCopy(e, "zuu").introMore).toBeTruthy();
   });
 });

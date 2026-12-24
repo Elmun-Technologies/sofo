@@ -36,7 +36,7 @@ function editionFor(country: string): Edition | undefined {
 }
 
 function ctxFor(e: Edition): CopyCtx {
-  return { siteUrl: SITE, lang: e.contentLang, countryName: e.countryName, currency: e.country === "TR" ? "TRY" : null, myListPath: e.routes.myList };
+  return { siteUrl: SITE, lang: e.contentLang, countryName: e.countryName, currency: e.currency, myListPath: e.routes.myList };
 }
 
 // ───────────── Telegram API (token never logged) ─────────────

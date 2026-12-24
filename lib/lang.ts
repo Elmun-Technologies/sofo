@@ -34,11 +34,28 @@ export function localLangName(code: string): string {
   return LOCAL_NAMES[code] ?? langName(code);
 }
 
+/** What people in that market call it (search terms, poster badges). */
+const LOCAL_TERMS: Record<string, { dub: string; sub: string }> = {
+  tr: { dub: "türkçe dublaj", sub: "türkçe altyazı" },
+  fr: { dub: "VF", sub: "VOSTFR" },
+  de: { dub: "deutsche Synchro", sub: "deutsche Untertitel" },
+  es: { dub: "doblaje en español", sub: "subtítulos en español" },
+};
+
 /** Edition-local term for a dub / subtitle in the edition language, e.g. "türkçe dublaj". */
 export function dubTerm(editionLang: string): string {
-  return editionLang === "tr" ? "türkçe dublaj" : `${langName(editionLang)} dub`;
+  return LOCAL_TERMS[editionLang]?.dub ?? `${langName(editionLang)} dub`;
 }
 
 export function subTerm(editionLang: string): string {
-  return editionLang === "tr" ? "türkçe altyazı" : `${langName(editionLang)} subtitles`;
+  return LOCAL_TERMS[editionLang]?.sub ?? `${langName(editionLang)} subtitles`;
 }
+
+/** Poster badges have room for about 14 characters on a phone. */
+const BADGES: Record<string, { dub: string; sub: string }> = {
+  de: { dub: "auf Deutsch", sub: "Untertitel" },
+  es: { dub: "en español", sub: "subtitulado" },
+};
+
+export const dubBadge = (editionLang: string): string => BADGES[editionLang]?.dub ?? dubTerm(editionLang);
+export const subBadge = (editionLang: string): string => BADGES[editionLang]?.sub ?? subTerm(editionLang);

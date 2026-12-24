@@ -6,7 +6,7 @@ import { answerSentence } from "../answer-text";
 import type { Edition } from "../editions";
 import { formatDate, formatPrice } from "../format";
 import { imageUrl } from "../images";
-import { dubTerm, subTerm } from "../lang";
+import { dubBadge, subBadge } from "../lang";
 import type { OfferView } from "../queries/title";
 import type { ShortAnswer } from "../short-answer";
 
@@ -90,7 +90,7 @@ li b{overflow:hidden;text-overflow:ellipsis}li i{font-style:normal;color:${c.mut
     .slice(0, MAX_ROWS)
     .map(
       (r) =>
-        `<li><a href="${href}" target="_blank" rel="noopener"><b>${esc(r.service)}</b><i>${esc(r.how)}</i>${r.dub ? badge(dubTerm(e.contentLang), "#2563eb") : r.sub ? badge(subTerm(e.contentLang), "#4b5563") : ""}</a></li>`,
+        `<li><a href="${href}" target="_blank" rel="noopener"><b>${esc(r.service)}</b><i>${esc(r.how)}</i>${r.dub ? badge(dubBadge(e.contentLang), "#2563eb") : r.sub ? badge(subBadge(e.contentLang), "#4b5563") : ""}</a></li>`,
     )
     .join("")}</ul>
 <p class="f"><span>${d.checkedAt ? `Checked ${esc(formatDate(d.checkedAt))}` : "Legal services only"}</span><a href="${href}" target="_blank" rel="noopener" aria-label="See all options on zuu">${EYES}</a></p>

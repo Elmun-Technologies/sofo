@@ -11,10 +11,10 @@
  */
 import { readFile } from "node:fs/promises";
 import { upsertTitleMetadata } from "../../lib/ingest/apply";
-import { mapMovie, mapTv } from "../../lib/ingest/metadata";
+import { extraLanguages, fetchTitleMetadata } from "../../lib/ingest/fetch-metadata";
 import { parseTitleCsv } from "../../lib/ingest/title-list";
 import { HttpError, SourceConfigError } from "../../lib/sources/http";
-import { getMovie, getTv, getTvSeason, isTmdbConfigured } from "../../lib/sources/tmdb";
+import { getTvSeason, isTmdbConfigured } from "../../lib/sources/tmdb";
 import { isGenericEpisodeName, mapEpisodes, type TitleMetadata } from "../../lib/ingest/metadata";
 import { db } from "../../lib/db";
 import { withNodeDb } from "../../lib/db-node";
@@ -40,7 +40,7 @@ async function main() {
   let skipped = 0;
   if (refreshDays > 0) {
     const cutoff = new Date(Date.now() - refreshDays * 86_400_000);
-    const fresh = await db.title.findMany({ where: { updatedAt: { gte: cutoff } }, select: { tmdbId: true, type: true } });
+    const fresh = await db.title.findMany({ where: { updatedAt: { gte: cutoff }, AND: extraLanguages().map((lang) => ({ localizations: { some: { lang } } })) }, select: { tmdbId: true, type: true } });
     const freshKeys = new Set(fresh.map((t) => `${t.tmdbId}:${t.type}`));
     const before = list.length;
     list = list.filter((r) => !freshKeys.has(`${r.tmdbId}:${r.type}`));
@@ -54,10 +54,8 @@ async function main() {
   for (const [index, row] of list.entries()) {
     const label = `[${index + 1}/${list.length}] ${row.type} ${row.tmdbId}`;
     try {
-      const meta =
-        row.type === "movie"
-          ? mapMovie(await getMovie(row.tmdbId, "tr-TR"), await getMovie(row.tmdbId, "en-US"))
-          : await withEpisodes(mapTv(await getTv(row.tmdbId, "tr-TR"), await getTv(row.tmdbId, "en-US")));
+      const fetched = await fetchTitleMetadata(row);
+      const meta = row.type === "movie" ? fetched : await withEpisodes(fetched);
       const result = await upsertTitleMetadata(meta, { dryRun });
       const name = meta.localizations[0]?.name ?? meta.originalTitle;
       const action = dryRun ? "would upsert" : result.created ? "created" : "updated";

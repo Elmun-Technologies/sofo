@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { editionRewrites, getEdition, paths } from "./editions";
+import { editionRewrites, getEdition, liveEditions, paths } from "./editions";
 
 describe("EN edition", () => {
   it("is live with English paths", () => {
@@ -23,5 +23,26 @@ describe("EN edition", () => {
     expect(rewrites.some((r) => r.source.startsWith("/tr/"))).toBe(false);
     // No redirect points at its own source.
     for (const r of redirects) expect(r.source).not.toBe(r.destination);
+  });
+});
+
+describe("switchable editions", () => {
+  const all = liveEditions("fr, DE,es,xx");
+
+  it("opens only known codes", () => {
+    expect(Object.keys(liveEditions(undefined))).toEqual(["tr", "en"]);
+    expect(Object.keys(all)).toEqual(["tr", "en", "fr", "de", "es"]);
+  });
+
+  it("gives every page one address: no local path hides another page's folder", () => {
+    const { rewrites, redirects } = editionRewrites(all);
+    const sources = new Set(rewrites.map((r) => r.source));
+    expect(sources.size).toBe(rewrites.length);
+    for (const r of redirects) expect(sources.has(r.source)).toBe(false);
+    for (const e of Object.values(all)) {
+      const routes = Object.entries(e.routes).filter(([k]) => k !== "collections").map(([, v]) => v);
+      expect(new Set(routes).size).toBe(routes.length);
+      for (const s of e.coreServices) expect(routes).not.toContain(`/${e.code}/${s}`);
+    }
   });
 });

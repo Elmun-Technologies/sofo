@@ -63,7 +63,7 @@ export async function GET(req: NextRequest) {
       take: 40,
     });
     const byId = new Map(titles.map((t) => [t.id, t]));
-    const currency = edition.country === "TR" ? "TRY" : null;
+    const currency = edition.currency;
     body.events = evs
       .map((e): ListEvent | null => {
         const t = byId.get(e.titleId);

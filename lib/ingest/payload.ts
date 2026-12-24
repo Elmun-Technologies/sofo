@@ -15,7 +15,7 @@ export const MAX_BATCH = { metadata: 10, availability: 25, known: 2000 } as cons
 export type TitleKey = { tmdbId: number; type: "movie" | "tv" };
 
 export type IngestBatch =
-  | { kind: "known"; items: TitleKey[] }
+  | { kind: "known"; items: TitleKey[]; lang?: string }
   | { kind: "metadata"; items: TitleMetadata[] }
   | { kind: "availability"; items: SnapshotTitle[] };
 
@@ -104,7 +104,11 @@ export function parseIngestBatch(body: unknown): IngestBatch {
   if (kind !== "known" && kind !== "metadata" && kind !== "availability") fail('kind must be "known", "metadata" or "availability"');
   if (!Array.isArray(items)) fail("items must be an array");
   if (items.length > MAX_BATCH[kind]) fail(`too many items: ${items.length} > ${MAX_BATCH[kind]} for "${kind}"`);
-  if (kind === "known") return { kind, items: items.map((v, i) => titleKey(v, `items[${i}]`)) };
+  if (kind === "known") {
+    const { lang } = body;
+    if (lang !== undefined && (typeof lang !== "string" || !/^[a-z]{2}$/.test(lang))) fail("lang must be a two-letter code");
+    return { kind, items: items.map((v, i) => titleKey(v, `items[${i}]`)), ...(lang ? { lang } : {}) };
+  }
   if (kind === "metadata") return { kind, items: items.map(reviveMetadata) };
   return { kind, items: items.map(reviveSnapshot) };
 }

@@ -9,12 +9,13 @@
  * Spends no Streaming Availability quota: the crawl already holds the availability.
  */
 import { latestCacheDir, loadCachedShows } from "../../lib/ingest/cache";
-import { mapMovie, mapTv, type TitleMetadata } from "../../lib/ingest/metadata";
+import { extraLanguages, fetchTitleMetadata } from "../../lib/ingest/fetch-metadata";
+import type { TitleMetadata } from "../../lib/ingest/metadata";
 import { normalizeShow, type SnapshotTitle } from "../../lib/ingest/normalize";
 import { chunk, MAX_BATCH, type TitleKey } from "../../lib/ingest/payload";
 import { editionCodes, getEdition } from "../../lib/editions";
 import { SourceConfigError } from "../../lib/sources/http";
-import { getMovie, getTv, isTmdbConfigured } from "../../lib/sources/tmdb";
+import { isTmdbConfigured } from "../../lib/sources/tmdb";
 
 const args = process.argv.slice(2);
 const has = (name: string) => args.includes(`--${name}`);
@@ -69,7 +70,7 @@ async function main() {
   const known = new Set<string>();
   if (!dryRun && !refreshMetadata) {
     for (const part of chunk(keys, MAX_BATCH.known)) {
-      const res = await post<{ known: TitleKey[] }>({ kind: "known", items: part });
+      const res = await post<{ known: TitleKey[] }>({ kind: "known", items: part, lang: edition.contentLang });
       for (const k of res.known) known.add(`${k.tmdbId}:${k.type}`);
     }
   }
@@ -78,15 +79,13 @@ async function main() {
 
   // 2. TMDB metadata for the rest.
   if (missing.length && !isTmdbConfigured()) throw new SourceConfigError("TMDB_API_KEY is not set — needed for titles the site does not have yet");
+  // The pushed edition must get its names even when this runner has no NEXT_PUBLIC_EDITIONS.
+  const languages = [...new Set([...extraLanguages(), ...extraLanguages({ [edition.code]: edition })])];
   const metas: TitleMetadata[] = [];
   let metaFailed = 0;
   for (const k of missing) {
     try {
-      metas.push(
-        k.type === "movie"
-          ? mapMovie(await getMovie(k.tmdbId, "tr-TR"), await getMovie(k.tmdbId, "en-US"))
-          : mapTv(await getTv(k.tmdbId, "tr-TR"), await getTv(k.tmdbId, "en-US")),
-      );
+      metas.push(await fetchTitleMetadata(k, languages));
     } catch (err) {
       metaFailed++;
       console.error(`[push] TMDB ${k.type} ${k.tmdbId} FAILED: ${err instanceof Error ? err.message : String(err)}`);

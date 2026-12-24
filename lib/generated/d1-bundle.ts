@@ -87,6 +87,17 @@ export const MIGRATIONS: { name: string; statements: string[] }[] = [
    "INSERT OR IGNORE INTO \"country\" (\"code\", \"name\", \"ui_langs\") VALUES ('US', 'United States', '[\"en\"]');",
    "INSERT OR IGNORE INTO \"service_country\" (\"service_id\", \"country_code\", \"has_ads_tier\") SELECT \"id\", 'US', false FROM \"service\" WHERE \"slug\" IN ('netflix', 'prime-video', 'disney-plus', 'hbo-max', 'crunchyroll');"
   ]
+ },
+ {
+  "name": "0005_base_eu.sql",
+  "statements": [
+   "INSERT OR IGNORE INTO \"country\" (\"code\", \"name\", \"ui_langs\") VALUES ('FR', 'France', '[\"en\"]');",
+   "INSERT OR IGNORE INTO \"country\" (\"code\", \"name\", \"ui_langs\") VALUES ('DE', 'Deutschland', '[\"en\"]');",
+   "INSERT OR IGNORE INTO \"country\" (\"code\", \"name\", \"ui_langs\") VALUES ('ES', 'España', '[\"en\"]');",
+   "INSERT OR IGNORE INTO \"service_country\" (\"service_id\", \"country_code\", \"has_ads_tier\") SELECT \"id\", 'FR', false FROM \"service\" WHERE \"slug\" IN ('netflix', 'prime-video', 'disney-plus', 'hbo-max', 'crunchyroll');",
+   "INSERT OR IGNORE INTO \"service_country\" (\"service_id\", \"country_code\", \"has_ads_tier\") SELECT \"id\", 'DE', false FROM \"service\" WHERE \"slug\" IN ('netflix', 'prime-video', 'disney-plus', 'hbo-max', 'crunchyroll');",
+   "INSERT OR IGNORE INTO \"service_country\" (\"service_id\", \"country_code\", \"has_ads_tier\") SELECT \"id\", 'ES', false FROM \"service\" WHERE \"slug\" IN ('netflix', 'prime-video', 'disney-plus', 'hbo-max', 'crunchyroll');"
+  ]
  }
 ];
 

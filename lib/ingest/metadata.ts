@@ -297,3 +297,15 @@ export function mapTv(tr: TmdbTvDetails, en: TmdbTvDetails, country = "TR"): Tit
     ageRating: pickAgeRating([...tvRatings(tr), ...tvRatings(en)], country),
   };
 }
+
+/** Adds one more edition language: local name (or a readable fallback), overview and its own official trailers. */
+export function withLanguage(meta: TitleMetadata, lang: string, local: TmdbMovieDetails | TmdbTvDetails): TitleMetadata {
+  const englishName = meta.localizations.find((l) => l.lang === "en")?.name ?? meta.originalTitle;
+  const name = text("title" in local ? local.title : (local as TmdbTvDetails).name);
+  const have = new Set(meta.videos.map((v) => v.key));
+  return {
+    ...meta,
+    localizations: [...meta.localizations.filter((l) => l.lang !== lang), localization(lang, local, readableName(name, englishName, meta.originalTitle), local.overview)],
+    videos: [...meta.videos, ...videosOf(local, {}).filter((v) => !have.has(v.key))],
+  };
+}

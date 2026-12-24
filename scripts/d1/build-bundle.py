@@ -4,6 +4,7 @@ Builds lib/generated/d1-bundle.ts for the protected /api/setup route (ADR 0002):
   - migrations/*.sql, one statement per line (D1 exec() runs newline-separated statements)
   - demo data: INSERTs dumped from the local D1 database after `pnpm db:seed`, parents before children
 Usage: pnpm db:seed && python3 scripts/d1/build-bundle.py
+       python3 scripts/d1/build-bundle.py --migrations-only   (new migration, demo data unchanged)
 """
 import glob, json, os, re, sqlite3, sys
 
@@ -49,6 +50,16 @@ def main():
     migrations = []
     for path in sorted(glob.glob(os.path.join(ROOT, "migrations/*.sql"))):
         migrations.append({"name": os.path.basename(path), "statements": statements(open(path).read())})
+
+    if "--migrations-only" in sys.argv:
+        path = os.path.join(ROOT, "lib/generated/d1-bundle.ts")
+        src = open(path).read()
+        start = src.index("export const MIGRATIONS")
+        end = src.index("export const DEMO_WIPE")
+        block = f"export const MIGRATIONS: {{ name: string; statements: string[] }}[] = {json.dumps(migrations, ensure_ascii=False, indent=1)};\n\n"
+        open(path, "w").write(src[:start] + block + src[end:])
+        print(f"{len(migrations)} migrations written, demo data kept")
+        return
 
     con = sqlite3.connect(local_db())
     order = table_order(con)

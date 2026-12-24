@@ -4,7 +4,7 @@ import enMovie from "./fixtures/tmdb-movie-en.json";
 import trMovie from "./fixtures/tmdb-movie-tr.json";
 import enTv from "./fixtures/tmdb-tv-en.json";
 import trTv from "./fixtures/tmdb-tv-tr.json";
-import { creditsOf, isGenericEpisodeName, isKidsGenres, mapEpisodes, mapMovie, mapTv, readableName } from "./metadata";
+import { creditsOf, isGenericEpisodeName, isKidsGenres, mapEpisodes, mapMovie, mapTv, readableName, withLanguage } from "./metadata";
 import { parseTitleCsv } from "./title-list";
 
 const movieTr = trMovie as unknown as TmdbMovieDetails;
@@ -152,5 +152,17 @@ describe("age rating and episodes", () => {
     expect(eps[0]).toMatchObject({ name: "Ejderhanın Mirası", runtimeMin: null });
     expect(eps[1]).toMatchObject({ name: "Rhaenyra the Cruel", runtimeMin: 58, tmdbScore: 7.9 });
     expect(isGenericEpisodeName("Episode 4")).toBe(true);
+  });
+});
+
+describe("withLanguage", () => {
+  it("adds one edition language with a readable name and only new videos", () => {
+    const movie = { id: 1, title: "Dune", original_title: "Dune", videos: { results: [{ key: "a", name: "T", site: "YouTube", type: "Trailer", official: true }] } } as unknown as Parameters<typeof mapMovie>[0];
+    const meta = mapMovie(movie, movie);
+    const fr = { ...movie, title: "デューン", overview: "Texte", videos: { results: [...movie.videos!.results!, { key: "b", name: "BA", site: "YouTube", type: "Trailer", official: true, iso_639_1: "fr" }] } } as typeof movie;
+    const out = withLanguage(meta, "fr", fr);
+    expect(out.localizations.map((l) => [l.lang, l.name])).toEqual([["tr", "Dune"], ["en", "Dune"], ["fr", "Dune"]]);
+    expect(out.videos.map((v) => v.key)).toEqual(["a", "b"]);
+    expect(withLanguage(out, "fr", fr).localizations).toHaveLength(3);
   });
 });

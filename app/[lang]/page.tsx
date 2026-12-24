@@ -321,7 +321,9 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
                   Read more →
                 </span>
               </summary>
-              {edition.contentLang === "tr" ? (
+              {intro.introMore ? (
+                <p className="mt-1">{intro.introMore}</p>
+              ) : edition.contentLang === "tr" ? (
                 <p className="mt-1">
                   Dil bilgisi yalnızca platform onayladığında gösterilir; doğrulanmamışsa “Not confirmed by the service” yazarız ve asla tahmin etmeyiz. Her sonuçta son kontrol zamanı
                   yer alır. Video barındırmayız; izleme her zaman resmi platformda gerçekleşir. Korsan sitelere bağlantı vermeyiz.

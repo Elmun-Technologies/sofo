@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * POST /api/ingest  (Authorization: Bearer $INGEST_TOKEN) — production write path for ingested data.
- *   {"kind":"known","items":[{tmdbId,type}]}        → which titles already exist (skip their metadata)
+ *   {"kind":"known","items":[{tmdbId,type}],"lang"?} → which titles already exist, with a name in `lang` (skip their metadata)
  *   {"kind":"metadata","items":[TitleMetadata]}      → upsert titles (≤10 per request)
  *   {"kind":"availability","items":[SnapshotTitle]}  → diff + apply offers/events (≤25 per request)
  * The runner (scripts/ingest/push.ts) holds the API keys; the Worker only persists normalized data.
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
 
   if (batch.kind === "known") {
     // One scan instead of an IN list: D1 caps a statement at 100 bound values.
-    const rows = await db.title.findMany({ select: { tmdbId: true, type: true } });
+    const rows = await db.title.findMany({ where: batch.lang ? { localizations: { some: { lang: batch.lang } } } : {}, select: { tmdbId: true, type: true } });
     const have = new Set(rows.map((r) => `${r.tmdbId}:${r.type}`));
     return Response.json({ known: batch.items.filter((k) => have.has(`${k.tmdbId}:${k.type}`)) });
   }

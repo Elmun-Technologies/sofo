@@ -13,7 +13,10 @@ const APPEND = "videos,alternative_titles,external_ids,credits";
 const APPEND_MOVIE = `${APPEND},release_dates`;
 const APPEND_TV = `${APPEND},content_ratings`;
 
-export type TmdbLanguage = "tr-TR" | "en-US";
+export type TmdbLanguage = "tr-TR" | "en-US" | "fr-FR" | "de-DE" | "es-ES";
+
+/** Requests beyond tr-TR + en-US, by content language. One extra TMDB request per title and edition. */
+export const EXTRA_LANGUAGES: Record<string, TmdbLanguage> = { fr: "fr-FR", de: "de-DE", es: "es-ES" };
 
 export type TmdbVideo = {
   key: string;

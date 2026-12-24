@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { TitleCard } from "@/lib/catalog";
 import { paths, type Edition } from "@/lib/editions";
-import { dubTerm, subTerm } from "@/lib/lang";
+import { dubBadge, subBadge } from "@/lib/lang";
 import { StarIcon } from "../icons";
 import { DubBadge, NewBadge, SubBadge } from "./badges";
 import { PosterImage } from "./poster-image";
@@ -27,7 +27,7 @@ type Props = {
 export function PosterCard({ card, edition, badge, meta, rank, priority, sizes }: Props) {
   const href = paths.title(edition, card.type, card.slug);
   const lang = edition.contentLang;
-  const defaultBadge = card.dub ? <DubBadge>{dubTerm(lang)}</DubBadge> : card.sub ? <SubBadge>{subTerm(lang)}</SubBadge> : null;
+  const defaultBadge = card.dub ? <DubBadge>{dubBadge(lang)}</DubBadge> : card.sub ? <SubBadge>{subBadge(lang)}</SubBadge> : null;
   const shownBadge = badge === "none" ? null : badge === "new-dub" ? <NewBadge /> : (badge ?? defaultBadge);
   const metaLine = meta ?? [card.services[0]?.name, card.year].filter(Boolean).join(" · ");
   const extra = card.services.length - 2;
@@ -71,8 +71,8 @@ export function PosterCard({ card, edition, badge, meta, rank, priority, sizes }
             ) : null}
             <span className="tnum mt-2 line-clamp-2 text-xs leading-snug text-white/70">{[card.year, card.genres.slice(0, 2).join(", ")].filter(Boolean).join(" · ")}</span>
             <span className="mt-2.5 space-y-1 border-t border-text/12 pt-2.5 text-xs font-semibold">
-              <LangLine on={card.dub} tone="dub" label={dubTerm(lang)} localLang={edition.hreflang} />
-              <LangLine on={card.sub} tone="sub" label={subTerm(lang)} localLang={edition.hreflang} />
+              <LangLine on={card.dub} tone="dub" label={dubBadge(lang)} localLang={edition.hreflang} />
+              <LangLine on={card.sub} tone="sub" label={subBadge(lang)} localLang={edition.hreflang} />
             </span>
             <span className="h-7" />
           </span>
