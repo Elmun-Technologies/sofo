@@ -49,10 +49,20 @@ export function createD1Client(binding: D1Database): Db {
   return extendClient(new PrismaClient({ adapter: new PrismaD1(binding) }));
 }
 
+/**
+ * SQLite accepts 32 766 bound values. Without a hint Prisma splits relation loads at 999 and then adds the
+ * relation's own filters on top, so any query over ~1 000 titles failed with P2029 (sitemap, admin).
+ */
+const SQLITE_BIND_VALUES = 20_000;
+
 /** Self-hosted: one long-lived client over a SQLite file (better-sqlite3 driver adapter). */
 export function createSqliteClient(path: string): Db {
   const { PrismaBetterSqlite3: Adapter } = nodeRequire<{ PrismaBetterSqlite3: typeof PrismaBetterSqlite3 }>("@prisma/adapter-better-sqlite3");
-  return extendClient(new PrismaClient({ adapter: new Adapter({ url: `file:${path}`, timeout: 5000 }) }));
+  const factory = new Adapter({ url: `file:${path}`, timeout: 5000 });
+  const connect = factory.connect.bind(factory);
+  factory.connect = async () =>
+    Object.assign(await connect(), { getConnectionInfo: () => ({ maxBindValues: SQLITE_BIND_VALUES, supportsRelationJoins: false }) });
+  return extendClient(new PrismaClient({ adapter: factory }));
 }
 
 const g = globalThis as { __sofoSqliteDb?: Db };

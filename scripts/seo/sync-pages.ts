@@ -41,10 +41,12 @@ async function main() {
       );
     }
 
-    const removed = await db.page.deleteMany({
-      where: { countryCode: e.country, lang: e.contentLang, path: { notIn: pages.map((p) => p.path) } },
-    });
-    console.log(`[${e.code}] upserted ${pages.length}, removed ${removed.count} stale`);
+    // Compared here, not with `notIn`: a filter cannot be split, and SQLite caps bound values.
+    const live = new Set(pages.map((p) => p.path));
+    const rows = await db.page.findMany({ where: { countryCode: e.country, lang: e.contentLang }, select: { id: true, path: true } });
+    const stale = rows.filter((r) => !live.has(r.path)).map((r) => r.id);
+    for (let i = 0; i < stale.length; i += 80) await db.page.deleteMany({ where: { id: { in: stale.slice(i, i + 80) } } });
+    console.log(`[${e.code}] upserted ${pages.length}, removed ${stale.length} stale`);
   }
 }
 

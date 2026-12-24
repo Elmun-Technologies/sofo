@@ -5,8 +5,10 @@
 import { getCardsByIds, type TitleCard } from "./catalog";
 import { db } from "./db";
 import type { Edition } from "./editions";
+import { SELF_HOSTED } from "./runtime";
 import { computeShortAnswer, type AnswerOffer, type LangState } from "./short-answer";
 import { transliterate } from "./slug";
+import { NameIndex, similarity, wordSimilarity } from "./trigram";
 
 export type AudioFilter = "dub" | "sub";
 
@@ -83,76 +85,31 @@ export function parseAudio(v: unknown): AudioFilter | undefined {
 
 // ───────────────────────── Trigram matching (pure) ─────────────────────────
 // D1/SQLite has no pg_trgm/unaccent (ADR 0002): names are folded with foldQuery() and ranked with
-// pg_trgm-style trigrams in TypeScript over a small per-isolate index (thousands of names).
+// pg_trgm-style trigrams in TypeScript (lib/trigram.ts) over a per-process index (tens of thousands of names).
 
-/** pg_trgm trigrams: each word padded as "  word " and cut into 3-grams. */
-export function trigrams(text: string): Set<string> {
-  const out = new Set<string>();
-  for (const w of text.split(/[^\p{L}\p{N}]+/u)) {
-    if (!w) continue;
-    const padded = `  ${w} `;
-    for (let i = 0; i + 3 <= padded.length; i++) out.add(padded.slice(i, i + 3));
-  }
-  return out;
-}
-
-function overlap(a: Set<string>, b: Set<string>): number {
-  let n = 0;
-  for (const t of a) if (b.has(t)) n++;
-  return n;
-}
-
-/** pg_trgm similarity(): shared trigrams / all trigrams. */
-export function similarity(a: string, b: string): number {
-  const A = trigrams(a);
-  const B = trigrams(b);
-  if (A.size === 0 || B.size === 0) return 0;
-  const common = overlap(A, B);
-  return common / (A.size + B.size - common);
-}
-
-/** pg_trgm word_similarity() approximation: best similarity of `q` against any run of words in `text`. */
-export function wordSimilarity(q: string, text: string): number {
-  const Q = trigrams(q);
-  if (Q.size === 0) return 0;
-  const words = text.split(" ").filter(Boolean);
-  const span = Math.max(1, q.split(" ").filter(Boolean).length + 1);
-  let best = 0;
-  for (let i = 0; i < words.length; i++) {
-    for (let j = i + 1; j <= Math.min(words.length, i + span); j++) {
-      const E = trigrams(words.slice(i, j).join(" "));
-      const common = overlap(Q, E);
-      best = Math.max(best, common / (Q.size + E.size - common));
-      if (best === 1) return 1;
-    }
-  }
-  return best;
-}
-
-/**
- * Relevance: exact (3) > prefix (2) > word prefix (1.5) > contains (1), then trigram
- * word_similarity + ½·similarity. Returns 0 when the name is not a candidate at all.
- */
-export function scoreName(q: string, name: string, fuzzy = true): number {
-  const ws = wordSimilarity(q, name);
-  const sim = similarity(q, name);
-  const tier = name === q ? 3 : name.startsWith(q) ? 2 : name.includes(` ${q}`) ? 1.5 : name.includes(q) ? 1 : 0;
-  const candidate = tier > 0 || ws >= 0.6 || (fuzzy && sim >= 0.3);
-  return candidate ? tier + ws + 0.5 * sim : 0;
-}
+export { scoreName, similarity, trigrams, wordSimilarity } from "./trigram";
 
 const STRONG = 1.8; // ≥ contains (1) + decent similarity, or word_similarity ≈ 1 on a fuzzy hit
 
 // ───────────────────────── Index (per isolate, short TTL) ─────────────────────────
 
-type TitleEntry = { id: number; popularity: number; hasEditionName: boolean; names: string[]; editionName: string | null };
-type NamedEntry<T> = T & { folded: string };
+type TitleEntry = { id: number; popularity: number; names: string[]; editionName: string };
+type Named<T> = { items: T[]; index: NameIndex };
 type SearchIndex = {
+  /** Titles with a name in the edition language (the others have no page here) */
   titles: TitleEntry[];
-  people: NamedEntry<PersonHit>[];
-  franchises: NamedEntry<FranchiseHit>[];
-  collections: NamedEntry<CollectionHit>[];
+  /** Every name of every title; `titleNameOwner[i]` is the position in `titles` */
+  titleNames: NameIndex;
+  titleNameOwner: number[];
+  editionNames: Named<TitleEntry>;
+  people: Named<PersonHit>;
+  franchises: Named<FranchiseHit>;
+  collections: Named<CollectionHit>;
 };
+
+function named<T>(items: T[], nameOf: (it: T) => string): Named<T> {
+  return { items, index: new NameIndex(items.map((it) => foldQuery(nameOf(it)))) };
+}
 
 const INDEX_TTL_MS = 5 * 60_000;
 const indexCache = new Map<string, { at: number; index: Promise<SearchIndex> }>();
@@ -170,32 +127,44 @@ async function buildIndex(e: Edition): Promise<SearchIndex> {
       select: { id: true, name: true, slug: true, _count: { select: { items: true } } },
     }),
   ]);
+  const entries = titles.flatMap((t): TitleEntry[] => {
+    const local = t.localizations.find((l) => l.lang === e.contentLang);
+    if (!local) return [];
+    const names = [...new Set([t.originalTitle, ...t.localizations.flatMap((l) => [l.name, ...l.altNames])].map(foldQuery).filter(Boolean))];
+    return [{ id: t.id, popularity: t.popularity ?? 0, editionName: local.name, names }];
+  });
   return {
-    titles: titles.map((t) => {
-      const local = t.localizations.find((l) => l.lang === e.contentLang);
-      return {
-        id: t.id,
-        popularity: t.popularity ?? 0,
-        hasEditionName: !!local,
-        editionName: local?.name ?? null,
-        names: [...new Set([t.originalTitle, ...t.localizations.flatMap((l) => [l.name, ...l.altNames])].map(foldQuery).filter(Boolean))],
-      };
-    }),
-    people: people.map((p) => ({
-      id: p.id, name: p.name, slug: p.slug, knownFor: p.knownFor, credits: new Set(p.credits.map((c) => c.titleId)).size, folded: foldQuery(p.name),
-    })),
-    franchises: franchises.map((f) => ({ id: f.id, name: f.name, slug: f.slug, count: f._count.items, folded: foldQuery(f.name) })),
-    collections: lists.map((l) => ({ id: l.id, name: l.name, slug: l.slug, count: l._count.items, folded: foldQuery(l.name) })),
+    titles: entries,
+    titleNames: new NameIndex(entries.flatMap((t) => t.names)),
+    titleNameOwner: entries.flatMap((t, i) => t.names.map(() => i)),
+    editionNames: named(entries, (t) => t.editionName),
+    people: named(
+      people.map((p) => ({ id: p.id, name: p.name, slug: p.slug, knownFor: p.knownFor, credits: new Set(p.credits.map((c) => c.titleId)).size })),
+      (p) => p.name,
+    ),
+    franchises: named(franchises.map((f) => ({ id: f.id, name: f.name, slug: f.slug, count: f._count.items })), (f) => f.name),
+    collections: named(lists.map((l) => ({ id: l.id, name: l.name, slug: l.slug, count: l._count.items })), (l) => l.name),
   };
 }
 
+/** Stale-while-revalidate: an expired index still answers while the next one is built. */
 function getIndex(e: Edition): Promise<SearchIndex> {
   const hit = indexCache.get(e.code);
   if (hit && Date.now() - hit.at < INDEX_TTL_MS) return hit.index;
-  const index = buildIndex(e);
-  index.catch(() => indexCache.delete(e.code));
-  indexCache.set(e.code, { at: Date.now(), index });
-  return index;
+  const next = buildIndex(e);
+  if (!hit || !SELF_HOSTED) {
+    // Workers cannot finish work after the response, so there the caller waits.
+    indexCache.set(e.code, { at: Date.now(), index: next });
+    next.catch(() => indexCache.delete(e.code));
+    return next;
+  }
+  const refreshing = { at: Date.now(), index: hit.index };
+  indexCache.set(e.code, refreshing);
+  next.then(
+    () => (refreshing.index = next),
+    (err) => console.error("[search] index refresh failed, keeping the previous one", err),
+  );
+  return hit.index;
 }
 
 type TitleHitRow = { title_id: number; score: number };
@@ -216,11 +185,16 @@ async function audioTitleIds(e: Edition, audio: AudioFilter): Promise<Set<number
 
 async function searchTitleIds(e: Edition, q: string, limit: number, audio?: AudioFilter): Promise<TitleHitRow[]> {
   const [index, allowed] = await Promise.all([getIndex(e), audio ? audioTitleIds(e, audio) : null]);
+  const best = new Map<number, number>();
+  for (const [name, score] of index.titleNames.score(q)) {
+    const owner = index.titleNameOwner[name]!;
+    if (score > (best.get(owner) ?? 0)) best.set(owner, score);
+  }
   const hits: (TitleHitRow & { rank: number })[] = [];
-  for (const t of index.titles) {
-    if (!t.hasEditionName || (allowed && !allowed.has(t.id))) continue;
-    const score = Math.max(...t.names.map((n) => scoreName(q, n)));
-    if (score > 0) hits.push({ title_id: t.id, score, rank: score + 0.05 * Math.log(1 + Math.max(t.popularity, 0)) });
+  for (const [owner, score] of best) {
+    const t = index.titles[owner]!;
+    if (allowed && !allowed.has(t.id)) continue;
+    hits.push({ title_id: t.id, score, rank: score + 0.05 * Math.log(1 + Math.max(t.popularity, 0)) });
   }
   return hits
     .sort((a, b) => b.rank - a.rank || a.title_id - b.title_id)
@@ -230,10 +204,10 @@ async function searchTitleIds(e: Edition, q: string, limit: number, audio?: Audi
 
 /** Last resort for "Did you mean": closest edition-language name even below the candidate threshold. */
 async function closestTitleName(e: Edition, q: string): Promise<string | null> {
-  const index = await getIndex(e);
+  const { editionNames } = await getIndex(e);
   let best: { name: string; score: number; popularity: number } | null = null;
-  for (const t of index.titles) {
-    if (!t.editionName) continue;
+  for (const i of editionNames.index.candidates(q)) {
+    const t = editionNames.items[i]!;
     const folded = foldQuery(t.editionName);
     const ws = wordSimilarity(q, folded);
     if (ws <= 0.3) continue;
@@ -247,17 +221,12 @@ export type PersonHit = { id: number; name: string; slug: string; knownFor: stri
 export type FranchiseHit = { id: number; name: string; slug: string; count: number };
 export type CollectionHit = { id: number; name: string; slug: string; count: number };
 
-function rankNamed<T extends { id: number }>(items: NamedEntry<T>[], q: string, limit: number): T[] {
-  return items
-    .map((it) => ({ it, score: scoreName(q, it.folded, false) }))
-    .filter((x) => x.score > 0)
+function rankNamed<T extends { id: number }>({ items, index }: Named<T>, q: string, limit: number): T[] {
+  return [...index.score(q, false)]
+    .map(([i, score]) => ({ it: items[i]!, score }))
     .sort((a, b) => b.score - a.score || a.it.id - b.it.id)
     .slice(0, limit)
-    .map(({ it }) => {
-      const rest: Partial<NamedEntry<T>> = { ...it };
-      delete rest.folded;
-      return rest as unknown as T;
-    });
+    .map((x) => x.it);
 }
 
 async function searchPeople(e: Edition, q: string, limit: number): Promise<PersonHit[]> {

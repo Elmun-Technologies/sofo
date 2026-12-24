@@ -219,7 +219,19 @@ export type CalendarItem = {
   card: TitleCard;
   service: { slug: string; name: string; logoPath: string | null };
   date: Date;
+  popularity: number;
 };
+
+/** Rows shown per day: new dubs, then new, then leaving; the most popular first inside each kind. */
+export const DAY_ROWS = 24;
+export const LEAVING_ROWS = 60;
+const KIND_ORDER = { new_dub: 0, new: 1, leaving: 2 } as const;
+
+/** A big catalogue adds hundreds of titles a day; the page keeps the ones people look for. */
+export function topOfDay(items: CalendarItem[], limit = DAY_ROWS): { items: CalendarItem[]; more: boolean } {
+  const sorted = [...items].sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || b.popularity - a.popularity);
+  return { items: sorted.slice(0, limit), more: sorted.length > limit };
+}
 
 export async function getNewLeaving(e: Edition, opts: { service?: string; dubOnly?: boolean; now?: Date }) {
   const now = opts.now ?? new Date();
@@ -245,7 +257,9 @@ export async function getNewLeaving(e: Edition, opts: { service?: string; dubOnl
     }),
   ]);
 
-  const cards = await getCardsByIds(e, [...new Set([...events.map((x) => x.titleId), ...leavingOffers.map((o) => o.titleId)])]);
+  const ids = [...new Set([...events.map((x) => x.titleId), ...leavingOffers.map((o) => o.titleId)])];
+  const cards = await getCardsByIds(e, ids);
+  const popularity = new Map((await db.title.findMany({ where: { id: { in: ids } }, select: { id: true, popularity: true } })).map((t) => [t.id, t.popularity ?? 0]));
   const byId = new Map(cards.map((c) => [c.id, c]));
   const svc = (s: { slug: string; name: string; logoPath: string | null }) => ({ slug: s.slug, name: s.name, logoPath: s.logoPath });
 
@@ -264,7 +278,7 @@ export async function getNewLeaving(e: Edition, opts: { service?: string; dubOnl
     if (seen.has(k)) continue;
     seen.add(k);
     if (opts.dubOnly && kind !== "new_dub" && !card.dub) continue;
-    added.push({ key: k, kind, day: dayKey(ev.occurredAt), card, service: svc(ev.service), date: ev.occurredAt });
+    added.push({ key: k, kind, day: dayKey(ev.occurredAt), card, service: svc(ev.service), date: ev.occurredAt, popularity: popularity.get(ev.titleId) ?? 0 });
   }
 
   const leaving: CalendarItem[] = [];
@@ -275,7 +289,7 @@ export async function getNewLeaving(e: Edition, opts: { service?: string; dubOnl
     if (seen.has(k)) continue;
     seen.add(k);
     if (opts.dubOnly && !card.dub) continue;
-    leaving.push({ key: k, kind: "leaving", day: o.leavingAt.toISOString().slice(0, 10), card, service: svc(o.service), date: o.leavingAt });
+    leaving.push({ key: k, kind: "leaving", day: o.leavingAt.toISOString().slice(0, 10), card, service: svc(o.service), date: o.leavingAt, popularity: popularity.get(o.titleId) ?? 0 });
   }
 
   return { today, added, leaving, leavingSoon: leaving.filter((l) => l.day >= today) };

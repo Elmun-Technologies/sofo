@@ -14,7 +14,7 @@ import { getServices } from "@/lib/catalog";
 import { getEdition, paths, type Edition } from "@/lib/editions";
 import { daysUntil, formatDate } from "@/lib/format";
 import { dubTerm, langName } from "@/lib/lang";
-import { addDays, getNewLeaving, weekOf, type CalendarItem } from "@/lib/queries/value-pages";
+import { addDays, getNewLeaving, LEAVING_ROWS, topOfDay, weekOf, type CalendarItem } from "@/lib/queries/value-pages";
 import { buildAlternates } from "@/lib/seo/hreflang";
 
 // Reads searchParams → rendered per request (the [lang] segment is otherwise ISR-cached; ADR 0002).
@@ -65,9 +65,12 @@ export default async function NewLeavingPage({ params, searchParams }: PageProps
   const inWeek = new Set(days);
   const byDay = new Map<string, CalendarItem[]>(days.map((d) => [d, []]));
   for (const it of [...data.added, ...data.leaving]) if (inWeek.has(it.day)) byDay.get(it.day)!.push(it);
-  // New dubs first, then new, then leaving.
-  const ORDER = { new_dub: 0, new: 1, leaving: 2 } as const;
-  for (const list of byDay.values()) list.sort((a, b) => ORDER[a.kind] - ORDER[b.kind]);
+  const shortened = new Set<string>();
+  for (const [day, list] of byDay) {
+    const top = topOfDay(list);
+    byDay.set(day, top.items);
+    if (top.more) shortened.add(day);
+  }
   const weekItems = [...byDay.values()].flat();
   const weekTotal = weekItems.length;
   const term = dubTerm(e.contentLang);
@@ -199,6 +202,11 @@ export default async function NewLeavingPage({ params, searchParams }: PageProps
                         <ScheduleRow item={it} edition={e} today={data.today} />
                       </li>
                     ))}
+                    {shortened.has(d) ? (
+                      <li className="py-4 text-sm text-text-3">
+                        {service ? "The most popular changes of the day." : "The most popular changes of the day. Pick a service above to see more of them."}
+                      </li>
+                    ) : null}
                   </ul>
                 </section>
               );
@@ -215,7 +223,7 @@ export default async function NewLeavingPage({ params, searchParams }: PageProps
             <p className="rounded-card border border-dashed border-hairline-strong px-5 py-8 text-sm text-text-2">Nothing announced to leave in the next 30 days.</p>
           ) : (
             <ul className="divide-y divide-hairline">
-              {data.leavingSoon.map((it) => {
+              {data.leavingSoon.slice(0, LEAVING_ROWS).map((it) => {
                 const left = Math.max(0, daysUntil(`${it.day}T23:59:59+03:00`));
                 const href = paths.title(e, it.card.type, it.card.slug);
                 const saved = { id: it.card.id, type: it.card.type, slug: it.card.slug, name: it.card.name, posterPath: it.card.posterPath, year: it.card.year };
