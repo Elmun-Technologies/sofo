@@ -2,8 +2,7 @@
  * Alert dispatcher — run hourly (GitHub Actions cron):
  *   pnpm exec dotenv -e .env.local -- tsx scripts/alerts/dispatch.ts [--dry-run] [--digest] [--now=2026-11-06T15:00:00Z]
  *
- * 1. Telegram linking: reads bot updates (getUpdates) — "/start <token>" stores the chat id on the user,
- *    "/stop" removes Telegram alerts (mute / unsubscribe).
+ * 1. Bot updates (getUpdates) when no webhook is set — linking, /stop and title questions, see lib/telegram/bot.ts.
  * 2. Instant Telegram alerts: events since alert.lastSentAt, one message per title, max 3 per user per day.
  * 3. Friday 18:00 Europe/Istanbul (or --digest): weekly digest — email (provider not configured → dry-run log)
  *    and Telegram "Your Friday list" with whatever the daily cap held back.
@@ -11,17 +10,15 @@
  * Sends only when TELEGRAM_BOT_TOKEN is set and --dry-run is not given; otherwise logs what it would send.
  * lastSentAt is updated only for messages that were actually delivered.
  */
-import type { Prisma } from "@prisma/client";
 import { digestEmail, telegramDigest, telegramMessage, type CopyCtx, type TelegramMessage } from "../../lib/alerts/format";
 import type { AlertKindName } from "../../lib/alerts/kinds";
 import type { AlertEvent } from "../../lib/alerts/match";
 import { planDigest, planTelegram, type PlanAlert, type PlanUser } from "../../lib/alerts/plan";
 import { isDigestWindow } from "../../lib/alerts/time";
-import { verifyUserRef } from "../../lib/alerts/token";
-import { mergeKinds } from "../../lib/alerts/validate";
-import { db, toList } from "../../lib/db";
+import { db } from "../../lib/db";
 import { EDITIONS, paths, type Edition } from "../../lib/editions";
 import { fetchJson, HttpError } from "../../lib/sources/http";
+import { handleUpdate, sendParams, type BotUpdate } from "../../lib/telegram/bot";
 import { withNodeDb } from "../../lib/db-node";
 
 const args = new Set(process.argv.slice(2).filter((a) => !a.startsWith("--now=")));
@@ -65,13 +62,7 @@ async function send(m: TelegramMessage): Promise<boolean> {
     return false;
   }
   try {
-    await tg("sendMessage", {
-      chat_id: m.chatId,
-      text: m.text,
-      parse_mode: "HTML",
-      disable_web_page_preview: "true",
-      reply_markup: JSON.stringify({ inline_keyboard: [m.buttons.map((b) => ({ text: b.text, url: b.url }))] }),
-    });
+    await tg("sendMessage", sendParams(m));
     return true;
   } catch (err) {
     log("send failed:", err instanceof Error ? err.message : err);
@@ -79,68 +70,27 @@ async function send(m: TelegramMessage): Promise<boolean> {
   }
 }
 
-type TgUpdate = { update_id: number; message?: { text?: string; chat: { id: number; type: string } } };
-
-/** "/start <signed userId>" links the chat; "/stop" mutes. */
+/** Without a webhook the bot answers here, once per run. With one (scripts/telegram/webhook.ts) Telegram refuses getUpdates (409). */
 async function processUpdates() {
   if (!LIVE) return;
-  let updates: TgUpdate[];
+  let updates: BotUpdate[];
   try {
-    updates = await tg<TgUpdate[]>("getUpdates", { timeout: 0, allowed_updates: JSON.stringify(["message"]) });
+    updates = await tg<BotUpdate[]>("getUpdates", { timeout: 0, allowed_updates: JSON.stringify(["message"]) });
   } catch (err) {
     log("getUpdates skipped:", err instanceof Error ? err.message : err);
     return;
   }
   for (const u of updates) {
-    const msg = u.message;
-    if (!msg?.text || msg.chat.type !== "private") continue;
-    const chatId = BigInt(msg.chat.id);
-    const [cmd, payload] = msg.text.trim().split(/\s+/, 2);
-    if (cmd === "/start") {
-      const userId = verifyUserRef(payload);
-      if (!userId) {
-        await send({ chatId: String(chatId), text: "Hi! Open zuu and tap “Notify me” on a title to connect alerts.", buttons: [{ text: "Open zuu", url: SITE }] });
-        continue;
-      }
-      await linkChat(userId, chatId);
-      await send({
-        chatId: String(chatId),
-        text: "You're in ✓ We'll message you when a title you follow gets a dub, leaves a service or gets cheaper — max 3 messages a day. Send /stop to unsubscribe.",
-        buttons: [],
-      });
-    } else if (cmd === "/stop") {
-      const user = await db.user.findUnique({ where: { telegramId: chatId }, select: { id: true } });
-      if (user) {
-        await db.$transaction([db.alert.deleteMany({ where: { userId: user.id, channel: "telegram" } }), db.user.update({ where: { id: user.id }, data: { telegramId: null } })]);
-      }
-      await send({ chatId: String(chatId), text: "Unsubscribed. We won't message you again. You can reconnect from My list anytime.", buttons: [] });
+    try {
+      const reply = await handleUpdate(u, SITE);
+      if (reply) await send(reply);
+    } catch (err) {
+      // One bad update must not block the rest or be retried forever.
+      log(`update ${u.update_id} failed:`, err instanceof Error ? err.message : err);
     }
   }
   const last = updates.at(-1);
   if (last) await tg("getUpdates", { offset: last.update_id + 1, limit: 1, timeout: 0 }).catch(() => undefined); // acknowledge
-}
-
-async function linkChat(userId: string, chatId: bigint) {
-  const [user, owner] = await Promise.all([
-    db.user.findUnique({ where: { id: userId }, include: { alerts: true } }),
-    db.user.findUnique({ where: { telegramId: chatId }, include: { alerts: true } }),
-  ]);
-  if (!user) return;
-  if (!owner || owner.id === user.id) {
-    await db.user.update({ where: { id: user.id }, data: { telegramId: chatId } });
-    log(`linked telegram chat for user ${user.id}`);
-    return;
-  }
-  // This chat already belongs to another user: move the new alerts there, drop the anonymous user.
-  const ops: Prisma.PrismaPromise<unknown>[] = user.alerts.map((a) => {
-    const prev = owner.alerts.find((x) => x.titleId === a.titleId);
-    return prev
-      ? db.alert.update({ where: { id: prev.id }, data: { kinds: toList(mergeKinds(prev.kinds as AlertKindName[], a.kinds as AlertKindName[])), channel: "telegram" } })
-      : db.alert.create({ data: { userId: owner.id, titleId: a.titleId, kinds: toList(a.kinds), channel: "telegram" } });
-  });
-  if (!user.email) ops.push(db.user.delete({ where: { id: user.id } }));
-  await db.$transaction(ops);
-  log(`merged user ${user.id} into ${owner.id}`);
 }
 
 // ───────────── Load + plan ─────────────

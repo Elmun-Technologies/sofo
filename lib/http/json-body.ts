@@ -5,7 +5,7 @@ export class JsonBodyError extends Error {
   }
 }
 
-export const JSON_BODY_LIMITS = { subscribe: 20_000, setup: 4096, ingest: 8 * 1024 * 1024 } as const;
+export const JSON_BODY_LIMITS = { subscribe: 20_000, telegram: 64 * 1024, setup: 4096, ingest: 8 * 1024 * 1024 } as const;
 
 /** Limits bytes while streaming, including chunked uploads without Content-Length. */
 export async function readJsonBody(req: Request, maxBytes: number): Promise<unknown> {

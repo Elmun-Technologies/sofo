@@ -20,6 +20,7 @@
     "ingest:catalog": "dotenv -e .env.local -- tsx scripts/ingest/catalog.ts",
     "ingest:push": "dotenv -e .env.local -- tsx scripts/ingest/push.ts",
     "seo:sync-pages": "dotenv -e .env.local -- tsx scripts/seo/sync-pages.ts",
+    "telegram:webhook": "tsx scripts/telegram/webhook.ts",
     "seo:indexnow": "tsx scripts/seo/indexnow.ts",
     "alerts:dispatch": "dotenv -e .env.local -- tsx scripts/alerts/dispatch.ts",
     "db:migrate": "wrangler d1 migrations apply DB --local --config freebuff.wrangler.jsonc",
