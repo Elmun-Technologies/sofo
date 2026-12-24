@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { EDITIONS, PLANNED_EDITIONS, paths, type Edition } from "@/lib/editions";
 import { dubTerm, langName, subTerm } from "@/lib/lang";
+import { feedPath } from "@/lib/seo/feed";
+import { DEMO_DATA } from "@/lib/site";
 import { ShieldCheckIcon, TelegramIcon } from "./icons";
 import { Logo } from "./logo";
 
@@ -67,6 +69,7 @@ export function SiteFooter({ edition }: { edition: Edition }) {
             <Link href={`${r.about}#how-we-verify`}>How it works</Link>
             <Link href={r.about}>About</Link>
             <Link href={r.widget}>Widget for your site</Link>
+            {DEMO_DATA ? null : <a href={feedPath(edition, "new")}>RSS</a>}
             <Link href={`${r.about}#services`}>For streaming services</Link>
             <Link href={`${r.about}#contact`}>Contact</Link>
             <Link href={r.privacy}>Privacy</Link>

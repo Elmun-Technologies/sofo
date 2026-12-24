@@ -62,6 +62,18 @@ async function main() {
   const font = await get("/fonts/Manrope-OFL.txt");
   if (font.status === 200) check("/fonts/* long Cache-Control", /max-age=2592000/.test(font.headers.get("cache-control") ?? ""), font.headers.get("cache-control") ?? "missing");
 
+  // 3a-2. Only the embed card may be framed by other sites; every other page keeps the protection.
+  const embedded = await get("/embed/tr/movie/smoke-missing");
+  check("embed path allows framing", /frame-ancestors \*/.test(embedded.headers.get("content-security-policy") ?? "") && !embedded.headers.has("x-frame-options"));
+  check("embed of an unknown title → 404", embedded.status === 404);
+
+  // 3a-3. New utility pages and feeds.
+  for (const p of [`/${edition}/sor?q=komedi`, `/${edition}/widget`]) check(`GET ${p} → 200`, (await get(p)).status === 200);
+  for (const p of [`/feed/${edition}/new.xml`, "/llms.txt"]) {
+    const s = (await get(p)).status;
+    check(`${p} → ${demo ? "404 in demo" : "200"}`, s === (demo ? 404 : 200), `status ${s}`);
+  }
+
   // 3b. Default social-card coverage (23-bosqich: layout default OG). Every page — title or not —
   // must carry og:* / twitter tags; the og:image target must actually resolve on this deployment.
   check("/og-default.png → 200", (await get("/og-default.png")).status === 200);

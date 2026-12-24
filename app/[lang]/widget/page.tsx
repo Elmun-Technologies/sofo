@@ -74,7 +74,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps<"/[
               defaultValue={q}
               placeholder="Movie or series"
               autoComplete="off"
-              className="h-[52px] min-w-0 flex-1 rounded-[14px] bg-surface px-5 text-base text-text ring-1 ring-hairline ring-inset placeholder:text-text-3 focus:ring-2 focus:ring-text focus:outline-none"
+              className="h-[52px] w-full min-w-0 shrink-0 sm:w-auto sm:flex-1 rounded-[14px] bg-surface px-5 text-base text-text ring-1 ring-hairline ring-inset placeholder:text-text-3 focus:ring-2 focus:ring-text focus:outline-none"
             />
             {theme === "dark" ? <input type="hidden" name="theme" value="dark" /> : null}
             <button type="submit" className={buttonClass("accent", "lg")}>

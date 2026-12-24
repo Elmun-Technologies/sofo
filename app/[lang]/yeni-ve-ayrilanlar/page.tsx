@@ -15,6 +15,7 @@ import { getEdition, paths, type Edition } from "@/lib/editions";
 import { daysUntil, formatDate } from "@/lib/format";
 import { dubTerm, langName } from "@/lib/lang";
 import { addDays, getNewLeaving, LEAVING_ROWS, topOfDay, weekOf, type CalendarItem } from "@/lib/queries/value-pages";
+import { FEEDS, feedPath, feedTitle } from "@/lib/seo/feed";
 import { buildAlternates } from "@/lib/seo/hreflang";
 
 // Reads searchParams → rendered per request (the [lang] segment is otherwise ISR-cached; ADR 0002).
@@ -29,7 +30,10 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/yeni-ve-ay
   return {
     title: `New & leaving in ${e.countryName} this week — new ${dubTerm(e.contentLang)} and last chances`,
     description: `What's new on Netflix, Disney+, Prime Video and other legal services in ${e.countryName} this week, new ${dubTerm(e.contentLang)} releases and titles leaving soon.`,
-    alternates: buildAlternates(e.routes.newLeaving, { [e.hreflang]: e.routes.newLeaving }),
+    alternates: {
+      ...buildAlternates(e.routes.newLeaving, { [e.hreflang]: e.routes.newLeaving }),
+      types: { "application/rss+xml": FEEDS.map((k) => ({ url: feedPath(e, k), title: feedTitle(e, k) })) },
+    },
   };
 }
 
