@@ -111,15 +111,18 @@ async function main() {
   log(`metadata: +${meta.created} created, ${meta.updated} updated`);
 
   const av = { created: 0, updated: 0, deactivated: 0, unchanged: 0, events: 0, skipped: 0 };
+  const unknown = new Map<string, number>();
   const parts = chunk(snapshots, MAX_BATCH.availability);
   for (const [i, part] of parts.entries()) {
-    const res = await post<typeof av & Errors>({ kind: "availability", items: part });
+    const res = await post<typeof av & Errors & { unknownServices?: Record<string, number> }>({ kind: "availability", items: part });
     for (const key of Object.keys(av) as (keyof typeof av)[]) av[key] += res[key];
+    for (const [slug, n] of Object.entries(res.unknownServices ?? {})) unknown.set(slug, (unknown.get(slug) ?? 0) + n);
     for (const e of res.errors) console.error(`[push] availability ${e.tmdbId} FAILED: ${e.error}`);
     failed += res.errors.length;
     log(`availability ${i + 1}/${parts.length}`);
   }
   log(`done: +${av.created} ~${av.updated} -${av.deactivated} offers · ${av.events} events · ${av.unchanged} unchanged · ${av.skipped} skipped · ${failed} failed`);
+  if (unknown.size) log(`services not listed on the site, offers left out: ${[...unknown].map(([slug, n]) => `${slug} (${n} titles)`).join(", ")}`);
   if (failed) process.exitCode = 1;
 }
 

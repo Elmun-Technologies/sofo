@@ -61,6 +61,8 @@ export async function POST(req: Request) {
   }
 
   const totals = { created: 0, updated: 0, deactivated: 0, unchanged: 0, events: 0, skipped: 0 };
+  // Offers left out because the service has no row here: {"gain": 4} — reported, not an error.
+  const unknownServices: Record<string, number> = {};
   for (const snapshot of batch.items) {
     try {
       const result = await ingestTitleAvailability(snapshot);
@@ -73,11 +75,12 @@ export async function POST(req: Request) {
       totals.deactivated += result.deactivated;
       totals.unchanged += result.unchanged;
       totals.events += result.events;
+      for (const slug of result.unknownServices ?? []) unknownServices[slug] = (unknownServices[slug] ?? 0) + 1;
     } catch (err) {
       errors.push({ tmdbId: snapshot.tmdbId, error: err instanceof Error ? err.message.slice(0, 300) : String(err) });
     }
   }
   // New data → drop cached pages (home, catalogue, service pages revalidate hourly otherwise).
   if (totals.created + totals.updated + totals.deactivated + totals.events > 0) revalidatePath("/", "layout");
-  return Response.json({ kind: "availability", ...totals, errors }, { status: errors.length ? 207 : 200 });
+  return Response.json({ kind: "availability", ...totals, unknownServices, errors }, { status: errors.length ? 207 : 200 });
 }

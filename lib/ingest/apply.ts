@@ -19,6 +19,8 @@ export type AvailabilityIngestResult = {
   unchanged: number;
   events: number;
   note?: string;
+  /** Service slugs in the snapshot without a `service` row: their offers were left out, the rest was applied */
+  unknownServices?: string[];
   /** Present on --dry-run */
   plan?: DiffPlan;
 };
@@ -162,9 +164,12 @@ async function ingestTitleLevel(snapshot: SnapshotTitle, opts: { now: Date; dryR
 
   // Baseline = this title has never had an offer in this country (active or not).
   const baseline = rows.length === 0 && !(await db.offer.findFirst({ where: { titleId: title.id, countryCode: snapshot.countryCode }, select: { id: true } }));
-  const plan = planDiff(current, snapshot.offers, { baseline });
+  // A service the API starts returning before we list it (e.g. Gain, tabii) must not fail the whole title.
+  const offers = snapshot.offers.filter((o) => services.idBySlug.has(o.serviceSlug));
+  const unknownServices = [...new Set(snapshot.offers.filter((o) => !services.idBySlug.has(o.serviceSlug)).map((o) => o.serviceSlug))].sort();
+  const plan = planDiff(current, offers, { baseline });
   const stats = planStats(plan, current.length);
-  const result: AvailabilityIngestResult = { titleId: title.id, ...stats };
+  const result: AvailabilityIngestResult = { titleId: title.id, ...stats, ...(unknownServices.length ? { unknownServices } : {}) };
   if (opts.dryRun) return { ...result, plan };
   if (plan.creates.length + plan.updates.length + plan.deactivates.length + plan.events.length === 0) {
     if (current.length) await db.offer.updateMany({ where: { id: { in: current.map((c) => c.id) } }, data: { checkedAt: now } });
@@ -179,7 +184,7 @@ async function ingestTitleLevel(snapshot: SnapshotTitle, opts: { now: Date; dryR
   await (async (tx: Db) => {
       for (const next of plan.creates) {
         const serviceId = services.idBySlug.get(next.serviceSlug);
-        if (!serviceId) throw new Error(`Service "${next.serviceSlug}" is not seeded — run pnpm db:seed`);
+        if (!serviceId) continue; // filtered above
         await tx.offer.create({
           data: { titleId: title.id, countryCode: snapshot.countryCode, ...offerFields(next, serviceId, now), languages: { create: languageRows(next) } },
         });

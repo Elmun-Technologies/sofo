@@ -116,6 +116,7 @@ async function ingestTitles(list: { tmdbId: number; type: "movie" | "tv" }[], co
       totals.deactivated += result.deactivated;
       totals.unchanged += result.unchanged;
       totals.events += result.events;
+      if (result.unknownServices) log(`${label} left out offers of services we do not list: ${result.unknownServices.join(", ")}`);
       if (dryRun || result.created + result.updated + result.deactivated + result.events > 0) {
         log(`${label} +${result.created} ~${result.updated} -${result.deactivated} · ${result.events} events · ${result.unchanged} unchanged`);
       }
