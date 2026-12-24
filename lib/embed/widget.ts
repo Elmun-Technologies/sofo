@@ -83,7 +83,7 @@ li b{overflow:hidden;text-overflow:ellipsis}li i{font-style:normal;color:${c.mut
 .b{flex:none;padding:1px 7px;border-radius:99px;color:#fff;font-size:10.5px;font-weight:700}
 .f{margin-top:auto;padding-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:${c.muted}}.f a{color:${c.text};display:inline-flex;align-items:center}
 @media(max-width:340px){.p{display:none}}
-</style></head><body><div class="w">${poster ? `<a href="${href}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img class="p" src="${esc(poster)}" alt="" width="104" height="156"></a>` : ""}<div class="m">
+</style></head><body><main class="w">${poster ? `<a href="${href}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img class="p" src="${esc(poster)}" alt="" width="104" height="156"></a>` : ""}<div class="m">
 <h1><a href="${href}" target="_blank" rel="noopener">${esc(d.name)}${d.year ? ` (${d.year})` : ""}</a></h1>
 <p class="a">${esc(answerSentence(d.answer, d.name, e, d.offers))}</p>
 <ul>${rows
@@ -94,5 +94,5 @@ li b{overflow:hidden;text-overflow:ellipsis}li i{font-style:normal;color:${c.mut
     )
     .join("")}</ul>
 <p class="f"><span>${d.checkedAt ? `Checked ${esc(formatDate(d.checkedAt))}` : "Legal services only"}</span><a href="${href}" target="_blank" rel="noopener" aria-label="See all options on zuu">${EYES}</a></p>
-</div></div></body></html>`;
+</div></main></body></html>`;
 }

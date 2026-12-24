@@ -46,8 +46,8 @@ Wedge: audio/subtitr tili (servis × davlat × sezon × qism). Birinchi bozor �
 | V4 | Franshiza / ko'rish tartibi sahifalari | ✅ (20 ta) |
 | V5 | Chiqish kuzatuvchisi (kinoteatr → raqamli → obuna → dublaj) | ✅ (1 hub) |
 | V6 | Eng arzon yo'l (obuna / ijara / sotib olish) | ✅ (qisqa javob ichida) |
-| V7 | Blogger/yangilik saytlari uchun vidjet | 2-bosqich |
-| V8 | Oylik data-PR hisobot | 2-bosqich |
+| V7 | Blogger/yangilik saytlari uchun vidjet | Tayyor (2026-12-24, `/tr/widget`) |
+| V8 | Oylik data-PR hisobot | Ichki hisobot tayyor (2026-12-24, `/admin/report`); matnni muharrir yozadi |
 | V9–V10 | AI qidiruv va tavsiya ("Ask sofo") | 2-bosqich |
 | V11 | Spoilersiz recap | 3-bosqich |
 | V12 | Ishonch: `checked_at`, manba, "Something wrong?" | ✅ |

@@ -20,7 +20,7 @@ and footer first**; title page, catalogue and search follow after their mockups 
 6. **Real data only, no counts** (CLAUDE.md): Trending = TMDB popularity among titles with a confirmed dub;
    Live changes = `availability_event` (added, audio/subtitle added in the edition language, leaving,
    removed); Last chance = active offers with `leavingAt`; Coming to digital = release tracker. A block
-   without data is not rendered. No "Ask Sofo" entry until that search exists.
+   without data is not rendered. "Ask zuu" (`components/home/ask-panel.tsx`) sits before `WhyPills` since 2026-12-24.
 7. Orange = action, language = badge, never guess — unchanged from DS4.
 
 ## Home (app/[lang]/page.tsx, components/home/bento.tsx)

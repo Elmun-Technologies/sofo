@@ -112,7 +112,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 
 /** Scroll container for a table inside a `Panel` (sticky header needs the scroller to own the vertical scroll). */
 export function TableScroll({ children, className = "max-h-[70vh]" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`relative -mx-5 overflow-auto sm:-mx-6 ${className}`}>{children}</div>;
+  return <div tabIndex={0} className={`relative -mx-5 overflow-auto sm:-mx-6 ${className}`}>{children}</div>;
 }
 
 export const tableClass = "w-full border-separate border-spacing-0 text-sm";

@@ -90,6 +90,19 @@ Qaror va sabablar: `docs/adr/0001-tech-stack.md`, `docs/adr/0002-cloudflare-d1.m
 - hreflang: cross-edition alternates from `title.localizations`; x-default = en/en-US page, else `/`.
 - Data: `migrations/0004_base_us.sql` (country US + service_country for 5 services); `restoreBaseData` runs every `NNNN_base_*` migration. US offers need `pnpm ingest:catalog -- --edition=en` — the 1 000/month SA quota is already used by TR, so US needs a bigger plan (founder decision). US-only services (Hulu, Peacock, Paramount+, Apple TV+) are not in the ingest service map yet.
 
+## 1-yillik reja: kod qismi (2026-12-24, founder topshirig'i)
+
+- **Ask zuu** — `/tr/sor`, `/en/ask` (noindex): bitta gap → filtrlar (`lib/ask/parse.ts`, AI emas, deterministik; TR/EN/FR/DE/ES so'zlari). Hammasiga mos nom bo'lmasa bitta shart ochiq aytib olib tashlanadi; "bolalar" sharti hech qachon olib tashlanmaydi.
+- **Vidjet (V7)** — `/embed/{edition}/{movie|tv}/{slug}[?theme=dark]`: skriptsiz, cookie'siz HTML karta; boshqa saytlar iframe qila oladigan yagona yo'l (`EMBED_HEADERS`). Kod olish sahifasi `/tr/widget`, `/en/widget`. Qisqa javob jumlasi hamma joyda `lib/answer-text.ts` dan.
+- **Feed** — `/feed/{edition}/{new|dubs|leaving}.xml` (demo rejimda 404), `/llms.txt`. **IndexNow** (Bing/Yandex): `INDEXNOW_KEY` bo'lsa `selfhost:refresh` oxirida o'zgargan sahifalar yuboriladi.
+- **Telegram bot (TASK-044)** — `lib/telegram/bot.ts`: nom yozilsa qisqa javob, istak yozilsa ro'yxat, `/tr`, `/en` boshqa davlat. Darhol javob: `TELEGRAM_WEBHOOK_SECRET` + bir marta `pnpm telegram:webhook` (`/api/telegram`, javob HTTP body'da). Webhook bo'lmasa `alerts:dispatch` har ishga tushganda javob beradi. Xabar matni saqlanmaydi va logga yozilmaydi.
+- **FR, DE, ES editionlar** — `lib/editions.ts` `READY_EDITIONS`, default o'chiq; `NEXT_PUBLIC_EDITIONS=fr,de,es` (build + runtime) yoqadi. Mahalliy atamalar: VF/VOSTFR, deutsche Synchro, doblaje en español (poster belgisi qisqa: `dubBadge`). TMDB nomlari yoqilgan edition tillari uchun ham olinadi (`lib/ingest/fetch-metadata.ts`). Matnlarni ochishdan oldin shu tilda so'zlashuvchi o'qib chiqishi kerak. Base data: `0005_base_eu.sql`.
+- **Fasl va shaxs sahifalari** — o'z darvozasi bor (`seasonGate`, `personGate`), lekin `SOFO_INDEX_SEASONS=1` / `SOFO_INDEX_PERSONS=1` qo'yilmaguncha noindex. Sahifa metadata'si va sitemap bitta qoidadan foydalanadi.
+- **Oylik hisobot (V8)** — `/admin/report` + CSV: faqat yozib borilgan `availability_event`lar.
+- **Hajm** — Prisma'ning 999 bind chegarasi ~1 000 nomdan keyin sitemap/admin'ni yiqitardi: `lib/db.ts` `SQLITE_BIND_VALUES`. 10 000 nomda sinalgan (`scripts/bench/*`). Bazada yo'q servis ingest'ni to'xtatmaydi, `unknownServices` da ko'rinadi.
+- Migratsiya qo'shilganda demo ma'lumotga tegmaslik: `python3 scripts/d1/build-bundle.py --migrations-only`.
+- Build xotirasi ~1,7 GB; `experimental.cpus` va thread cheklovlari foyda bermadi (o'lchangan), qo'shilmadi.
+
 ## Starter lists (SEO plan, 2026-12-16)
 
 - `lib/admin/list-presets.ts`: first list pages from the keyword map (TR: kore-dizileri-netflix, hint-filmleri-netflix, aksiyon-filmleri, anime; EN: crunchyroll-anime). A preset matches type / original language / TMDB genre / animation / service and needs a **confirmed** edition-language offer (`confirmed_yes`) — unknown never counts.
@@ -162,6 +175,11 @@ Founder qarori (2026-11-25): DS3 "Netflix shabloni"dek ko'rindi. Yangi yo'nalish
 
 ```
 SETUP_TOKEN=            # Sites secret — /api/setup (D1 has no URL)
+NEXT_PUBLIC_EDITIONS=   # fr,de,es — build + runtime; empty = TR + US
+SOFO_INDEX_SEASONS=     # 1 = season pages may be indexed (own gate)
+SOFO_INDEX_PERSONS=     # 1 = person pages may be indexed (own gate)
+INDEXNOW_KEY=           # optional, Bing/Yandex
+TELEGRAM_WEBHOOK_SECRET= # instant bot answers, with pnpm telegram:webhook
 INGEST_TOKEN=           # Sites secret — /api/ingest; same value in GitHub Actions (+ INGEST_URL)
 SOFO_DEMO_DATA=         # Sites var — 0 once real data is loaded
 SOFO_SQLITE_PATH=       # self-host only (Docker default /data/sofo.db); unset = Cloudflare D1
@@ -318,6 +336,5 @@ pnpm smoke -- --base=http://localhost:3000   # HTTP smoke test (also against pro
 
 ## Future improvements
 
-- ES (lotin Amerikasi) — 2-bosqich.
-- Telegram bot (TASK-044).
+- ES (lotin Amerikasi) — 2-bosqich (Ispaniya editioni tayyor, o'chiq).
 - Monetizatsiya variantlari — 5–10K oylik tashrifdan keyin.

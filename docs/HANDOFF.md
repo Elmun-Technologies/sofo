@@ -53,6 +53,21 @@ Zaxira: `pnpm selfhost:backup` (online, tekshirilgan, default 7 nusxa); kunlik t
 - Telegram bot: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` (BotFather). **Production'da `ALERTS_SECRET`** ham qo'ying (32+ belgili tasodifiy maxfiy qiymat; `CRON_SECRET` — zaxira). Ikkalasi ham bo'lmasa Telegram obunasi user/alert yaratmaydi va 503 qaytaradi; development kaliti bilan ishlash taqiqlangan. Eski development kalitida imzolangan browser ref'lari yangi maxfiy kalit bilan tasdiqlanmaydi. Email provayderi hali tanlanmagan (hozir dry-run) — tanlab, `lib/alerts/*` ga ulash kerak.
 - `.github/workflows/ingest.yml` uchun GitHub secrets: TMDB, Streaming Availability, `CRON_SECRET`.
 
+## 3b. Tayyor, lekin sizdan bir qadam kutayotganlar (2026-12-24)
+
+| Nima | Sizdan | Natija |
+| --- | --- | --- |
+| Telegram bot darhol javob berishi | BotFather tokeni; Coolify'da `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `ALERTS_SECRET`, `TELEGRAM_WEBHOOK_SECRET` (32+ belgi: harf, raqam, `_`, `-`) → redeploy → Terminal: `pnpm telegram:webhook` | Odam film nomini yozadi, bot qayerda borligini aytadi |
+| Bing va Yandex'ga tez tushish | `INDEXNOW_KEY` (8–128 ta harf/raqam) | Har kungi yangilanishdan keyin o'zgargan sahifalar yuboriladi |
+| Fasl va shaxs sahifalarini Google'ga ochish | Qaror; keyin `SOFO_INDEX_SEASONS=1` / `SOFO_INDEX_PERSONS=1` | Faqat to'liq ma'lumotli sahifalar ochiladi. Tavsiya: nom sahifalari indekslanib bo'lgandan keyin |
+| gain va tabii | Qaror: API ularni TR'da qaytarmoqda | `coreServices` ga qo'shish kerak bo'ladi |
+
+**Yangi davlat (Fransiya, Germaniya, Ispaniya):**
+1. Streaming Availability tarifini kattalashtiring (hozirgi 1 000 so'rov TR bilan band).
+2. Shu tilda so'zlashuvchi odam `lib/seo/edition-copy.ts` matnlarini o'qib chiqsin.
+3. Server terminalida, masalan Fransiya uchun: `NEXT_PUBLIC_EDITIONS=fr pnpm ingest:catalog -- --edition=fr`, `NEXT_PUBLIC_EDITIONS=fr pnpm ingest:metadata`, `NEXT_PUBLIC_EDITIONS=fr pnpm ingest:availability -- --edition=fr --from-cache=latest`.
+4. Coolify'da `NEXT_PUBLIC_EDITIONS=fr` (build va runtime) → redeploy.
+
 ## 4. Huquqiy va brend (hujjatlarni siz tasdiqlaysiz)
 
 - Pochta qutilari ishlashi kerak: `hello@sofo.tv`, `partners@sofo.tv`, `privacy@sofo.tv` (sahifalarda ko'rsatilgan).
