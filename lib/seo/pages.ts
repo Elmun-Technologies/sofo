@@ -97,6 +97,7 @@ export function buildPageInventory(e: Edition, data: InventoryData, now = new Da
     [r.trailers, "trailers", "trailers", fresh, []],
     [r.releases, "releases", "releases", fresh, []],
     [r.about, "static", "about", null, []],
+    [r.widget, "static", "widget", null, []],
     [r.privacy, "static", "privacy", null, [REASON.legalDraft]],
     [r.search, "static", "search", null, [REASON.utility]],
     [r.ask, "static", "ask", null, [REASON.utility]],

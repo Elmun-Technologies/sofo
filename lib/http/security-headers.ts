@@ -25,6 +25,15 @@ export const SECURITY_HEADERS: ReadonlyArray<{ key: string; value: string }> = [
   },
 ];
 
+/** /embed/* is the one place other sites may frame (V7 widget): static HTML, so it can carry a full CSP. */
+export const EMBED_HEADERS: ReadonlyArray<{ key: string; value: string }> = [
+  ...SECURITY_HEADERS.filter((h) => !["X-Frame-Options", "Content-Security-Policy", "Cross-Origin-Opener-Policy"].includes(h.key)),
+  {
+    key: "Content-Security-Policy",
+    value: "default-src 'none'; img-src 'self' https://image.tmdb.org; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors *",
+  },
+];
+
 /** Long-lived caching for static files in /public whose names are not content-hashed. */
 export const STATIC_CACHE_RULES: ReadonlyArray<{ source: string; value: string }> = [
   // Fonts change only with a deliberate swap; a week of staleness is acceptable.

@@ -66,6 +66,7 @@ export function SiteFooter({ edition }: { edition: Edition }) {
           <FooterCol heading="zuu">
             <Link href={`${r.about}#how-we-verify`}>How it works</Link>
             <Link href={r.about}>About</Link>
+            <Link href={r.widget}>Widget for your site</Link>
             <Link href={`${r.about}#services`}>For streaming services</Link>
             <Link href={`${r.about}#contact`}>Contact</Link>
             <Link href={r.privacy}>Privacy</Link>

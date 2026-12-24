@@ -39,6 +39,8 @@ export type EditionRoutes = {
   /** Category index (mobile "Catalogue" tab — santehnika's mobile catalogue page) */
   catalog: string;
   about: string;
+  /** "Where to watch" card for other sites (embed code) */
+  widget: string;
   privacy: string;
 };
 
@@ -76,6 +78,7 @@ const tr: Edition = {
     myList: "/tr/listem",
     catalog: "/tr/katalog",
     about: "/tr/hakkinda",
+    widget: "/tr/widget",
     privacy: "/tr/gizlilik",
   },
   segments: { movie: "film", tv: "dizi", season: "sezon", list: "turkce-dublaj", franchise: "seri", person: "kisi" },
@@ -113,6 +116,7 @@ const en: Edition = {
     myList: "/en/my-list",
     catalog: "/en/browse",
     about: "/en/about",
+    widget: "/en/widget",
     privacy: "/en/privacy",
   },
   segments: { movie: "movie", tv: "tv", season: "season", list: "english-dub", franchise: "watch-order", person: "person" },

@@ -1,7 +1,7 @@
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
 import { editionRewrites } from "./lib/editions";
-import { SECURITY_HEADERS, STATIC_CACHE_RULES } from "./lib/http/security-headers";
+import { EMBED_HEADERS, SECURITY_HEADERS, STATIC_CACHE_RULES } from "./lib/http/security-headers";
 
 const EDITION_ROUTING = editionRewrites();
 
@@ -29,7 +29,8 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      { source: "/:path*", headers: [...SECURITY_HEADERS] },
+      { source: "/((?!embed/).*)", headers: [...SECURITY_HEADERS] },
+      { source: "/embed/:path*", headers: [...EMBED_HEADERS] },
       ...STATIC_CACHE_RULES.map(({ source, value }) => ({ source, headers: [{ key: "Cache-Control", value }] })),
     ];
   },

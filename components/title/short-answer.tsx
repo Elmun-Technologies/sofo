@@ -2,6 +2,7 @@ import { ArrowUpRightIcon, CheckIcon } from "@/components/icons";
 import { OutboundLink } from "@/components/outbound-link";
 import { buttonClass } from "@/components/ui/button";
 import { CheckedAt } from "@/components/ui/checked-at";
+import { answerSentence } from "@/lib/answer-text";
 import type { Edition } from "@/lib/editions";
 import { formatDate, formatPrice } from "@/lib/format";
 import { langName } from "@/lib/lang";
@@ -14,27 +15,8 @@ export function ShortAnswerBlock({ data, edition, idPrefix }: { data: TitlePageD
   const { shortAnswer: a, local, offers, title } = data;
   const lang = edition.contentLang;
   const langLabel = langName(lang);
-  const where = edition.countryName;
-  const name = <span className="text-text">{local.name}</span>;
-
   const yes = a.kind !== "none" && a.kind !== "rent_only";
-  const sentence = (() => {
-    switch (a.kind) {
-      case "yes_audio": {
-        const withSubs = offers.some((o) => o.service.slug === a.offer.serviceSlug && o.subtitle[lang] === "confirmed_yes");
-        const how = a.offer.type === "subscription" ? "streaming" : "free to watch";
-        return <>Yes — {name} is {how} on {a.offer.serviceName} in {where}, with {langLabel} dub{withSubs ? " and subtitles" : ""}.</>;
-      }
-      case "yes_subtitle":
-        return <>Yes, but only with {langLabel} subtitles — {name} is on {a.offer.serviceName} in {where}.</>;
-      case "yes_unconfirmed":
-        return <>Yes — {name} is on {a.offer.serviceName} in {where}. {langLabel} audio is not confirmed by the service.</>;
-      case "rent_only":
-        return <>Not on subscription in {where} — rent or buy {name} from {formatPrice(a.offer.price, a.offer.currency)} on {a.offer.serviceName}.</>;
-      case "none":
-        return <>{name} isn&apos;t legally available in {where} right now.</>;
-    }
-  })();
+  const sentence = answerSentence(a, local.name, edition, offers);
 
   const dubOn = [...new Set(offers.filter((o) => o.audio[lang] === "confirmed_yes").map((o) => o.service.name))];
 
