@@ -62,7 +62,21 @@ describe("buildPageInventory", () => {
     expect(pages.some((p) => p.type === "title")).toBe(false);
   });
 
-  it("seasons and persons are always noindex", () => {
+  it("opens seasons and persons only through their own gates once the data is loaded", () => {
+    const good = { episodes: 8, offers: [{ checkedAt: now, languageConfirmed: true }] };
+    const pages = buildPageInventory(
+      tr,
+      data({
+        titles: [title({ type: "tv", loc: { name: "Arcane", overview: "…", slug: "arcane" }, seasonNumbers: [1, 2, 3], seasonFacts: { 1: good, 2: { ...good, episodes: 1 }, 3: { episodes: 8, offers: [{ checkedAt: now, languageConfirmed: false }] } } })],
+        persons: [{ id: 5, tmdbId: 9, slug: "a", photoPath: "/a.jpg", availableTitles: 3 }, { id: 6, tmdbId: 10, slug: "b", photoPath: null, availableTitles: 9 }, { id: 7, tmdbId: 11, slug: "c", photoPath: "/c.jpg", availableTitles: 2 }],
+      }),
+      now,
+    );
+    expect(pages.filter((p) => p.type === "season").map((p) => p.index)).toEqual([true, false, false]);
+    expect(pages.filter((p) => p.type === "person").map((p) => p.index)).toEqual([true, false, false]);
+  });
+
+  it("seasons and persons are noindex while switched off", () => {
     const pages = buildPageInventory(
       tr,
       data({ titles: [title({ type: "tv", loc: { name: "Arcane", overview: "…", slug: "arcane" }, seasonNumbers: [1, 2] })], persons: [{ id: 5, tmdbId: 9, slug: "hailee-steinfeld" }] }),

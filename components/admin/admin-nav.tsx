@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FlagIcon, GlobeIcon, HomeIcon, ListIcon } from "@/components/icons";
+import { ClockIcon, FlagIcon, GlobeIcon, HomeIcon, ListIcon } from "@/components/icons";
 
 const ITEMS = [
   { href: "/admin", label: "Dashboard", Icon: HomeIcon },
   { href: "/admin/qa", label: "Data QA", Icon: FlagIcon },
   { href: "/admin/lists", label: "Lists", Icon: ListIcon },
+  { href: "/admin/report", label: "Monthly report", Icon: ClockIcon },
   { href: "/admin/pages", label: "Pages & SEO", Icon: GlobeIcon },
 ];
 

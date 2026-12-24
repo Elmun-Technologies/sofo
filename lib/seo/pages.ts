@@ -7,7 +7,7 @@
  */
 import { db } from "../db";
 import { EDITIONS, paths, type Edition } from "../editions";
-import { qualityGate } from "../quality-gate";
+import { indexPersons, indexSeasons, personGate, qualityGate, seasonGate } from "../quality-gate";
 
 export type PageType =
   | "home"
@@ -52,6 +52,8 @@ export type InventoryTitle = {
   /** checkedAt of active title-level offers in the edition country */
   offerCheckedAt: Date[];
   seasonNumbers: number[];
+  /** Loaded only when season pages may be indexed (indexSeasons) */
+  seasonFacts?: Record<number, { episodes: number; offers: { checkedAt: Date; languageConfirmed: boolean }[] }>;
 };
 
 export type InventoryData = {
@@ -61,13 +63,14 @@ export type InventoryData = {
   lists: { id: number; slug: string; updatedAt: Date; items: number; availableItems: number }[];
   franchises: { id: number; slug: string; items: number; availableItems: number }[];
   titles: InventoryTitle[];
-  persons: { id: number; tmdbId: number; slug: string }[];
+  /** `photoPath` and `availableTitles` are loaded only when person pages may be indexed (indexPersons) */
+  persons: { id: number; tmdbId: number; slug: string; photoPath?: string | null; availableTitles?: number }[];
 };
 
 export const REASON = {
   utility: "utility page (always noindex)",
-  season: "season pages are noindex in MVP",
-  person: "person pages are noindex in MVP",
+  season: "season pages are switched off (SOFO_INDEX_SEASONS)",
+  person: "person pages are switched off (SOFO_INDEX_PERSONS)",
   legalDraft: "draft legal text, noindex until legal review (KVKK)",
   noOffers: "no active offers in edition country",
   noItems: "no items available in edition country",
@@ -158,20 +161,21 @@ export function buildPageInventory(e: Edition, data: InventoryData, now = new Da
     });
     if (t.type === "tv") {
       for (const n of t.seasonNumbers) {
+        const facts = t.seasonFacts?.[n];
         add({
           path: paths.season(e, t.loc.slug, n),
           type: "season",
           hreflangKey: `season:${t.tmdbId}:${n}`,
           entityId: t.id,
-          lastModified: null,
-          reasons: [REASON.season],
+          lastModified: maxDate((facts?.offers ?? []).map((o) => o.checkedAt)),
+          reasons: facts ? seasonGate({ seriesIndexed: gate.index, seasonCount: t.seasonNumbers.length, ...facts }, now).reasons : [REASON.season],
         });
       }
     }
   }
 
   for (const p of data.persons) {
-    add({ path: paths.person(e, p.slug), type: "person", hreflangKey: `person:${p.tmdbId}`, entityId: p.id, lastModified: null, reasons: [REASON.person] });
+    add({ path: paths.person(e, p.slug), type: "person", hreflangKey: `person:${p.tmdbId}`, entityId: p.id, lastModified: null, reasons: p.availableTitles === undefined ? [REASON.person] : personGate({ photoPath: p.photoPath ?? null, availableTitles: p.availableTitles }).reasons });
   }
 
   // Duplicate paths would break the Page.path unique key — keep the first (static routes win).
@@ -207,6 +211,39 @@ export function summarizeInventory(entries: PageEntry[]): InventorySummary {
 
 // ───────────────────────── DB ─────────────────────────
 
+/** titleId → season number → facts for seasonGate. */
+async function loadSeasonFacts(e: Edition) {
+  const rows = await db.season.findMany({
+    select: {
+      titleId: true,
+      number: true,
+      _count: { select: { episodes: true } },
+      offers: {
+        where: { countryCode: e.country, isActive: true, episodeId: null },
+        select: { checkedAt: true, languages: { where: { lang: e.contentLang, status: "confirmed_yes" }, select: { lang: true }, take: 1 } },
+      },
+    },
+  });
+  const out = new Map<number, NonNullable<InventoryTitle["seasonFacts"]>>();
+  for (const s of rows) {
+    const facts = out.get(s.titleId) ?? {};
+    facts[s.number] = { episodes: s._count.episodes, offers: s.offers.map((o) => ({ checkedAt: o.checkedAt, languageConfirmed: o.languages.length > 0 })) };
+    out.set(s.titleId, facts);
+  }
+  return out;
+}
+
+/** personId → different titles with an active offer in the edition country. */
+async function countTitlesByPerson(e: Edition) {
+  const rows = await db.credit.findMany({
+    where: { title: { localizations: { some: { lang: e.contentLang } }, offers: { some: { countryCode: e.country, isActive: true, seasonId: null, episodeId: null } } } },
+    select: { personId: true, titleId: true },
+  });
+  const sets = new Map<number, Set<number>>();
+  for (const r of rows) sets.set(r.personId, (sets.get(r.personId) ?? new Set()).add(r.titleId));
+  return new Map([...sets].map(([id, s]) => [id, s.size]));
+}
+
 export async function loadInventoryData(e: Edition): Promise<InventoryData> {
   const activeTitleOffer = { countryCode: e.country, isActive: true, seasonId: null, episodeId: null };
   const [titles, offerStats, services, lists, franchises, persons] = await Promise.all([
@@ -240,9 +277,10 @@ export async function loadInventoryData(e: Edition): Promise<InventoryData> {
     }),
     db.person.findMany({
       where: { credits: { some: { title: { localizations: { some: { lang: e.contentLang } } } } } },
-      select: { id: true, tmdbId: true, slug: true },
+      select: { id: true, tmdbId: true, slug: true, photoPath: true },
     }),
   ]);
+  const [seasonDetails, titlesByPerson] = await Promise.all([indexSeasons() ? loadSeasonFacts(e) : null, indexPersons() ? countTitlesByPerson(e) : null]);
 
   const stats = new Map(offerStats.map((s) => [s.serviceId, s]));
   return {
@@ -276,8 +314,9 @@ export async function loadInventoryData(e: Edition): Promise<InventoryData> {
       loc: t.localizations[0] ?? null,
       offerCheckedAt: t.offers.map((o) => o.checkedAt),
       seasonNumbers: t.seasons.map((s) => s.number),
+      ...(seasonDetails ? { seasonFacts: seasonDetails.get(t.id) ?? Object.fromEntries(t.seasons.map((s) => [s.number, { episodes: 0, offers: [] }])) } : {}),
     })),
-    persons,
+    persons: titlesByPerson ? persons.map((p) => ({ ...p, availableTitles: titlesByPerson.get(p.id) ?? 0 })) : persons,
   };
 }
 

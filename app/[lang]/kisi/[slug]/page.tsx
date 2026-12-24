@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { robotsForPage } from "@/lib/seo/robots";
 import { cache } from "react";
 import { CheckedAt } from "@/components/ui/checked-at";
 import { ChipLink, ChipRow } from "@/components/ui/chip";
@@ -50,8 +51,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/kisi/[slug
   return {
     title: `${data.name} — where to watch movies and series in ${edition.countryName}`,
     description: `${data.name}'s filmography with the legal service and ${langName(edition.contentLang)} dub status for every title in ${edition.countryName}.`,
-    // MVP: person pages are not indexed (CLAUDE.md page inventory #12).
-    robots: { index: false, follow: true },
+    // Off until SOFO_INDEX_PERSONS=1, then per-page gate (lib/quality-gate.ts).
+    robots: robotsForPage(data.index),
     alternates: { canonical: paths.person(edition, data.slug) },
   };
 }

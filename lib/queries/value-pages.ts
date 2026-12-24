@@ -6,6 +6,7 @@ import type { LangKind, LangStatus, OfferType, Prisma, ReleaseStage } from "@pri
 import { cardInclude, getCardsByIds, toCard, type CardRow, type TitleCard } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import type { Edition } from "@/lib/editions";
+import { indexPersons, indexSeasons, personGate, qualityGate, seasonGate } from "@/lib/quality-gate";
 import { computeShortAnswer, type LangState } from "@/lib/short-answer";
 
 const DAY = 86_400_000;
@@ -162,7 +163,17 @@ export async function getSeasonPage(e: Edition, slug: string, number: number) {
     title.videos.find((v) => v.seasonId === season.id && v.episodeId === null) ??
     title.videos.find((v) => v.seasonId === null && v.episodeId === null && (v.kind === "trailer" || v.kind === "teaser"));
 
+  const series = qualityGate({ name: loc.name, overview: loc.overview, posterPath: title.posterPath, year: title.year, activeOfferCheckedAt: title.offers.map((o) => o.checkedAt) });
+  const gate = seasonGate({
+    seriesIndexed: series.index,
+    seasonCount: title.seasons.length,
+    episodes: season.episodes.length,
+    offers: season.offers.map((o) => ({ checkedAt: o.checkedAt, languageConfirmed: o.languages.some((l) => l.lang === e.contentLang && l.status === "confirmed_yes") })),
+  });
+
   return {
+    /** Same rule as the sitemap (lib/seo/pages.ts) */
+    index: indexSeasons() && gate.index,
     title: {
       id: title.id,
       tmdbId: title.tmdbId,
@@ -470,5 +481,8 @@ export async function getPersonPage(e: Edition, slug: string) {
       return t ? { ...t, id: c.id, job: c.job, character: c.character, popularity: c.title.popularity ?? 0 } : null;
     })
     .filter((x): x is NonNullable<typeof x> => x !== null);
-  return { id: p.id, name: p.name, slug: p.slug, birthday: p.birthday, knownFor: p.knownFor, photoPath: p.photoPath, credits };
+  const available = new Set(p.credits.filter((c) => c.title.offers.some((o) => o.isActive && o.seasonId === null)).map((c) => c.titleId));
+  /** Same rule as the sitemap (lib/seo/pages.ts) */
+  const index = indexPersons() && personGate({ photoPath: p.photoPath, availableTitles: available.size }).index;
+  return { index, id: p.id, name: p.name, slug: p.slug, birthday: p.birthday, knownFor: p.knownFor, photoPath: p.photoPath, credits };
 }
