@@ -99,6 +99,7 @@ export function buildPageInventory(e: Edition, data: InventoryData, now = new Da
     [r.about, "static", "about", null, []],
     [r.privacy, "static", "privacy", null, [REASON.legalDraft]],
     [r.search, "static", "search", null, [REASON.utility]],
+    [r.ask, "static", "ask", null, [REASON.utility]],
     [r.myList, "static", "my_list", null, [REASON.utility]],
   ];
   for (const [path, type, hreflangKey, lastModified, reasons] of statics) {

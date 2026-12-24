@@ -47,6 +47,7 @@ export function SiteFooter({ edition }: { edition: Edition }) {
             <Link href={r.anime}>Anime</Link>
             <Link href={r.kids}>Kids</Link>
             <Link href={r.newLeaving}>New &amp; leaving</Link>
+            <Link href={r.ask}>Ask zuu</Link>
             <Link href={r.trailers}>Trailers</Link>
             <Link href={r.releases}>Coming to digital</Link>
           </FooterCol>

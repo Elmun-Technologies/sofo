@@ -18,6 +18,7 @@ import {
   WhyPills,
   type BentoTile,
 } from "@/components/home/bento";
+import { AskPanel } from "@/components/home/ask-panel";
 import { HeroCarousel, type HeroSlide } from "@/components/home/hero-carousel";
 import { MyServices } from "@/components/home/my-services";
 import { SegmentTabs } from "@/components/home/segment-tabs";
@@ -285,6 +286,8 @@ export default async function EditionHome({ params }: PageProps<"/[lang]">) {
             />
           </div>
         ) : null}
+
+        <AskPanel edition={edition} />
 
         <WhyPills
           items={[

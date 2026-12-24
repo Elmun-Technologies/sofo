@@ -23,6 +23,8 @@ export type Edition = {
 export type EditionRoutes = {
   home: string;
   search: string;
+  /** "Ask Zuu": one sentence → filters (noindex) */
+  ask: string;
   movies: string;
   series: string;
   anime: string;
@@ -60,6 +62,7 @@ const tr: Edition = {
   routes: {
     home: "/tr",
     search: "/tr/ara",
+    ask: "/tr/sor",
     movies: "/tr/filmler",
     series: "/tr/diziler",
     anime: "/tr/anime",
@@ -96,6 +99,7 @@ const en: Edition = {
   routes: {
     home: "/en",
     search: "/en/search",
+    ask: "/en/ask",
     movies: "/en/movies",
     series: "/en/tv-shows",
     anime: "/en/anime",

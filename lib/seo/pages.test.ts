@@ -107,7 +107,7 @@ describe("summarizeInventory", () => {
     const s = summarizeInventory(buildPageInventory(tr, data({ titles: [title(), title({ id: 2, tmdbId: 2, posterPath: null, loc: { name: "Y", overview: "o", slug: "y" } })] }), now));
     expect(s.byType.title).toEqual({ index: 1, noindex: 1 });
     expect(s.reasons["missing poster"]).toBe(1);
-    expect(s.reasons[REASON.utility]).toBe(2);
+    expect(s.reasons[REASON.utility]).toBe(3);
     expect(s.index + s.noindex).toBe(s.total);
   });
 });

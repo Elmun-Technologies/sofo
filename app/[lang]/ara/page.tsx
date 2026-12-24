@@ -190,7 +190,11 @@ async function EmptyQuery({ edition }: { edition: Edition }) {
             ))}
           </ul>
           <p className="mt-auto max-w-sm pt-8 text-sm text-text-3">
-            Type a title, a person or a phrase like “anime <span lang={edition.hreflang}>{dubTerm(edition.contentLang)}</span>”. We only list legal services in {edition.countryName}.
+            Type a title, a person or a phrase like “anime <span lang={edition.hreflang}>{dubTerm(edition.contentLang)}</span>”. No title in mind?{" "}
+            <Link href={r.ask} className="link">
+              Ask in one sentence
+            </Link>
+            . We only list legal services in {edition.countryName}.
           </p>
         </section>
       </div>
